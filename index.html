@@ -4,14 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dino Runner - Offline Game</title>
+    <title>Neon Dodge - Highscore Game</title>
     <style>
         body {
             margin: 0;
             padding: 0;
-            background-color: #f7f7f7;
-            color: #535353;
-            font-family: 'Courier New', Courier, monospace;
+            background-color: #121212;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -20,38 +20,37 @@
             overflow: hidden;
             user-select: none;
         }
-        #header {
-            width: 800px;
-            max-width: 95vw;
+        #ui {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 8px;
+            width: 400px;
+            margin-bottom: 10px;
             font-size: 1.2rem;
             font-weight: bold;
         }
         canvas {
-            background-color: #ffffff;
-            border-bottom: 2px solid #535353;
-            max-width: 95vw;
+            background-color: #1e1e1e;
+            border: 2px solid #333;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 255, 170, 0.15);
             cursor: pointer;
         }
-        .controls {
-            margin-top: 15px;
+        .hint {
+            margin-top: 12px;
+            color: #888;
             font-size: 0.9rem;
-            color: #777;
-            text-align: center;
         }
     </style>
 </head>
 <body>
 
-    <div id="header">
-        <div>CHROME DINO</div>
-        <div>HI <span id="highscore">00000</span> &nbsp; <span id="score">00000</span></div>
+    <div id="ui">
+        <div>Score: <span id="score">0</span></div>
+        <div>Highscore: <span id="highscore">0</span></div>
     </div>
 
-    <canvas id="gameCanvas" width="800" height="250"></canvas>
-    <div class="controls">Leertaste / Pfeil hoch / Tippen = Springen &nbsp;|&nbsp; Pfeil runter = Ducken</div>
+    <canvas id="gameCanvas" width="400" height="500"></canvas>
+    <div class="hint">Steuerung: Pfeiltasten / A & D oder Tippen (Links/Rechts)</div>
 
     <script>
         const canvas = document.getElementById("gameCanvas");
@@ -59,186 +58,162 @@
         const scoreEl = document.getElementById("score");
         const highscoreEl = document.getElementById("highscore");
 
-        let highscore = parseInt(localStorage.getItem("dinoHighscore")) || 0;
-        highscoreEl.textContent = formatScore(highscore);
+        // Highscore aus dem Browser-Speicher laden
+        let highscore = localStorage.getItem("neonDodgeHighscore") || 0;
+        highscoreEl.textContent = highscore;
 
         let score = 0;
-        let gameSpeed = 6;
-        let gravity = 0.65;
         let gameOver = false;
         let gameStarted = false;
-        let frame = 0;
         let animationId;
 
-        const groundY = 210;
-
-        // Dino-Objekt
-        const dino = {
-            x: 50,
-            y: groundY - 44,
+        // Spieler-Konfiguration
+        const player = {
+            x: canvas.width / 2 - 20,
+            y: canvas.height - 50,
             width: 40,
-            height: 44,
-            normalHeight: 44,
-            duckHeight: 26,
-            dy: 0,
-            jumpForce: -12,
-            grounded: true,
-            ducking: false,
-
-            jump() {
-                if (this.grounded && !this.ducking) {
-                    this.dy = this.jumpForce;
-                    this.grounded = false;
-                }
-            },
-
-            duck(isDucking) {
-                if (!this.grounded) return;
-                this.ducking = isDucking;
-                if (isDucking) {
-                    this.height = this.duckHeight;
-                    this.width = 52;
-                } else {
-                    this.height = this.normalHeight;
-                    this.width = 40;
-                }
-                this.y = groundY - this.height;
-            },
-
-            update() {
-                // Schwerkraft anwenden
-                if (!this.grounded) {
-                    this.dy += gravity;
-                    this.y += this.dy;
-                }
-
-                // Boden-Kollision
-                if (this.y + this.height >= groundY) {
-                    this.y = groundY - this.height;
-                    this.dy = 0;
-                    this.grounded = true;
-                }
-            },
-
-            draw() {
-                ctx.fillStyle = "#535353";
-                if (this.ducking) {
-                    // Geduckter Dino
-                    ctx.fillRect(this.x, this.y + 4, 42, 18); // Körper
-                    ctx.fillRect(this.x + 36, this.y, 16, 14); // Kopf vorne
-                    // Auge
-                    ctx.fillStyle = "#fff";
-                    ctx.fillRect(this.x + 44, this.y + 3, 3, 3);
-                } else {
-                    // Stehender Dino (Pixel-Stil)
-                    ctx.fillRect(this.x + 18, this.y, 22, 16); // Kopf
-                    ctx.fillRect(this.x + 8, this.y + 14, 22, 20); // Körper
-                    ctx.fillRect(this.x, this.y + 18, 10, 10); // Schwanz
-                    ctx.fillRect(this.x + 28, this.y + 20, 8, 4); // Arm
-                    // Auge
-                    ctx.fillStyle = "#fff";
-                    ctx.fillRect(this.x + 24, this.y + 4, 3, 3);
-                }
-
-                // Lauf-Animation der Beine
-                ctx.fillStyle = "#535353";
-                const legOffset = (gameStarted && !gameOver && this.grounded) ? Math.floor(frame / 6) % 2 : 0;
-                if (legOffset === 0) {
-                    ctx.fillRect(this.x + 12, this.y + this.height - 10, 5, 10);
-                    ctx.fillRect(this.x + 22, this.y + this.height - 6, 5, 6);
-                } else {
-                    ctx.fillRect(this.x + 12, this.y + this.height - 6, 5, 6);
-                    ctx.fillRect(this.x + 22, this.y + this.height - 10, 5, 10);
-                }
-            }
+            height: 20,
+            speed: 6,
+            dx: 0
         };
 
+        // Hindernisse
         let obstacles = [];
-        let clouds = [];
-        let nextSpawnFrame = 60;
+        let obstacleSpeed = 3;
+        let spawnTimer = 0;
+        let spawnInterval = 45;
 
-        // Steuerung: Tastatur
+        // Tastatur-Steuerung
         document.addEventListener("keydown", (e) => {
-            if (e.code === "Space" || e.code === "ArrowUp") {
-                e.preventDefault();
-                if (!gameStarted || gameOver) {
-                    resetGame();
-                } else {
-                    dino.jump();
-                }
-            }
-            if (e.code === "ArrowDown") {
-                e.preventDefault();
-                if (gameStarted && !gameOver) dino.duck(true);
-            }
+            if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") player.dx = -player.speed;
+            if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") player.dx = player.speed;
+            if ((e.key === " " || e.key === "Enter") && (!gameStarted || gameOver)) resetGame();
         });
 
         document.addEventListener("keyup", (e) => {
-            if (e.code === "ArrowDown") {
-                dino.duck(false);
+            if (["ArrowLeft", "a", "A", "ArrowRight", "d", "D"].includes(e.key)) {
+                player.dx = 0;
             }
         });
 
-        // Steuerung: Maus & Touch
-        canvas.addEventListener("mousedown", () => {
-            if (!gameStarted || gameOver) resetGame();
-            else dino.jump();
-        });
-
+        // Touch- & Maus-Steuerung (für Smartphone & Klick-Start)
+        canvas.addEventListener("mousedown", handlePointerDown);
         canvas.addEventListener("touchstart", (e) => {
             e.preventDefault();
-            if (!gameStarted || gameOver) resetGame();
-            else dino.jump();
+            handlePointerDown(e.touches[0]);
         });
+        canvas.addEventListener("mouseup", () => player.dx = 0);
+        canvas.addEventListener("touchend", () => player.dx = 0);
 
-        function formatScore(num) {
-            return Math.floor(num).toString().padStart(5, "0");
+        function handlePointerDown(e) {
+            if (!gameStarted || gameOver) {
+                resetGame();
+                return;
+            }
+            const rect = canvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            player.dx = clickX < canvas.width / 2 ? -player.speed : player.speed;
+        }
+
+        function resetGame() {
+            score = 0;
+            scoreEl.textContent = score;
+            obstacles = [];
+            obstacleSpeed = 3;
+            spawnInterval = 45;
+            player.x = canvas.width / 2 - player.width / 2;
+            player.dx = 0;
+            gameOver = false;
+            gameStarted = true;
+            cancelAnimationFrame(animationId);
+            update();
         }
 
         function spawnObstacle() {
-            // Ab Score 250 können auch Flugsaurier erscheinen
-            const isBird = score > 250 && Math.random() < 0.3;
-
-            if (isBird) {
-                const heights = [groundY - 24, groundY - 45, groundY - 70];
-                const y = heights[Math.floor(Math.random() * heights.length)];
-                obstacles.push({
-                    type: "bird",
-                    x: canvas.width,
-                    y: y,
-                    width: 36,
-                    height: 22
-                });
-            } else {
-                // Kaktus-Variationen (klein, groß, Gruppe)
-                const types = [
-                    { width: 20, height: 38 },
-                    { width: 26, height: 48 },
-                    { width: 44, height: 38 }
-                ];
-                const t = types[Math.floor(Math.random() * types.length)];
-                obstacles.push({
-                    type: "cactus",
-                    x: canvas.width,
-                    y: groundY - t.height,
-                    width: t.width,
-                    height: t.height
-                });
-            }
+            const width = Math.random() * 60 + 30;
+            const x = Math.random() * (canvas.width - width);
+            obstacles.push({ x, y: -20, width, height: 18 });
         }
 
-        function drawObstacle(obs) {
-            ctx.fillStyle = "#535353";
-            if (obs.type === "cactus") {
-                // Hauptstamm + Seitenarme
-                const stemWidth = Math.min(12, obs.width * 0.4);
-                const stemX = obs.x + (obs.width - stemWidth) / 2;
-                ctx.fillRect(stemX, obs.y, stemWidth, obs.height);
-                ctx.fillRect(obs.x, obs.y + 10, obs.width, 6);
-                ctx.fillRect(obs.x, obs.y + 4, 5, 10);
-                ctx.fillRect(obs.x + obs.width - 5, obs.y + 6, 5, 10);
-            } else {
-                // Flugsaurier mit Flügelschlag
-                ctx.fillRect(obs.x, obs.y + 8, 36, 8);
-                ctx.fillRect(obs.x + 2, obs.y + 5, 10, 6); // Schnabel
-                const wingUp = Math.floor(frame / 10) % 2 === 0;
+        function update() {
+            if (gameOver) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Spieler bewegen & am Rand stoppen
+            player.x += player.dx;
+            if (player.x < 0) player.x = 0;
+            if (player.x + player.width > canvas.width) player.x = canvas.width - player.width;
+
+            // Spieler zeichnen
+            ctx.fillStyle = "#00ffaa";
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+
+            // Neue Hindernisse erzeugen
+            spawnTimer++;
+            if (spawnTimer >= spawnInterval) {
+                spawnObstacle();
+                spawnTimer = 0;
+            }
+
+            // Hindernisse aktualisieren & zeichnen
+            ctx.fillStyle = "#ff4466";
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                let obs = obstacles[i];
+                obs.y += obstacleSpeed;
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+
+                // Kollisionsprüfung
+                if (
+                    player.x < obs.x + obs.width &&
+                    player.x + player.width > obs.x &&
+                    player.y < obs.y + obs.height &&
+                    player.y + player.height > obs.y
+                ) {
+                    endGame();
+                    return;
+                }
+
+                // Hindernis unten raus -> Punkt vergeben & Schwierigkeit steigern
+                if (obs.y > canvas.height) {
+                    obstacles.splice(i, 1);
+                    score++;
+                    scoreEl.textContent = score;
+
+                    if (score % 5 === 0) {
+                        obstacleSpeed += 0.3;
+                        if (spawnInterval > 18) spawnInterval -= 2;
+                    }
+                }
+            }
+
+            animationId = requestAnimationFrame(update);
+        }
+
+        function endGame() {
+            gameOver = true;
+            if (score > highscore) {
+                highscore = score;
+                localStorage.setItem("neonDodgeHighscore", highscore);
+                highscoreEl.textContent = highscore;
+            }
+            drawOverlay("GAME OVER", `Score: ${score} — Klick oder Leertaste für Neustart`);
+        }
+
+        function drawOverlay(title, subtitle) {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.75)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 32px Segoe UI";
+            ctx.textAlign = "center";
+            ctx.fillText(title, canvas.width / 2, canvas.height / 2 - 15);
+            ctx.font = "16px Segoe UI";
+            ctx.fillStyle = "#00ffaa";
+            ctx.fillText(subtitle, canvas.width / 2, canvas.height / 2 + 20);
+        }
+
+        // Startbildschirm
+        drawOverlay("NEON DODGE", "Klick oder Leertaste zum Starten");
+    </script>
+</body>
+</html>
