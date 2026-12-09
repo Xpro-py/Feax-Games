@@ -1,219 +1,239 @@
 
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Neon Dodge - Highscore Game</title>
+    <title>US Presidential Election Simulator</title>
     <style>
         body {
-            margin: 0;
-            padding: 0;
-            background-color: #121212;
-            color: #ffffff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            overflow: hidden;
-            user-select: none;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f4f6f9;
+            color: #1f2937;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
         }
-        #ui {
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .stats-bar {
             display: flex;
-            justify-content: space-between;
-            width: 400px;
-            margin-bottom: 10px;
-            font-size: 1.2rem;
+            justify-content: space-around;
+            background: #1e293b;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
             font-weight: bold;
         }
-        canvas {
-            background-color: #1e1e1e;
-            border: 2px solid #333;
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: white;
+            padding: 15px;
             border-radius: 8px;
-            box-shadow: 0 0 20px rgba(0, 255, 170, 0.15);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            border-left: 6px solid #9ca3af;
+        }
+        .card.blue { border-left-color: #2563eb; }
+        .card.red { border-left-color: #dc2626; }
+        .card h3 { margin: 0 0 8px 0; }
+        .card p { margin: 4px 0; font-size: 0.9rem; color: #4b5563; }
+        button {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
             cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
         }
-        .hint {
-            margin-top: 12px;
-            color: #888;
-            font-size: 0.9rem;
+        button:hover { background-color: #1d4ed8; }
+        button:disabled { background-color: #9ca3af; cursor: not-allowed; }
+        .controls {
+            text-align: center;
+            margin-bottom: 20px;
         }
+        .controls button {
+            width: auto;
+            padding: 10px 20px;
+            background-color: #475569;
+        }
+        #log, #results {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            margin-top: 15px;
+        }
+        #results { display: none; border: 2px solid #1e293b; }
+        .win { color: #16a34a; font-weight: bold; }
+        .loss { color: #dc2626; font-weight: bold; }
     </style>
 </head>
 <body>
 
-    <div id="ui">
-        <div>Score: <span id="score">0</span></div>
-        <div>Highscore: <span id="highscore">0</span></div>
-    </div>
+<header>
+    <h1>🇺🇸 US Presidential Election Simulator</h1>
+    <p>Spend your campaign budget wisely across key states. Larger populations cost more ad spend to shift!</p>
+</header>
 
-    <canvas id="gameCanvas" width="400" height="500"></canvas>
-    <div class="hint">Steuerung: Pfeiltasten / A & D oder Tippen (Links/Rechts)</div>
+<div class="stats-bar">
+    <div>Week: <span id="week">1</span> / 4</div>
+    <div>Budget: $<span id="budget">100</span>M</div>
+    <div>Projected EVs: <span id="proj-ev">0</span> / 219</div>
+</div>
 
-    <script>
-        const canvas = document.getElementById("gameCanvas");
-        const ctx = canvas.getContext("2d");
-        const scoreEl = document.getElementById("score");
-        const highscoreEl = document.getElementById("highscore");
+<div class="controls">
+    <button id="skip-btn" onclick="nextTurn(null)">Skip Week (Save Funds)</button>
+    <button id="reset-btn" onclick="resetGame()" style="display:none; background-color:#16a34a;">Play Again</button>
+</div>
 
-        // Highscore aus dem Browser-Speicher laden
-        let highscore = localStorage.getItem("neonDodgeHighscore") || 0;
-        highscoreEl.textContent = highscore;
+<div class="grid" id="state-grid"></div>
 
-        let score = 0;
-        let gameOver = false;
-        let gameStarted = false;
-        let animationId;
+<div id="results"></div>
+<div id="log"><strong>Campaign Log:</strong><ul id="log-list"></ul></div>
 
-        // Spieler-Konfiguration
-        const player = {
-            x: canvas.width / 2 - 20,
-            y: canvas.height - 50,
-            width: 40,
-            height: 20,
-            speed: 6,
-            dx: 0
-        };
+<script>
+    const INITIAL_STATES = [
+        { name: "California", pop: 39.0, ev: 54, lean: 0.25 },
+        { name: "Texas", pop: 30.5, ev: 40, lean: -0.15 },
+        { name: "Florida", pop: 22.6, ev: 30, lean: -0.05 },
+        { name: "New York", pop: 19.6, ev: 28, lean: 0.20 },
+        { name: "Pennsylvania", pop: 13.0, ev: 19, lean: 0.00 },
+        { name: "Ohio", pop: 11.8, ev: 17, lean: -0.08 },
+        { name: "Georgia", pop: 11.0, ev: 16, lean: 0.01 },
+        { name: "Michigan", pop: 10.0, ev: 15, lean: 0.02 }
+    ];
 
-        // Hindernisse
-        let obstacles = [];
-        let obstacleSpeed = 3;
-        let spawnTimer = 0;
-        let spawnInterval = 45;
+    let states = [];
+    let week = 1;
+    const maxWeeks = 4;
+    let budget = 100;
+    const costPerCampaign = 25;
 
-        // Tastatur-Steuerung
-        document.addEventListener("keydown", (e) => {
-            if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") player.dx = -player.speed;
-            if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") player.dx = player.speed;
-            if ((e.key === " " || e.key === "Enter") && (!gameStarted || gameOver)) resetGame();
+    function resetGame() {
+        states = JSON.parse(JSON.stringify(INITIAL_STATES));
+        week = 1;
+        budget = 100;
+        document.getElementById("log-list").innerHTML = "";
+        document.getElementById("results").style.display = "none";
+        document.getElementById("skip-btn").style.display = "inline-block";
+        document.getElementById("reset-btn").style.display = "none";
+        render();
+    }
+
+    function addLog(text) {
+        const li = document.createElement("li");
+        li.textContent = text;
+        document.getElementById("log-list").prepend(li);
+    }
+
+    function render() {
+        document.getElementById("week").textContent = Math.min(week, maxWeeks);
+        document.getElementById("budget").textContent = budget;
+
+        let projEv = 0;
+        const grid = document.getElementById("state-grid");
+        grid.innerHTML = "";
+
+        states.forEach((s, index) => {
+            if (s.lean >= 0) projEv += s.ev;
+
+            let status = "Toss-up";
+            let cardClass = "card";
+            if (s.lean > 0.04) { status = "Leans You"; cardClass += " blue"; }
+            else if (s.lean < -0.04) { status = "Leans Opponent"; cardClass += " red"; }
+
+            const disabled = (budget < costPerCampaign || week > maxWeeks) ? "disabled" : "";
+
+            grid.innerHTML += `
+                <div class="${cardClass}">
+                    <h3>${s.name}</h3>
+                    <p>Population: <strong>${s.pop}M</strong> | EVs: <strong>${s.ev}</strong></p>
+                    <p>Status: <strong>${status}</strong> (${(s.lean * 100).toFixed(1)}%)</p>
+                    <button ${disabled} onclick="nextTurn(${index})">Campaign ($${costPerCampaign}M)</button>
+                </div>
+            `;
         });
 
-        document.addEventListener("keyup", (e) => {
-            if (["ArrowLeft", "a", "A", "ArrowRight", "d", "D"].includes(e.key)) {
-                player.dx = 0;
+        document.getElementById("proj-ev").textContent = projEv;
+    }
+
+    function nextTurn(stateIndex) {
+        if (week > maxWeeks) return;
+
+        if (stateIndex !== null && budget >= costPerCampaign) {
+            budget -= costPerCampaign;
+            const s = states[stateIndex];
+            const popFactor = 15.0 / s.pop;
+            const boost = (Math.random() * 0.06 + 0.04) * popFactor;
+            s.lean += boost;
+            addLog(`Week ${week}: Spent $${costPerCampaign}M in ${s.name}. Polling shifted +${(boost * 100).toFixed(1)}%.`);
+        } else {
+            addLog(`Week ${week}: Saved campaign funds.`);
+        }
+
+        week++;
+        render();
+
+        if (week > maxWeeks) {
+            endElection();
+        }
+    }
+
+    function endElection() {
+        document.getElementById("skip-btn").style.display = "none";
+        document.getElementById("reset-btn").style.display = "inline-block";
+
+        let playerEV = 0, oppEV = 0;
+        let playerPop = 0, oppPop = 0;
+        let breakdown = "<ul>";
+
+        states.forEach(s => {
+            const finalMargin = s.lean + (Math.random() * 0.08 - 0.04);
+            const turnout = s.pop * 0.60;
+            const playerShare = Math.max(0, Math.min(1, 0.5 + (finalMargin / 2)));
+
+            const pVotes = turnout * playerShare;
+            const oVotes = turnout * (1 - playerShare);
+
+            playerPop += pVotes;
+            oppPop += oVotes;
+
+            if (pVotes > oVotes) {
+                playerEV += s.ev;
+                breakdown += `<li><strong>${s.name}:</strong> You won (${pVotes.toFixed(2)}M vs ${oVotes.toFixed(2)}M) &rarr; +${s.ev} EVs</li>`;
+            } else {
+                oppEV += s.ev;
+                breakdown += `<li><strong>${s.name}:</strong> Opponent won (${oVotes.toFixed(2)}M vs ${pVotes.toFixed(2)}M) &rarr; +${s.ev} EVs</li>`;
             }
         });
+        breakdown += "</ul>";
 
-        // Touch- & Maus-Steuerung (für Smartphone & Klick-Start)
-        canvas.addEventListener("mousedown", handlePointerDown);
-        canvas.addEventListener("touchstart", (e) => {
-            e.preventDefault();
-            handlePointerDown(e.touches[0]);
-        });
-        canvas.addEventListener("mouseup", () => player.dx = 0);
-        canvas.addEventListener("touchend", () => player.dx = 0);
+        const won = playerEV > oppEV;
+        const resultsDiv = document.getElementById("results");
+        resultsDiv.style.display = "block";
+        resultsDiv.innerHTML = `
+            <h2>Election Night Results</h2>
+            <p class="${won ? 'win' : 'loss'}">${won ? '🎉 YOU WIN THE PRESIDENCY!' : '❌ OPPONENT WINS THE PRESIDENCY!'}</p>
+            <p><strong>Electoral Votes:</strong> You ${playerEV} – ${oppEV} Opponent</p>
+            <p><strong>Popular Vote:</strong> You ${playerPop.toFixed(2)}M – ${oppPop.toFixed(2)}M Opponent</p>
+            ${breakdown}
+        `;
+    }
 
-        function handlePointerDown(e) {
-            if (!gameStarted || gameOver) {
-                resetGame();
-                return;
-            }
-            const rect = canvas.getBoundingClientRect();
-            const clickX = e.clientX - rect.left;
-            player.dx = clickX < canvas.width / 2 ? -player.speed : player.speed;
-        }
+    resetGame();
+</script>
 
-        function resetGame() {
-            score = 0;
-            scoreEl.textContent = score;
-            obstacles = [];
-            obstacleSpeed = 3;
-            spawnInterval = 45;
-            player.x = canvas.width / 2 - player.width / 2;
-            player.dx = 0;
-            gameOver = false;
-            gameStarted = true;
-            cancelAnimationFrame(animationId);
-            update();
-        }
-
-        function spawnObstacle() {
-            const width = Math.random() * 60 + 30;
-            const x = Math.random() * (canvas.width - width);
-            obstacles.push({ x, y: -20, width, height: 18 });
-        }
-
-        function update() {
-            if (gameOver) return;
-
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            // Spieler bewegen & am Rand stoppen
-            player.x += player.dx;
-            if (player.x < 0) player.x = 0;
-            if (player.x + player.width > canvas.width) player.x = canvas.width - player.width;
-
-            // Spieler zeichnen
-            ctx.fillStyle = "#00ffaa";
-            ctx.fillRect(player.x, player.y, player.width, player.height);
-
-            // Neue Hindernisse erzeugen
-            spawnTimer++;
-            if (spawnTimer >= spawnInterval) {
-                spawnObstacle();
-                spawnTimer = 0;
-            }
-
-            // Hindernisse aktualisieren & zeichnen
-            ctx.fillStyle = "#ff4466";
-            for (let i = obstacles.length - 1; i >= 0; i--) {
-                let obs = obstacles[i];
-                obs.y += obstacleSpeed;
-                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
-
-                // Kollisionsprüfung
-                if (
-                    player.x < obs.x + obs.width &&
-                    player.x + player.width > obs.x &&
-                    player.y < obs.y + obs.height &&
-                    player.y + player.height > obs.y
-                ) {
-                    endGame();
-                    return;
-                }
-
-                // Hindernis unten raus -> Punkt vergeben & Schwierigkeit steigern
-                if (obs.y > canvas.height) {
-                    obstacles.splice(i, 1);
-                    score++;
-                    scoreEl.textContent = score;
-
-                    if (score % 5 === 0) {
-                        obstacleSpeed += 0.3;
-                        if (spawnInterval > 18) spawnInterval -= 2;
-                    }
-                }
-            }
-
-            animationId = requestAnimationFrame(update);
-        }
-
-        function endGame() {
-            gameOver = true;
-            if (score > highscore) {
-                highscore = score;
-                localStorage.setItem("neonDodgeHighscore", highscore);
-                highscoreEl.textContent = highscore;
-            }
-            drawOverlay("GAME OVER", `Score: ${score} — Klick oder Leertaste für Neustart`);
-        }
-
-        function drawOverlay(title, subtitle) {
-            ctx.fillStyle = "rgba(0, 0, 0, 0.75)";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "bold 32px Segoe UI";
-            ctx.textAlign = "center";
-            ctx.fillText(title, canvas.width / 2, canvas.height / 2 - 15);
-            ctx.font = "16px Segoe UI";
-            ctx.fillStyle = "#00ffaa";
-            ctx.fillText(subtitle, canvas.width / 2, canvas.height / 2 + 20);
-        }
-
-        // Startbildschirm
-        drawOverlay("NEON DODGE", "Klick oder Leertaste zum Starten");
-    </script>
 </body>
 </html>
