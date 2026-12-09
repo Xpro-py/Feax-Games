@@ -235,3 +235,194 @@
             if (s.lean >= 0) projEv += s.ev;
 
             let status = "Toss-up";
+            let cardClass = "card";
+            if (s.lean > 0.04) { status = "Leans You"; cardClass += " blue"; }
+            else if (s.lean < -0.04) { status = "Leans Opponent"; cardClass += " red"; }
+
+            const disabled = (budget < costPerCampaign || week > maxWeeks) ? "disabled" : "";
+
+            grid.innerHTML += `
+                <div class="${cardClass}">
+                    <h3>${s.name}</h3>
+                    <p>Population: <strong>${s.pop}M</strong> | EVs: <strong>${s.ev}</strong></p>
+                    <p>Status: <strong>${status}</strong> (${(s.lean * 100).toFixed(1)}%)</p>
+                    <button ${disabled} onclick="nextTurn(${index})">Campaign ($${costPerCampaign}M)</button>
+                </div>
+            `;
+        });
+
+        document.getElementById("proj-ev").textContent = projEv;
+    }
+
+    function nextTurn(stateIndex) {
+        if (week > maxWeeks) return;
+
+        if (stateIndex !== null && budget >= costPerCampaign) {
+            budget -= costPerCampaign;
+            const s = states[stateIndex];
+            const popFactor = 15.0 / s.pop;
+            const boost = (Math.random() * 0.06 + 0.04) * popFactor;
+            s.lean += boost;
+            addLog(`Campaign Week ${week}: Spent $${costPerCampaign}M in ${s.name}. Polling shifted +${(boost * 100).toFixed(1)}%.`);
+        } else {
+            addLog(`Campaign Week ${week}: Saved campaign funds.`);
+        }
+
+        week++;
+        renderCampaign();
+
+        if (week > maxWeeks) {
+            endElection();
+        }
+    }
+
+    function endElection() {
+        document.getElementById("skip-btn").style.display = "none";
+
+        let playerEV = 0, oppEV = 0;
+        let playerPop = 0, oppPop = 0;
+        let breakdown = "<ul>";
+
+        states.forEach(s => {
+            const finalMargin = s.lean + (Math.random() * 0.08 - 0.04);
+            const turnout = s.pop * 0.60;
+            const playerShare = Math.max(0, Math.min(1, 0.5 + (finalMargin / 2)));
+
+            const pVotes = turnout * playerShare;
+            const oVotes = turnout * (1 - playerShare);
+
+            playerPop += pVotes;
+            oppPop += oVotes;
+
+            if (pVotes > oVotes) {
+                playerEV += s.ev;
+                breakdown += `<li><strong>${s.name}:</strong> You won (${pVotes.toFixed(2)}M vs ${oVotes.toFixed(2)}M) &rarr; +${s.ev} EVs</li>`;
+            } else {
+                oppEV += s.ev;
+                breakdown += `<li><strong>${s.name}:</strong> Opponent won (${oVotes.toFixed(2)}M vs ${pVotes.toFixed(2)}M) &rarr; +${s.ev} EVs</li>`;
+            }
+        });
+        breakdown += "</ul>";
+
+        const won = playerEV > oppEV;
+        const resultsDiv = document.getElementById("results");
+        resultsDiv.style.display = "block";
+        resultsDiv.innerHTML = `
+            <h2>Election Night Results</h2>
+            <p class="${won ? 'win' : 'loss'}">${won ? '🎉 YOU WIN THE PRESIDENCY!' : '❌ OPPONENT WINS THE PRESIDENCY!'}</p>
+            <p><strong>Electoral Votes:</strong> You ${playerEV} – ${oppEV} Opponent</p>
+            <p><strong>Popular Vote:</strong> You ${playerPop.toFixed(2)}M – ${oppPop.toFixed(2)}M Opponent</p>
+            ${breakdown}
+        `;
+
+        if (won) {
+            // Starting approval reflects popular vote share
+            const popShare = Math.round((playerPop / (playerPop + oppPop)) * 100);
+            approval = Math.max(45, Math.min(65, popShare));
+            document.getElementById("enter-office-btn").style.display = "inline-block";
+        } else {
+            document.getElementById("reset-btn").style.display = "inline-block";
+        }
+    }
+
+    // --- PHASE 2: PRESIDENCY ---
+    function startPresidency() {
+        presYear = 1;
+        usPop = 335.0;
+        economy = 60;
+        debt = 34.0;
+
+        document.getElementById("game-title").textContent = "🏛️ Phase 2: The Oval Office";
+        document.getElementById("game-subtitle").textContent = "Lead the nation through 4 years. Balance population growth, approval, the economy, and national debt.";
+        document.getElementById("campaign-stats").style.display = "none";
+        document.getElementById("presidency-stats").style.display = "flex";
+        document.getElementById("state-grid").style.display = "none";
+        document.getElementById("results").style.display = "none";
+        document.getElementById("enter-office-btn").style.display = "none";
+        document.getElementById("presidency-panel").style.display = "block";
+
+        addLog(`Inauguration Day: Sworn in as President with ${approval}% public approval.`);
+        renderPresidency();
+    }
+
+    function renderPresidency() {
+        document.getElementById("pres-year").textContent = presYear;
+        document.getElementById("us-pop").textContent = usPop.toFixed(1);
+        document.getElementById("approval").textContent = approval;
+        document.getElementById("economy").textContent = economy;
+        document.getElementById("debt").textContent = debt.toFixed(1);
+
+        const currentEvent = PRESIDENTIAL_EVENTS[presYear - 1];
+        document.getElementById("event-title").textContent = currentEvent.title;
+        document.getElementById("event-desc").textContent = currentEvent.desc;
+
+        const choicesDiv = document.getElementById("policy-choices");
+        choicesDiv.innerHTML = "";
+
+        currentEvent.options.forEach((opt, idx) => {
+            choicesDiv.innerHTML += `
+                <div class="card gold">
+                    <h3>${opt.label}</h3>
+                    <p>${opt.effectText}</p>
+                    <button onclick="makeDecision(${idx})">Sign into Law</button>
+                </div>
+            `;
+        });
+    }
+
+    function makeDecision(optionIndex) {
+        const currentEvent = PRESIDENTIAL_EVENTS[presYear - 1];
+        const choice = currentEvent.options[optionIndex];
+
+        approval = Math.max(0, Math.min(100, approval + choice.app));
+        economy = Math.max(0, Math.min(100, economy + choice.econ));
+        debt = Math.max(0, debt + choice.debt);
+        usPop += choice.popGrowth;
+
+        addLog(`Year ${presYear}: Signed "${choice.label}". US Pop is now ${usPop.toFixed(1)}M | Approval: ${approval}% | Economy: ${economy}/100.`);
+
+        if (approval <= 20) {
+            endPresidency("IMPEACHED & REMOVED: Your public approval collapsed below 20%.", false);
+            return;
+        }
+
+        presYear++;
+        if (presYear > 4) {
+            const success = approval >= 50 && economy >= 55;
+            const summary = success
+                ? "🏆 HISTORIC TERM: You finished 4 years with strong approval and a thriving economy!"
+                : "📉 MIXED LEGACY: You completed your term, though voters remain divided on your record.";
+            endPresidency(summary, success);
+        } else {
+            renderPresidency();
+        }
+    }
+
+    function endPresidency(headline, isSuccess) {
+        document.getElementById("presidency-panel").style.display = "none";
+        document.getElementById("pres-year").textContent = "4 (Complete)";
+        document.getElementById("us-pop").textContent = usPop.toFixed(1);
+        document.getElementById("approval").textContent = approval;
+        document.getElementById("economy").textContent = economy;
+        document.getElementById("debt").textContent = debt.toFixed(1);
+
+        const resultsDiv = document.getElementById("results");
+        resultsDiv.style.display = "block";
+        resultsDiv.innerHTML = `
+            <h2>End of Presidential Term</h2>
+            <p class="${isSuccess ? 'win' : 'loss'}">${headline}</p>
+            <ul>
+                <li><strong>Final US Population:</strong> ${usPop.toFixed(1)} Million</li>
+                <li><strong>Final Approval Rating:</strong> ${approval}%</li>
+                <li><strong>Economic Health Score:</strong> ${economy} / 100</li>
+                <li><strong>National Debt:</strong> $${debt.toFixed(1)} Trillion</li>
+            </ul>
+        `;
+        document.getElementById("reset-btn").style.display = "inline-block";
+    }
+
+    resetGame();
+</script>
+
+</body>
+</html>
