@@ -1,6 +1,5 @@
 
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,6 +15,7 @@
         .card.blue { border-left-color: #2563eb; }
         .card.red { border-left-color: #dc2626; }
         .card.gold { border-left-color: #d97706; }
+        .card.gov { border-left-color: #0284c7; }
         .card.crisis { border-left-color: #7c3aed; background: #faf5ff; }
         .card h3 { margin: 0 0 6px 0; font-size: 1.05rem; }
         .card p { margin: 4px 0; font-size: 0.88rem; color: #4b5563; }
@@ -27,6 +27,7 @@
         .exec-actions { background: #e2e8f0; padding: 14px; border-radius: 8px; margin-bottom: 20px; text-align: center; }
         .exec-actions h3 { margin: 0 0 8px 0; font-size: 1rem; color: #0f172a; }
         .exec-actions button { width: auto; padding: 8px 14px; margin: 4px; font-size: 0.88rem; }
+        .progress-note { display: inline-block; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: bold; margin-bottom: 8px; }
         #log, #results, #presidency-panel, #crisis-panel { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); margin-top: 15px; }
         #results, #presidency-panel, #crisis-panel { display: none; border: 2px solid #1e293b; }
         #crisis-panel { border-color: #7c3aed; background: #faf5ff; }
@@ -50,6 +51,7 @@
 
 <div class="stats-bar" id="presidency-stats" style="display:none; background: #0f172a;">
     <div>Year: <span id="pres-year">1</span> / 8</div>
+    <div>Decision: <span id="decision-num">1</span> / 20</div>
     <div>US Pop: <span id="us-pop">335.0</span>M</div>
     <div>Approval: <span id="approval">52</span>%</div>
     <div>Economy: <span id="economy">60</span>/100</div>
@@ -82,6 +84,7 @@
         <button id="exec-pardon-btn" style="background:#b45309;" onclick="useExecutiveAction('pardon')">Issue Presidential Pardons (Gamble: -5% to +7% App)</button>
     </div>
 
+    <div class="progress-note" id="decision-badge">Decision 1 of 20 This Year</div>
     <h2 id="event-title">Policy Decision</h2>
     <p id="event-desc">Your advisors are awaiting your signature on major legislation.</p>
     <div class="grid" id="policy-choices"></div>
@@ -91,6 +94,8 @@
 <div id="log"><strong>Activity Log:</strong><ul id="log-list"></ul></div>
 
 <script>
+const DECISIONS_PER_YEAR = 20;
+
 const INITIAL_STATES = [
     { name: "California", pop: 39.0, ev: 54, lean: 0.24 },
     { name: "Texas", pop: 30.5, ev: 40, lean: -0.14 },
@@ -153,6 +158,69 @@ const PRESIDENTIAL_EVENTS = [
     ]}
 ];
 
+const YEARLY_GOVERNANCE_POOL = [
+    { title: "Pentagon Procurement Audit", desc: "Auditors flag cost overruns on next-generation defense contracts.", options: [
+        { label: "Enforce Strict Cost Caps", effectText: "+2% App, -1 Econ, +2% Cong, -$0.1T Debt", app: 2, econ: -1, cong: 2, debt: -0.1, popGrowth: 0 },
+        { label: "Approve Fast-Track Funding", effectText: "-1% App, +2 Econ, -1% Cong, +$0.2T Debt", app: -1, econ: 2, cong: -1, debt: 0.2, popGrowth: 0 }
+    ]},
+    { title: "Farm Belt Drought Relief", desc: "Midwestern growers face crop losses after weeks of dry weather.", options: [
+        { label: "Release Emergency Crop Aid", effectText: "+3% App, +1 Econ, +$0.1T Debt", app: 3, econ: 1, cong: 0, debt: 0.1, popGrowth: 0 },
+        { label: "Offer Low-Interest Loans Only", effectText: "-1% App, -1 Econ, +1% Cong", app: -1, econ: -1, cong: 1, debt: 0, popGrowth: 0 }
+    ]},
+    { title: "Semiconductor Export Controls", desc: "Allies ask whether to tighten high-tech chip restrictions.", options: [
+        { label: "Tighten Export Rules", effectText: "+1% App, -2 Econ, +2% Cong", app: 1, econ: -2, cong: 2, debt: 0, popGrowth: 0 },
+        { label: "Keep Current Licensing", effectText: "0% App, +2 Econ, -1% Cong", app: 0, econ: 2, cong: -1, debt: 0, popGrowth: 0 }
+    ]},
+    { title: "National Parks & Public Lands", desc: "Conservation groups and energy developers clash over federal land leases.", options: [
+        { label: "Expand Protected Wilderness", effectText: "+3% App, -1 Econ, -2% Cong", app: 3, econ: -1, cong: -2, debt: 0, popGrowth: 0 },
+        { label: "Open Selective Resource Leases", effectText: "-2% App, +2 Econ, +2% Cong", app: -2, econ: 2, cong: 2, debt: 0, popGrowth: 0 }
+    ]},
+    { title: "Federal Workforce Pay Raise", desc: "Civil service unions push for an inflation adjustment.", options: [
+        { label: "Grant Full Cost-of-Living Raise", effectText: "+2% App, +1 Econ, -1% Cong, +$0.1T Debt", app: 2, econ: 1, cong: -1, debt: 0.1, popGrowth: 0 },
+        { label: "Freeze Base Pay", effectText: "-3% App, 0 Econ, +2% Cong", app: -3, econ: 0, cong: 2, debt: 0, popGrowth: 0 }
+    ]},
+    { title: "Port & Freight Rail Modernization", desc: "Supply chain bottlenecks slow shipping containers at major hubs.", options: [
+        { label: "Fund Automated Port Grants", effectText: "+1% App, +3 Econ, +$0.1T Debt", app: 1, econ: 3, cong: 0, debt: 0.1, popGrowth: 0 },
+        { label: "Push Private Operator Deadline", effectText: "+1% App, +1 Econ, +1% Cong", app: 1, econ: 1, cong: 1, debt: 0, popGrowth: 0 }
+    ]},
+    { title: "Student Loan & Job Training", desc: "Colleges and trade schools request federal grant adjustments.", options: [
+        { label: "Boost Vocational & Pell Grants", effectText: "+3% App, +1 Econ, -1% Cong, +$0.1T Debt", app: 3, econ: 1, cong: -1, debt: 0.1, popGrowth: 0 },
+        { label: "Tighten Lending Standards", effectText: "-2% App, 0 Econ, +2% Cong", app: -2, econ: 0, cong: 2, debt: 0, popGrowth: 0 }
+    ]},
+    { title: "Wildfire & Flood Preparedness", desc: "FEMA requests pre-season readiness funding ahead of peak weather.", options: [
+        { label: "Pre-Position Disaster Teams", effectText: "+2% App, 0 Econ, +1% Cong, +$0.1T Debt", app: 2, econ: 0, cong: 1, debt: 0.1, popGrowth: 0 },
+        { label: "Wait for Active Declarations", effectText: "-2% App, 0 Econ, -1% Cong", app: -2, econ: 0, cong: -1, debt: 0, popGrowth: 0 }
+    ]},
+    { title: "Small Business Lending Rule", desc: "Regulators ask for guidance on community bank capital rules.", options: [
+        { label: "Ease Rules for Small Lenders", effectText: "+2% App, +2 Econ, +2% Cong", app: 2, econ: 2, cong: 2, debt: 0, popGrowth: 0 },
+        { label: "Maintain Strict Capital Buffers", effectText: "-1% App, -1 Econ, -1% Cong", app: -1, econ: -1, cong: -1, debt: 0, popGrowth: 0 }
+    ]},
+    { title: "Public Health & Vaccine Supply", desc: "Health agencies propose updating stockpile contracts.", options: [
+        { label: "Modernize National Stockpile", effectText: "+2% App, 0 Econ, +1% Cong, +$0.1T Debt", app: 2, econ: 0, cong: 1, debt: 0.1, popGrowth: 0 },
+        { label: "Scale Back Stockpile Spending", effectText: "-2% App, +1 Econ, -1% Cong", app: -2, econ: 1, cong: -1, debt: 0, popGrowth: 0 }
+    ]},
+    { title: "Space & Satellite Spectrum", desc: "Telecom firms and weather agencies dispute wireless frequencies.", options: [
+        { label: "Auction Spectrum for 5G/6G", effectText: "+1% App, +2 Econ, +1% Cong, -$0.1T Debt", app: 1, econ: 2, cong: 1, debt: -0.1, popGrowth: 0 },
+        { label: "Reserve Band for Science & Weather", effectText: "+1% App, 0 Econ, 0% Cong", app: 1, econ: 0, cong: 0, debt: 0, popGrowth: 0 }
+    ]},
+    { title: "Cabinet Ethics & Transparency", desc: "Watchdogs urge tighter financial disclosure rules for appointees.", options: [
+        { label: "Mandate Strict Disclosures", effectText: "+3% App, 0 Econ, -2% Cong", app: 3, econ: 0, cong: -2, debt: 0, popGrowth: 0 },
+        { label: "Keep Existing Ethics Rules", effectText: "-2% App, 0 Econ, +2% Cong", app: -2, econ: 0, cong: 2, debt: 0, popGrowth: 0 }
+    ]},
+    { title: "Clean Water Pipe Replacement", desc: "Municipalities seek matching funds to replace aging water mains.", options: [
+        { label: "Approve Water Grant Round", effectText: "+3% App, +1 Econ, +1% Cong, +$0.1T Debt", app: 3, econ: 1, cong: 1, debt: 0.1, popGrowth: 0 },
+        { label: "Prioritize Highest-Risk Cities Only", effectText: "0% App, 0 Econ, +1% Cong", app: 0, econ: 0, cong: 1, debt: 0, popGrowth: 0 }
+    ]},
+    { title: "Aviation & Highway Safety", desc: "Transportation leaders request air traffic control upgrades.", options: [
+        { label: "Fund Modernization Plan", effectText: "+2% App, +1 Econ, +1% Cong, +$0.1T Debt", app: 2, econ: 1, cong: 1, debt: 0.1, popGrowth: 0 },
+        { label: "Delay Until Next Budget Cycle", effectText: "-2% App, -1 Econ, 0% Cong", app: -2, econ: -1, cong: 0, debt: 0, popGrowth: 0 }
+    ]},
+    { title: "Diplomatic & Embassy Security", desc: "State Department requests funding for overseas mission upgrades.", options: [
+        { label: "Fund Full Security Upgrades", effectText: "+1% App, 0 Econ, +2% Cong, +$0.1T Debt", app: 1, econ: 0, cong: 2, debt: 0.1, popGrowth: 0 },
+        { label: "Reallocate Existing Funds", effectText: "-1% App, 0 Econ, -1% Cong", app: -1, econ: 0, cong: -1, debt: 0, popGrowth: 0 }
+    ]}
+];
+
 const CRISIS_EVENTS = [
     { title: "Category 5 Hurricane Hits Gulf Coast", desc: "Millions are without power and major ports are closed.", options: [
         { label: "Authorize Massive FEMA Relief Package", effectText: "+7% Approval, +2 Economy, +$0.9T Debt", app: 7, econ: 2, cong: 2, debt: 0.9, popGrowth: 0 },
@@ -180,6 +248,9 @@ let states = [], week = 1, budget = 150, debateUsed = false;
 const maxWeeks = 6, costPerCampaign = 25;
 let presYear = 1, termNumber = 1, usPop = 335.0, approval = 52, economy = 60, congress = 55, debt = 34.0;
 let execActionUsedThisYear = false;
+let yearDecisionCount = 0;
+let currentYearDecisions = [];
+let pendingCrisisAfterDecision = false;
 
 function el(tag, text, className) {
     const node = document.createElement(tag);
@@ -193,6 +264,9 @@ function resetGame() {
     week = 1; budget = 150; debateUsed = false; termNumber = 1; presYear = 1;
     usPop = 335.0; approval = 52; economy = 60; congress = 55; debt = 34.0;
     execActionUsedThisYear = false;
+    yearDecisionCount = 0;
+    currentYearDecisions = [];
+    pendingCrisisAfterDecision = false;
     setupCampaignUI("Phase 1: US Presidential Campaign", "Win 203+ Electoral Votes across 16 key states. Larger populations cost more ad spend to shift!");
     document.getElementById("log-list").innerHTML = "";
     renderCampaign();
@@ -315,11 +389,45 @@ function endElection() {
     }
 }
 
+function buildYearDecisions(year) {
+    const majorEvent = PRESIDENTIAL_EVENTS[year - 1];
+    const shuffledPool = [...YEARLY_GOVERNANCE_POOL].sort(() => Math.random() - 0.5);
+    const list = [];
+
+    for (let i = 0; i < DECISIONS_PER_YEAR; i++) {
+        if (i === 0) {
+            list.push({
+                isMajorBill: true,
+                title: majorEvent.title,
+                desc: majorEvent.desc,
+                options: majorEvent.options
+            });
+        } else if (i % 4 === 0) {
+            const extraMajor = PRESIDENTIAL_EVENTS[(year - 1 + Math.floor(i / 4)) % PRESIDENTIAL_EVENTS.length];
+            list.push({
+                isMajorBill: true,
+                title: "Year " + year + " Major Agenda (#" + (i + 1) + "): " + extraMajor.title.replace(/^Year \d+( \(Term 2\))?:\s*/, ""),
+                desc: extraMajor.desc,
+                options: extraMajor.options
+            });
+        } else {
+            const gov = shuffledPool[(i - 1) % shuffledPool.length];
+            list.push({
+                isMajorBill: false,
+                title: "Year " + year + " Governance (#" + (i + 1) + "): " + gov.title,
+                desc: gov.desc,
+                options: gov.options
+            });
+        }
+    }
+    return list;
+}
+
 function startPresidency() {
     presYear = termNumber === 1 ? 1 : 5;
-    execActionUsedThisYear = false;
+    prepareYear(presYear);
     document.getElementById("game-title").textContent = "The Oval Office (Term " + termNumber + ")";
-    document.getElementById("game-subtitle").textContent = "Use Executive Powers, pass major legislation, survive Midterms, and manage crises.";
+    document.getElementById("game-subtitle").textContent = "Make 20 decisions every year, use Executive Powers, survive Midterms, and manage crises.";
     document.getElementById("campaign-stats").style.display = "none";
     document.getElementById("presidency-stats").style.display = "flex";
     document.getElementById("state-grid").style.display = "none";
@@ -330,8 +438,16 @@ function startPresidency() {
     renderPresidency();
 }
 
+function prepareYear(year) {
+    execActionUsedThisYear = false;
+    yearDecisionCount = 0;
+    pendingCrisisAfterDecision = false;
+    currentYearDecisions = buildYearDecisions(year);
+}
+
 function updatePresStatsBar() {
     document.getElementById("pres-year").textContent = presYear;
+    document.getElementById("decision-num").textContent = Math.min(yearDecisionCount + 1, DECISIONS_PER_YEAR);
     document.getElementById("us-pop").textContent = usPop.toFixed(1);
     document.getElementById("approval").textContent = approval;
     document.getElementById("economy").textContent = economy;
@@ -361,7 +477,7 @@ function useExecutiveAction(type) {
         applyEffects({ app: -2, econ: 5, cong: 0, debt: 0.2, popGrowth: 0 });
         addLog("Year " + presYear + " Foreign Summit: Signed global trade pact (+5 Economy, -2% Approval, +$0.2T Debt).");
     } else if (type === "pardon") {
-        const swing = Math.floor(Math.random() * 13) - 5; // -5 to +7
+        const swing = Math.floor(Math.random() * 13) - 5;
         applyEffects({ app: swing, econ: 0, cong: -2, debt: 0, popGrowth: 0 });
         addLog("Year " + presYear + " Presidential Pardons: Public reaction shifted approval by " + (swing >= 0 ? "+" : "") + swing + "% (-2% Congress).");
     }
@@ -374,17 +490,18 @@ function useExecutiveAction(type) {
 function renderPresidency() {
     updatePresStatsBar();
     setExecButtonsDisabled(execActionUsedThisYear);
-    const currentEvent = PRESIDENTIAL_EVENTS[presYear - 1];
+    const currentEvent = currentYearDecisions[yearDecisionCount];
+    document.getElementById("decision-badge").textContent = "Year " + presYear + " — Decision " + (yearDecisionCount + 1) + " of " + DECISIONS_PER_YEAR;
     document.getElementById("event-title").textContent = currentEvent.title;
     document.getElementById("event-desc").textContent = currentEvent.desc + (congress < 35 ? " (Warning: Low Congressional support risks a bill deadlock!)" : "");
     const choicesDiv = document.getElementById("policy-choices");
     choicesDiv.innerHTML = "";
     currentEvent.options.forEach((opt, idx) => {
-        const card = el("div", undefined, "card gold");
+        const card = el("div", undefined, currentEvent.isMajorBill ? "card gold" : "card gov");
         card.appendChild(el("h3", opt.label));
         card.appendChild(el("p", opt.effectText));
-        const btn = el("button", "Send to Congress / Sign");
-        btn.style.background = "#0f172a";
+        const btn = el("button", currentEvent.isMajorBill ? "Send to Congress / Sign" : "Approve Decision");
+        btn.style.background = currentEvent.isMajorBill ? "#0f172a" : "#0284c7";
         btn.onclick = () => makeDecision(idx);
         card.appendChild(btn);
         choicesDiv.appendChild(card);
@@ -392,15 +509,15 @@ function renderPresidency() {
 }
 
 function makeDecision(optionIndex) {
-    const choice = PRESIDENTIAL_EVENTS[presYear - 1].options[optionIndex];
+    const currentEvent = currentYearDecisions[yearDecisionCount];
+    const choice = currentEvent.options[optionIndex];
 
-    // If Congressional support is very low (< 35%), 45% chance Congress blocks major legislation
-    if (congress < 35 && Math.random() < 0.45) {
-        applyEffects({ app: -4, econ: -1, cong: 2, debt: 0, popGrowth: 1.0 });
-        addLog("Year " + presYear + " GRIDLOCK: Congress blocked '" + choice.label + "'! (-4% Approval, -1 Economy).");
+    if (congress < 35 && currentEvent.isMajorBill && Math.random() < 0.45) {
+        applyEffects({ app: -4, econ: -1, cong: 2, debt: 0, popGrowth: 0.2 });
+        addLog("Year " + presYear + " (Dec " + (yearDecisionCount + 1) + "/20) GRIDLOCK: Congress blocked '" + choice.label + "'! (-4% Approval, -1 Economy).");
     } else {
         applyEffects(choice);
-        addLog("Year " + presYear + ": Enacted '" + choice.label + "'. Pop: " + usPop.toFixed(1) + "M | App: " + approval + "% | Econ: " + economy + " | Cong: " + congress + "%.");
+        addLog("Year " + presYear + " (Dec " + (yearDecisionCount + 1) + "/20): Enacted '" + choice.label + "'. App: " + approval + "% | Econ: " + economy + " | Cong: " + congress + "%.");
     }
 
     if (approval <= 20) {
@@ -408,18 +525,29 @@ function makeDecision(optionIndex) {
         return;
     }
 
-    // Midterm Elections at the end of Year 2 and Year 6
-    if (presYear === 2 || presYear === 6) {
-        const midtermShift = Math.round((approval - 50) * 0.4);
-        congress = Math.max(15, Math.min(85, congress + midtermShift));
-        updatePresStatsBar();
-        addLog("Year " + presYear + " MIDTERM ELECTIONS: Your party " + (midtermShift >= 0 ? "gained +" : "lost ") + midtermShift + "% Congressional support (Now " + congress + "%).");
-    }
+    yearDecisionCount++;
 
-    if (Math.random() < 0.65) {
-        triggerCrisis();
+    if (yearDecisionCount < DECISIONS_PER_YEAR) {
+        if (Math.random() < 0.14) {
+            pendingCrisisAfterDecision = false;
+            triggerCrisis();
+        } else {
+            renderPresidency();
+        }
     } else {
-        advancePresidentialYear();
+        if (presYear === 2 || presYear === 6) {
+            const midtermShift = Math.round((approval - 50) * 0.4);
+            congress = Math.max(15, Math.min(85, congress + midtermShift));
+            updatePresStatsBar();
+            addLog("Year " + presYear + " MIDTERM ELECTIONS: Your party " + (midtermShift >= 0 ? "gained +" : "lost ") + midtermShift + "% Congressional support (Now " + congress + "%).");
+        }
+
+        if (Math.random() < 0.45) {
+            pendingCrisisAfterDecision = true;
+            triggerCrisis();
+        } else {
+            advancePresidentialYear();
+        }
     }
 }
 
@@ -453,8 +581,13 @@ function resolveCrisis(crisisIdx, optIdx) {
         endPresidency("IMPEACHED & REMOVED: Your crisis handling dropped approval below 20%.", false);
         return;
     }
-    document.getElementById("presidency-panel").style.display = "block";
-    advancePresidentialYear();
+    if (pendingCrisisAfterDecision) {
+        pendingCrisisAfterDecision = false;
+        advancePresidentialYear();
+    } else {
+        document.getElementById("presidency-panel").style.display = "block";
+        renderPresidency();
+    }
 }
 
 function applyEffects(choice) {
@@ -468,7 +601,6 @@ function applyEffects(choice) {
 
 function advancePresidentialYear() {
     presYear++;
-    execActionUsedThisYear = false;
     if (termNumber === 1 && presYear > 4) {
         promptReelection();
     } else if (termNumber === 2 && presYear > 8) {
@@ -478,6 +610,8 @@ function advancePresidentialYear() {
             : "TWO-TERM PRESIDENT: You completed 8 years in office, leaving behind a complex national legacy.";
         endPresidency(summary, success);
     } else {
+        prepareYear(presYear);
+        document.getElementById("presidency-panel").style.display = "block";
         renderPresidency();
     }
 }
@@ -485,11 +619,12 @@ function advancePresidentialYear() {
 function promptReelection() {
     document.getElementById("presidency-panel").style.display = "none";
     document.getElementById("pres-year").textContent = "4 (Term 1 Complete)";
+    document.getElementById("decision-num").textContent = "20 / 20";
     const resultsDiv = document.getElementById("results");
     resultsDiv.innerHTML = "";
     resultsDiv.style.display = "block";
     resultsDiv.appendChild(el("h2", "End of First Term"));
-    resultsDiv.appendChild(el("p", "You have completed your first 4 years in the Oval Office!"));
+    resultsDiv.appendChild(el("p", "You have completed your first 4 years (80 decisions) in the Oval Office!"));
     const ul = el("ul");
     ul.appendChild(el("li", "Current US Population: " + usPop.toFixed(1) + " Million"));
     ul.appendChild(el("li", "Current Approval Rating: " + approval + "% (Affects starting polls!)"));
