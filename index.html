@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>US Presidential Election Simulator</title>
+    <title>US Presidential Election & Governance Simulator</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -44,13 +44,14 @@
         }
         .card.blue { border-left-color: #2563eb; }
         .card.red { border-left-color: #dc2626; }
+        .card.gold { border-left-color: #d97706; }
         .card h3 { margin: 0 0 8px 0; }
         .card p { margin: 4px 0; font-size: 0.9rem; color: #4b5563; }
         button {
             background-color: #2563eb;
             color: white;
             border: none;
-            padding: 8px 12px;
+            padding: 10px 14px;
             border-radius: 5px;
             cursor: pointer;
             font-weight: bold;
@@ -66,42 +67,68 @@
         .controls button {
             width: auto;
             padding: 10px 20px;
-            background-color: #475569;
+            margin: 0 5px;
         }
-        #log, #results {
+        #log, #results, #presidency-panel {
             background: white;
-            padding: 15px;
+            padding: 20px;
             border-radius: 8px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.08);
             margin-top: 15px;
         }
-        #results { display: none; border: 2px solid #1e293b; }
-        .win { color: #16a34a; font-weight: bold; }
-        .loss { color: #dc2626; font-weight: bold; }
+        #results, #presidency-panel { display: none; border: 2px solid #1e293b; }
+        .win { color: #16a34a; font-weight: bold; font-size: 1.2rem; }
+        .loss { color: #dc2626; font-weight: bold; font-size: 1.2rem; }
+        .policy-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
     </style>
 </head>
 <body>
 
 <header>
-    <h1>🇺🇸 US Presidential Election Simulator</h1>
-    <p>Spend your campaign budget wisely across key states. Larger populations cost more ad spend to shift!</p>
+    <h1 id="game-title">🇺🇸 Phase 1: US Presidential Campaign</h1>
+    <p id="game-subtitle">Spend your campaign budget wisely across key states. Larger populations cost more ad spend to shift!</p>
 </header>
 
-<div class="stats-bar">
+<!-- CAMPAIGN STATS BAR -->
+<div class="stats-bar" id="campaign-stats">
     <div>Week: <span id="week">1</span> / 4</div>
     <div>Budget: $<span id="budget">100</span>M</div>
     <div>Projected EVs: <span id="proj-ev">0</span> / 219</div>
 </div>
 
-<div class="controls">
-    <button id="skip-btn" onclick="nextTurn(null)">Skip Week (Save Funds)</button>
-    <button id="reset-btn" onclick="resetGame()" style="display:none; background-color:#16a34a;">Play Again</button>
+<!-- PRESIDENCY STATS BAR -->
+<div class="stats-bar" id="presidency-stats" style="display:none; background: #0f172a;">
+    <div>Year: <span id="pres-year">1</span> / 4</div>
+    <div>US Pop: <span id="us-pop">335.0</span>M</div>
+    <div>Approval: <span id="approval">52</span>%</div>
+    <div>Economy: <span id="economy">60</span>/100</div>
+    <div>Debt: $<span id="debt">34.0</span>T</div>
 </div>
 
+<div class="controls">
+    <button id="skip-btn" style="background-color:#475569;" onclick="nextTurn(null)">Skip Week (Save Funds)</button>
+    <button id="enter-office-btn" style="display:none; background-color:#16a34a;" onclick="startPresidency()">Take Oath of Office &rarr;</button>
+    <button id="reset-btn" style="display:none; background-color:#16a34a;" onclick="resetGame()">Play Again</button>
+</div>
+
+<!-- PHASE 1: STATE CARDS -->
 <div class="grid" id="state-grid"></div>
 
+<!-- PHASE 2: OVAL OFFICE DECISIONS -->
+<div id="presidency-panel">
+    <h2 id="event-title">Year 1 Policy Decision</h2>
+    <p id="event-desc">Your advisors are awaiting your signature on major legislation.</p>
+    <div class="grid" id="policy-choices"></div>
+</div>
+
 <div id="results"></div>
-<div id="log"><strong>Campaign Log:</strong><ul id="log-list"></ul></div>
+<div id="log"><strong>Activity Log:</strong><ul id="log-list"></ul></div>
 
 <script>
     const INITIAL_STATES = [
@@ -115,21 +142,79 @@
         { name: "Michigan", pop: 10.0, ev: 15, lean: 0.02 }
     ];
 
+    const PRESIDENTIAL_EVENTS = [
+        {
+            year: 1,
+            title: "Year 1: Economic Stimulus & Tax Policy",
+            desc: "Economists warn of slowing growth. How will you respond for the 335M Americans?",
+            options: [
+                { label: "Pass Infrastructure & Jobs Bill", effectText: "+8% Approval, +10 Economy, +$1.8T Debt", app: 8, econ: 10, debt: 1.8, popGrowth: 1.8 },
+                { label: "Cut Taxes Across the Board", effectText: "+4% Approval, +12 Economy, +$2.2T Debt", app: 4, econ: 12, debt: 2.2, popGrowth: 1.6 },
+                { label: "Focus on Deficit Reduction", effectText: "-6% Approval, -4 Economy, -$0.5T Debt", app: -6, econ: -4, debt: -0.5, popGrowth: 1.2 }
+            ]
+        },
+        {
+            year: 2,
+            title: "Year 2: Healthcare & Population Welfare",
+            desc: "Rising healthcare costs are squeezing working families across the country.",
+            options: [
+                { label: "Expand Public Healthcare Subsidies", effectText: "+9% Approval, -3 Economy, +$1.5T Debt, +Pop Growth", app: 9, econ: -3, debt: 1.5, popGrowth: 2.2 },
+                { label: "Deregulate Insurance Markets", effectText: "-2% Approval, +6 Economy, +$0.2T Debt", app: -2, econ: 6, debt: 0.2, popGrowth: 1.4 },
+                { label: "Cap Prescription Drug Prices", effectText: "+6% Approval, +1 Economy, +$0.4T Debt", app: 6, econ: 1, debt: 0.4, popGrowth: 1.7 }
+            ]
+        },
+        {
+            year: 3,
+            title: "Year 3: Energy & Global Trade Crisis",
+            desc: "Global supply chains are strained and energy prices are spiking.",
+            options: [
+                { label: "Invest in Domestic Green & Nuclear Energy", effectText: "+5% Approval, +7 Economy, +$1.4T Debt", app: 5, econ: 7, debt: 1.4, popGrowth: 1.6 },
+                { label: "Maximize Domestic Oil & Gas Drilling", effectText: "+3% Approval, +9 Economy, +$0.3T Debt", app: 3, econ: 9, debt: 0.3, popGrowth: 1.5 },
+                { label: "Impose Strict Protective Tariffs", effectText: "-4% Approval, -5 Economy, -$0.3T Debt", app: -4, econ: -5, debt: -0.3, popGrowth: 1.1 }
+            ]
+        },
+        {
+            year: 4,
+            title: "Year 4: Immigration & Workforce Expansion",
+            desc: "Industries report labor shortages while border states demand federal action.",
+            options: [
+                { label: "Expand Skilled Worker & Family Visas", effectText: "+2% Approval, +8 Economy, +3.2M Population", app: 2, econ: 8, debt: 0.5, popGrowth: 3.2 },
+                { label: "Increase Border Security Funding", effectText: "+5% Approval, +1 Economy, +$0.8T Debt", app: 5, econ: 1, debt: 0.8, popGrowth: 1.0 },
+                { label: "Bipartisan Compromise Reform", effectText: "+7% Approval, +6 Economy, +$0.9T Debt, +2.1M Pop", app: 7, econ: 6, debt: 0.9, popGrowth: 2.1 }
+            ]
+        }
+    ];
+
     let states = [];
     let week = 1;
     const maxWeeks = 4;
     let budget = 100;
     const costPerCampaign = 25;
 
+    // Presidency variables
+    let presYear = 1;
+    let usPop = 335.0;
+    let approval = 52;
+    let economy = 60;
+    let debt = 34.0;
+
     function resetGame() {
         states = JSON.parse(JSON.stringify(INITIAL_STATES));
         week = 1;
         budget = 100;
-        document.getElementById("log-list").innerHTML = "";
+
+        document.getElementById("game-title").textContent = "🇺🇸 Phase 1: US Presidential Campaign";
+        document.getElementById("game-subtitle").textContent = "Spend your campaign budget wisely across key states. Larger populations cost more ad spend to shift!";
+        document.getElementById("campaign-stats").style.display = "flex";
+        document.getElementById("presidency-stats").style.display = "none";
+        document.getElementById("state-grid").style.display = "grid";
+        document.getElementById("presidency-panel").style.display = "none";
         document.getElementById("results").style.display = "none";
         document.getElementById("skip-btn").style.display = "inline-block";
+        document.getElementById("enter-office-btn").style.display = "none";
         document.getElementById("reset-btn").style.display = "none";
-        render();
+        document.getElementById("log-list").innerHTML = "";
+        renderCampaign();
     }
 
     function addLog(text) {
@@ -138,7 +223,7 @@
         document.getElementById("log-list").prepend(li);
     }
 
-    function render() {
+    function renderCampaign() {
         document.getElementById("week").textContent = Math.min(week, maxWeeks);
         document.getElementById("budget").textContent = budget;
 
@@ -150,90 +235,3 @@
             if (s.lean >= 0) projEv += s.ev;
 
             let status = "Toss-up";
-            let cardClass = "card";
-            if (s.lean > 0.04) { status = "Leans You"; cardClass += " blue"; }
-            else if (s.lean < -0.04) { status = "Leans Opponent"; cardClass += " red"; }
-
-            const disabled = (budget < costPerCampaign || week > maxWeeks) ? "disabled" : "";
-
-            grid.innerHTML += `
-                <div class="${cardClass}">
-                    <h3>${s.name}</h3>
-                    <p>Population: <strong>${s.pop}M</strong> | EVs: <strong>${s.ev}</strong></p>
-                    <p>Status: <strong>${status}</strong> (${(s.lean * 100).toFixed(1)}%)</p>
-                    <button ${disabled} onclick="nextTurn(${index})">Campaign ($${costPerCampaign}M)</button>
-                </div>
-            `;
-        });
-
-        document.getElementById("proj-ev").textContent = projEv;
-    }
-
-    function nextTurn(stateIndex) {
-        if (week > maxWeeks) return;
-
-        if (stateIndex !== null && budget >= costPerCampaign) {
-            budget -= costPerCampaign;
-            const s = states[stateIndex];
-            const popFactor = 15.0 / s.pop;
-            const boost = (Math.random() * 0.06 + 0.04) * popFactor;
-            s.lean += boost;
-            addLog(`Week ${week}: Spent $${costPerCampaign}M in ${s.name}. Polling shifted +${(boost * 100).toFixed(1)}%.`);
-        } else {
-            addLog(`Week ${week}: Saved campaign funds.`);
-        }
-
-        week++;
-        render();
-
-        if (week > maxWeeks) {
-            endElection();
-        }
-    }
-
-    function endElection() {
-        document.getElementById("skip-btn").style.display = "none";
-        document.getElementById("reset-btn").style.display = "inline-block";
-
-        let playerEV = 0, oppEV = 0;
-        let playerPop = 0, oppPop = 0;
-        let breakdown = "<ul>";
-
-        states.forEach(s => {
-            const finalMargin = s.lean + (Math.random() * 0.08 - 0.04);
-            const turnout = s.pop * 0.60;
-            const playerShare = Math.max(0, Math.min(1, 0.5 + (finalMargin / 2)));
-
-            const pVotes = turnout * playerShare;
-            const oVotes = turnout * (1 - playerShare);
-
-            playerPop += pVotes;
-            oppPop += oVotes;
-
-            if (pVotes > oVotes) {
-                playerEV += s.ev;
-                breakdown += `<li><strong>${s.name}:</strong> You won (${pVotes.toFixed(2)}M vs ${oVotes.toFixed(2)}M) &rarr; +${s.ev} EVs</li>`;
-            } else {
-                oppEV += s.ev;
-                breakdown += `<li><strong>${s.name}:</strong> Opponent won (${oVotes.toFixed(2)}M vs ${pVotes.toFixed(2)}M) &rarr; +${s.ev} EVs</li>`;
-            }
-        });
-        breakdown += "</ul>";
-
-        const won = playerEV > oppEV;
-        const resultsDiv = document.getElementById("results");
-        resultsDiv.style.display = "block";
-        resultsDiv.innerHTML = `
-            <h2>Election Night Results</h2>
-            <p class="${won ? 'win' : 'loss'}">${won ? '🎉 YOU WIN THE PRESIDENCY!' : '❌ OPPONENT WINS THE PRESIDENCY!'}</p>
-            <p><strong>Electoral Votes:</strong> You ${playerEV} – ${oppEV} Opponent</p>
-            <p><strong>Popular Vote:</strong> You ${playerPop.toFixed(2)}M – ${oppPop.toFixed(2)}M Opponent</p>
-            ${breakdown}
-        `;
-    }
-
-    resetGame();
-</script>
-
-</body>
-</html>
