@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,18 +6,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>US Presidential Election & Governance Simulator</title>
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f6f9; color: #1f2937; max-width: 1000px; margin: 0 auto; padding: 20px; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f6f9; color: #1f2937; max-width: 1100px; margin: 0 auto; padding: 20px; }
         header { text-align: center; margin-bottom: 20px; }
-        .stats-bar { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 10px; background: #1e293b; color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-weight: bold; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .stats-bar { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 10px; background: #1e293b; color: white; padding: 14px; border-radius: 8px; margin-bottom: 16px; font-weight: bold; font-size: 0.9rem; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-bottom: 20px; }
         .card { background: white; padding: 14px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); border-left: 6px solid #9ca3af; }
         .card.blue { border-left-color: #2563eb; }
         .card.red { border-left-color: #dc2626; }
         .card.gold { border-left-color: #d97706; }
         .card.gov { border-left-color: #0284c7; }
+        .card.eco { border-left-color: #16a34a; background: #f0fdf4; }
         .card.crisis { border-left-color: #7c3aed; background: #faf5ff; }
         .card h3 { margin: 0 0 6px 0; font-size: 1.05rem; }
-        .card p { margin: 4px 0; font-size: 0.88rem; color: #4b5563; }
+        .card p { margin: 4px 0; font-size: 0.86rem; color: #4b5563; }
+        .ripple-tag { display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 4px; background: #fef2f2; color: #991b1b; font-size: 0.78rem; font-weight: bold; }
+        .ripple-tag.positive { background: #ecfdf5; color: #065f46; }
         button { background: #2563eb; color: white; border: none; padding: 9px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 8px; }
         button:hover { background: #1d4ed8; }
         button:disabled { background: #9ca3af; cursor: not-allowed; }
@@ -26,8 +28,10 @@
         .controls button { width: auto; padding: 10px 18px; margin: 4px; }
         .exec-actions { background: #e2e8f0; padding: 14px; border-radius: 8px; margin-bottom: 20px; text-align: center; }
         .exec-actions h3 { margin: 0 0 8px 0; font-size: 1rem; color: #0f172a; }
-        .exec-actions button { width: auto; padding: 8px 14px; margin: 4px; font-size: 0.88rem; }
+        .exec-actions button { width: auto; padding: 8px 14px; margin: 4px; font-size: 0.85rem; }
         .progress-note { display: inline-block; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: bold; margin-bottom: 8px; }
+        .eco-badge { display: inline-block; background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: bold; margin-bottom: 8px; margin-left: 6px; }
+        .warning-banner { background: #fee2e2; border: 1px solid #ef4444; color: #991b1b; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 0.88rem; font-weight: bold; display: none; }
         #log, #results, #presidency-panel, #crisis-panel { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); margin-top: 15px; }
         #results, #presidency-panel, #crisis-panel { display: none; border: 2px solid #1e293b; }
         #crisis-panel { border-color: #7c3aed; background: #faf5ff; }
@@ -52,11 +56,16 @@
 <div class="stats-bar" id="presidency-stats" style="display:none; background: #0f172a;">
     <div>Year: <span id="pres-year">1</span> / 8</div>
     <div>Decision: <span id="decision-num">1</span> / 20</div>
-    <div>US Pop: <span id="us-pop">335.0</span>M</div>
     <div>Approval: <span id="approval">52</span>%</div>
     <div>Economy: <span id="economy">60</span>/100</div>
+    <div>Inflation: <span id="inflation">3.0</span>%</div>
     <div>Congress: <span id="congress">55</span>%</div>
+    <div>Security: <span id="security">65</span>/100</div>
+    <div>Health: <span id="health">65</span>/100</div>
+    <div>Infra: <span id="infra">60</span>/100</div>
+    <div>Ecosystem: <span id="ecosystem">60</span>/100</div>
     <div>Debt: $<span id="debt">34.0</span>T</div>
+    <div>Pop: <span id="us-pop">335.0</span>M</div>
 </div>
 
 <div class="controls">
@@ -76,22 +85,27 @@
 </div>
 
 <div id="presidency-panel">
+    <div class="warning-banner" id="systemic-warning"></div>
+
     <div class="exec-actions">
         <h3>Executive Powers (1 Optional Action Per Year)</h3>
-        <button id="exec-eo-btn" style="background:#0284c7;" onclick="useExecutiveAction('eo')">Sign Executive Order (+4% App, +2 Econ, +$0.4T Debt)</button>
-        <button id="exec-speech-btn" style="background:#0d9488;" onclick="useExecutiveAction('speech')">Address the Nation (+6% App, -1 Econ)</button>
-        <button id="exec-summit-btn" style="background:#4f46e5;" onclick="useExecutiveAction('summit')">Host Foreign Summit (+5 Econ, -2% App, +$0.2T Debt)</button>
-        <button id="exec-pardon-btn" style="background:#b45309;" onclick="useExecutiveAction('pardon')">Issue Presidential Pardons (Gamble: -5% to +7% App)</button>
+        <button id="exec-eo-btn" style="background:#0284c7;" onclick="useExecutiveAction('eo')">Sign Executive Order (+4% App, +2 Econ, -4% Cong, +0.4% Infl, +$0.4T Debt)</button>
+        <button id="exec-speech-btn" style="background:#0d9488;" onclick="useExecutiveAction('speech')">Address the Nation (+6% App, -1 Econ, +2% Cong)</button>
+        <button id="exec-summit-btn" style="background:#4f46e5;" onclick="useExecutiveAction('summit')">Host Foreign Summit (+5 Econ, +4 Sec, -2% App, +$0.2T Debt)</button>
+        <button id="exec-eco-btn" style="background:#16a34a;" onclick="useExecutiveAction('eco')">National Conservation Proclamation (+6 Eco, +2 Health, -2 Econ)</button>
     </div>
 
-    <div class="progress-note" id="decision-badge">Decision 1 of 20 This Year</div>
+    <div>
+        <span class="progress-note" id="decision-badge">Decision 1 of 20 This Year</span>
+        <span class="eco-badge" id="category-badge" style="display:none;">Ecosystem Event</span>
+    </div>
     <h2 id="event-title">Policy Decision</h2>
     <p id="event-desc">Your advisors are awaiting your signature on major legislation.</p>
     <div class="grid" id="policy-choices"></div>
 </div>
 
 <div id="results"></div>
-<div id="log"><strong>Activity Log:</strong><ul id="log-list"></ul></div>
+<div id="log"><strong>Activity Log & Ripple Consequences:</strong><ul id="log-list"></ul></div>
 
 <script>
 const DECISIONS_PER_YEAR = 20;
@@ -116,141 +130,436 @@ const INITIAL_STATES = [
 ];
 
 const PRESIDENTIAL_EVENTS = [
-    { year: 1, title: "Year 1: Economic Stimulus & Tax Policy", desc: "Economists warn of slowing growth. How will you respond?", options: [
-        { label: "Pass Infrastructure & Jobs Bill", effectText: "+8% Approval, +10 Economy, -4% Congress, +$1.8T Debt", app: 8, econ: 10, cong: -4, debt: 1.8, popGrowth: 1.8 },
-        { label: "Cut Taxes Across the Board", effectText: "+4% Approval, +12 Economy, +3% Congress, +$2.2T Debt", app: 4, econ: 12, cong: 3, debt: 2.2, popGrowth: 1.6 },
-        { label: "Focus on Deficit Reduction", effectText: "-6% Approval, -4 Economy, +5% Congress, -$0.5T Debt", app: -6, econ: -4, cong: 5, debt: -0.5, popGrowth: 1.2 }
+    { year: 1, title: "Year 1: Economic Stimulus & Tax Policy", desc: "Economists warn of slowing growth. Every fiscal choice carries long-term macroeconomic consequences.", options: [
+        {
+            label: "Pass Infrastructure & Jobs Bill",
+            effectText: "+8% App, +8 Econ, +10 Infra, -3 Eco, -4% Cong, +0.8% Infl, +$1.8T Debt",
+            rippleLabel: "Delayed: Construction Boom (+4 Econ, -3% App from traffic delays)",
+            ripplePositive: true,
+            app: 8, econ: 8, infra: 10, eco: -3, cong: -4, infl: 0.8, debt: 1.8, popGrowth: 1.8,
+            delayed: { delay: 4, msg: "RIPPLE EFFECT (Infrastructure Bill): Completed transit projects boost productivity (+4 Economy), though commuters complained about roadwork (-3% Approval).", effects: { econ: 4, app: -3 } }
+        },
+        {
+            label: "Cut Taxes Across the Board",
+            effectText: "+4% App, +12 Econ, -4 Infra, +3% Cong, +1.2% Infl, +$2.2T Debt",
+            rippleLabel: "Delayed: Overheated Demand (+1.1% Inflation, -4% App)",
+            ripplePositive: false,
+            app: 4, econ: 12, infra: -4, cong: 3, infl: 1.2, debt: 2.2, popGrowth: 1.6,
+            delayed: { delay: 3, msg: "RIPPLE EFFECT (Tax Cuts): Surging consumer spending triggers a price spike (+1.1% Inflation, -4% Approval).", effects: { infl: 1.1, app: -4 } }
+        },
+        {
+            label: "Focus on Deficit Reduction",
+            effectText: "-6% App, -4 Econ, -4 Health, +5% Cong, -0.9% Infl, -$0.5T Debt",
+            rippleLabel: "Delayed: Bond Market Confidence (+4 Econ, -0.4% Inflation)",
+            ripplePositive: true,
+            app: -6, econ: -4, health: -4, cong: 5, infl: -0.9, debt: -0.5, popGrowth: 1.2,
+            delayed: { delay: 4, msg: "RIPPLE EFFECT (Deficit Reduction): Lower borrowing costs stabilize interest rates (+4 Economy, -0.4% Inflation).", effects: { econ: 4, infl: -0.4 } }
+        }
     ]},
-    { year: 2, title: "Year 2: Healthcare & Population Welfare", desc: "Rising healthcare costs are squeezing working families.", options: [
-        { label: "Expand Public Healthcare Subsidies", effectText: "+9% Approval, -3 Economy, -5% Congress, +$1.5T Debt, +2.2M Pop", app: 9, econ: -3, cong: -5, debt: 1.5, popGrowth: 2.2 },
-        { label: "Deregulate Insurance Markets", effectText: "-2% Approval, +6 Economy, +4% Congress, +$0.2T Debt", app: -2, econ: 6, cong: 4, debt: 0.2, popGrowth: 1.4 },
-        { label: "Cap Prescription Drug Prices", effectText: "+6% Approval, +1 Economy, +2% Congress, +$0.4T Debt", app: 6, econ: 1, cong: 2, debt: 0.4, popGrowth: 1.7 }
+    { year: 2, title: "Year 2: Healthcare & Population Welfare", desc: "Rising healthcare costs are squeezing working families and straining hospitals.", options: [
+        {
+            label: "Expand Public Healthcare Subsidies",
+            effectText: "+9% App, -3 Econ, +12 Health, -5% Cong, +0.6% Infl, +$1.5T Debt, +2.2M Pop",
+            rippleLabel: "Delayed: Healthier Workforce (+3 Econ, +2% App)",
+            ripplePositive: true,
+            app: 9, econ: -3, health: 12, cong: -5, infl: 0.6, debt: 1.5, popGrowth: 2.2,
+            delayed: { delay: 4, msg: "RIPPLE EFFECT (Healthcare Expansion): Lower hospital bankruptcies boost household spending (+3 Economy, +2% Approval).", effects: { econ: 3, app: 2 } }
+        },
+        {
+            label: "Deregulate Insurance Markets",
+            effectText: "-2% App, +6 Econ, -7 Health, +4% Cong, +$0.2T Debt",
+            rippleLabel: "Delayed: Coverage Denials Backlash (-5% App, -4 Health)",
+            ripplePositive: false,
+            app: -2, econ: 6, health: -7, cong: 4, debt: 0.2, popGrowth: 1.4,
+            delayed: { delay: 3, msg: "RIPPLE EFFECT (Insurance Deregulation): Viral stories of denied claims spark public outrage (-5% Approval, -4 Public Health).", effects: { app: -5, health: -4 } }
+        },
+        {
+            label: "Cap Prescription Drug Prices",
+            effectText: "+6% App, +1 Econ, +5 Health, +2% Cong, -0.3% Infl, +$0.4T Debt",
+            rippleLabel: "Delayed: Pharma R&D Slowdown (-3 Econ)",
+            ripplePositive: false,
+            app: 6, econ: 1, health: 5, cong: 2, infl: -0.3, debt: 0.4, popGrowth: 1.7,
+            delayed: { delay: 4, msg: "RIPPLE EFFECT (Drug Price Caps): Biotech firms scale back domestic clinical trials (-3 Economy).", effects: { econ: -3 } }
+        }
     ]},
     { year: 3, title: "Year 3: Energy & Global Trade Crisis", desc: "Global supply chains are strained and energy prices are spiking.", options: [
-        { label: "Invest in Domestic Green & Nuclear Energy", effectText: "+5% Approval, +7 Economy, -3% Congress, +$1.4T Debt", app: 5, econ: 7, cong: -3, debt: 1.4, popGrowth: 1.6 },
-        { label: "Maximize Domestic Oil & Gas Drilling", effectText: "+3% Approval, +9 Economy, +4% Congress, +$0.3T Debt", app: 3, econ: 9, cong: 4, debt: 0.3, popGrowth: 1.5 },
-        { label: "Impose Strict Protective Tariffs", effectText: "-4% Approval, -5 Economy, +2% Congress, -$0.3T Debt", app: -4, econ: -5, cong: 2, debt: -0.3, popGrowth: 1.1 }
+        {
+            label: "Invest in Domestic Green & Nuclear Energy",
+            effectText: "+5% App, +5 Econ, +10 Infra, +8 Eco, -3% Cong, +$1.4T Debt",
+            rippleLabel: "Delayed: Cleaner Air & Lower Power Bills (-0.6% Infl, +3 Eco)",
+            ripplePositive: true,
+            app: 5, econ: 5, infra: 10, eco: 8, cong: -3, debt: 1.4, popGrowth: 1.6,
+            delayed: { delay: 4, msg: "RIPPLE EFFECT (Clean & Nuclear Grid): New reactors come online, dropping electricity costs and emissions (-0.6% Inflation, +3 Ecosystem).", effects: { infl: -0.6, eco: 3 } }
+        },
+        {
+            label: "Maximize Domestic Oil & Gas Drilling",
+            effectText: "+3% App, +9 Econ, -5 Health, -9 Eco, +4% Cong, -0.5% Infl, +$0.3T Debt",
+            rippleLabel: "Delayed: Smog & Ecosystem Damage (-4% App, -5 Eco)",
+            ripplePositive: false,
+            app: 3, econ: 9, health: -5, eco: -9, cong: 4, infl: -0.5, debt: 0.3, popGrowth: 1.5,
+            delayed: { delay: 3, msg: "RIPPLE EFFECT (Drilling Expansion): Methane leaks and habitat fragmentation trigger protests (-4% Approval, -5 Ecosystem).", effects: { app: -4, eco: -5 } }
+        },
+        {
+            label: "Impose Strict Protective Tariffs",
+            effectText: "-4% App, -5 Econ, +4 Sec, +2% Cong, +1.1% Infl, -$0.3T Debt",
+            rippleLabel: "Delayed: Retaliatory Farm Tariffs (-4 Econ, -3% App)",
+            ripplePositive: false,
+            app: -4, econ: -5, sec: 4, cong: 2, infl: 1.1, debt: -0.3, popGrowth: 1.1,
+            delayed: { delay: 3, msg: "RIPPLE EFFECT (Trade Tariffs): Foreign nations slap retaliatory tariffs on US farmers (-4 Economy, -3% Approval).", effects: { econ: -4, app: -3 } }
+        }
     ]},
     { year: 4, title: "Year 4: Immigration & Workforce Expansion", desc: "Industries report labor shortages while border states demand action.", options: [
-        { label: "Expand Skilled Worker & Family Visas", effectText: "+2% Approval, +8 Economy, -4% Congress, +3.2M Pop", app: 2, econ: 8, cong: -4, debt: 0.5, popGrowth: 3.2 },
-        { label: "Increase Border Security Funding", effectText: "+5% Approval, +1 Economy, +4% Congress, +$0.8T Debt", app: 5, econ: 1, cong: 4, debt: 0.8, popGrowth: 1.0 },
-        { label: "Bipartisan Compromise Reform", effectText: "+7% Approval, +6 Economy, +6% Congress, +$0.9T Debt, +2.1M Pop", app: 7, econ: 6, cong: 6, debt: 0.9, popGrowth: 2.1 }
+        {
+            label: "Expand Skilled Worker & Family Visas",
+            effectText: "+2% App, +8 Econ, -5 Sec, -4% Cong, -0.4% Infl, +3.2M Pop",
+            rippleLabel: "Delayed: City Housing Strain (-4% App, -4 Infra)",
+            ripplePositive: false,
+            app: 2, econ: 8, sec: -5, cong: -4, infl: -0.4, debt: 0.5, popGrowth: 3.2,
+            delayed: { delay: 3, msg: "RIPPLE EFFECT (Visa Expansion): Rapid metro growth strains local schools and transit (-4% Approval, -4 Infrastructure).", effects: { app: -4, infra: -4 } }
+        },
+        {
+            label: "Increase Border Security Funding",
+            effectText: "+5% App, +1 Econ, +10 Sec, -3 Eco, +4% Cong, +$0.8T Debt",
+            rippleLabel: "Delayed: Farm & Hospitality Labor Crunch (-3 Econ, +0.4% Infl)",
+            ripplePositive: false,
+            app: 5, econ: 1, sec: 10, eco: -3, cong: 4, debt: 0.8, popGrowth: 1.0,
+            delayed: { delay: 3, msg: "RIPPLE EFFECT (Strict Border Clampdown): Seasonal labor shortages push up food prices (-3 Economy, +0.4% Inflation).", effects: { econ: -3, infl: 0.4 } }
+        },
+        {
+            label: "Bipartisan Compromise Reform",
+            effectText: "+7% App, +6 Econ, +5 Sec, +6% Cong, +$0.9T Debt, +2.1M Pop",
+            rippleLabel: "Delayed: Steady Workforce Growth (+2 Econ, +2% Cong)",
+            ripplePositive: true,
+            app: 7, econ: 6, sec: 5, cong: 6, debt: 0.9, popGrowth: 2.1,
+            delayed: { delay: 4, msg: "RIPPLE EFFECT (Bipartisan Reform): Smooth visa processing eases labor bottlenecks (+2 Economy, +2% Congress).", effects: { econ: 2, cong: 2 } }
+        }
     ]},
     { year: 5, title: "Year 5 (Term 2): Artificial Intelligence & Automation", desc: "Rapid AI adoption is boosting productivity while displacing workers.", options: [
-        { label: "Fund National Retraining & Tech Grants", effectText: "+7% Approval, +6 Economy, -2% Congress, +$1.1T Debt", app: 7, econ: 6, cong: -2, debt: 1.1, popGrowth: 1.7 },
-        { label: "Light-Touch Innovation Deregulation", effectText: "-3% Approval, +14 Economy, +5% Congress, +$0.1T Debt", app: -3, econ: 14, cong: 5, debt: 0.1, popGrowth: 1.5 },
-        { label: "Tax Automation to Fund Citizen Dividends", effectText: "+10% Approval, -6 Economy, -6% Congress, +$1.6T Debt", app: 10, econ: -6, cong: -6, debt: 1.6, popGrowth: 2.0 }
+        {
+            label: "Fund National Retraining & Tech Grants",
+            effectText: "+7% App, +6 Econ, +4 Sec, -2% Cong, +$1.1T Debt",
+            rippleLabel: "Delayed: Skilled Tech Workforce (+4 Econ)",
+            ripplePositive: true,
+            app: 7, econ: 6, sec: 4, cong: -2, debt: 1.1, popGrowth: 1.7,
+            delayed: { delay: 4, msg: "RIPPLE EFFECT (AI Retraining): Displaced workers transition into high-paying tech roles (+4 Economy).", effects: { econ: 4 } }
+        },
+        {
+            label: "Light-Touch Innovation Deregulation",
+            effectText: "-3% App, +14 Econ, -6 Sec, -4 Eco, +5% Cong, +$0.1T Debt",
+            rippleLabel: "Delayed: Data Center Power Drain & Layoffs (-6% App, -4 Eco)",
+            ripplePositive: false,
+            app: -3, econ: 14, sec: -6, eco: -4, cong: 5, debt: 0.1, popGrowth: 1.5,
+            delayed: { delay: 3, msg: "RIPPLE EFFECT (Unchecked AI): Massive server farms strain local water & power grids while layoffs mount (-6% Approval, -4 Ecosystem).", effects: { app: -6, eco: -4 } }
+        },
+        {
+            label: "Tax Automation to Fund Citizen Dividends",
+            effectText: "+10% App, -6 Econ, -6% Cong, +0.9% Infl, +$1.6T Debt",
+            rippleLabel: "Delayed: Tech Capital Flight (-4 Econ, +0.5% Infl)",
+            ripplePositive: false,
+            app: 10, econ: -6, cong: -6, infl: 0.9, debt: 1.6, popGrowth: 2.0,
+            delayed: { delay: 3, msg: "RIPPLE EFFECT (Automation Tax): Several AI labs relocate overseas while dividend checks push up prices (-4 Economy, +0.5% Inflation).", effects: { econ: -4, infl: 0.5 } }
+        }
     ]},
     { year: 6, title: "Year 6 (Term 2): Housing Affordability Crisis", desc: "Home prices and rents have reached record highs in major cities.", options: [
-        { label: "Federal First-Time Buyer Subsidies", effectText: "+8% Approval, +2 Economy, -3% Congress, +$1.3T Debt, +2.0M Pop", app: 8, econ: 2, cong: -3, debt: 1.3, popGrowth: 2.0 },
-        { label: "Incentivize States to Cut Zoning Red Tape", effectText: "+4% Approval, +8 Economy, +4% Congress, +$0.3T Debt", app: 4, econ: 8, cong: 4, debt: 0.3, popGrowth: 1.8 },
-        { label: "Leave Housing to Private Market Forces", effectText: "-7% Approval, +3 Economy, +2% Congress, $0T Debt", app: -7, econ: 3, cong: 2, debt: 0.0, popGrowth: 1.2 }
+        {
+            label: "Federal First-Time Buyer Subsidies",
+            effectText: "+8% App, +2 Econ, -3% Cong, +0.8% Infl, +$1.3T Debt, +2.0M Pop",
+            rippleLabel: "Delayed: Home Prices Bid Up Even Higher (-4% App, +0.6% Infl)",
+            ripplePositive: false,
+            app: 8, econ: 2, cong: -3, infl: 0.8, debt: 1.3, popGrowth: 2.0,
+            delayed: { delay: 3, msg: "RIPPLE EFFECT (Buyer Subsidies): Extra cash chases limited housing supply, driving rents higher (-4% Approval, +0.6% Inflation).", effects: { app: -4, infl: 0.6 } }
+        },
+        {
+            label: "Incentivize States to Cut Zoning Red Tape",
+            effectText: "+4% App, +8 Econ, +6 Infra, +2 Eco, +4% Cong, -0.4% Infl, +$0.3T Debt",
+            rippleLabel: "Delayed: Dense Infill Housing Cooling Rents (-0.5% Infl, +3% App)",
+            ripplePositive: true,
+            app: 4, econ: 8, infra: 6, eco: 2, cong: 4, infl: -0.4, debt: 0.3, popGrowth: 1.8,
+            delayed: { delay: 4, msg: "RIPPLE EFFECT (Zoning Reform): Millions of new transit-oriented apartments cool rent inflation (-0.5% Inflation, +3% Approval).", effects: { infl: -0.5, app: 3 } }
+        },
+        {
+            label: "Leave Housing to Private Market Forces",
+            effectText: "-7% App, +3 Econ, -4 Health, +2% Cong, $0T Debt",
+            rippleLabel: "Delayed: Rising Homelessness Crisis (-5% App, -4 Health)",
+            ripplePositive: false,
+            app: -7, econ: 3, health: -4, cong: 2, debt: 0.0, popGrowth: 1.2,
+            delayed: { delay: 3, msg: "RIPPLE EFFECT (Housing Inaction): Tent encampments expand in major metros (-5% Approval, -4 Public Health).", effects: { app: -5, health: -4 } }
+        }
     ]},
     { year: 7, title: "Year 7 (Term 2): Social Security & Medicare Solvency", desc: "An aging population threatens entitlement program solvency.", options: [
-        { label: "Raise Payroll Taxes on High Earners", effectText: "+5% Approval, -4 Economy, -4% Congress, -$0.8T Debt", app: 5, econ: -4, cong: -4, debt: -0.8, popGrowth: 1.5 },
-        { label: "Gradually Raise Eligibility Age", effectText: "-9% Approval, +5 Economy, +3% Congress, -$1.2T Debt", app: -9, econ: 5, cong: 3, debt: -1.2, popGrowth: 1.3 },
-        { label: "Borrow to Protect Current Benefits", effectText: "+7% Approval, +1 Economy, +2% Congress, +$2.4T Debt", app: 7, econ: 1, cong: 2, debt: 2.4, popGrowth: 1.7 }
+        {
+            label: "Raise Payroll Taxes on High Earners",
+            effectText: "+5% App, -4 Econ, +4 Health, -4% Cong, -$0.8T Debt",
+            rippleLabel: "Delayed: Program Solvency Secured (+3% App)",
+            ripplePositive: true,
+            app: 5, econ: -4, health: 4, cong: -4, debt: -0.8, popGrowth: 1.5,
+            delayed: { delay: 4, msg: "RIPPLE EFFECT (Entitlement Tax): Trustees confirm 40-year solvency for Medicare (+3% Approval).", effects: { app: 3 } }
+        },
+        {
+            label: "Gradually Raise Eligibility Age",
+            effectText: "-9% App, +5 Econ, -5 Health, +3% Cong, -$1.2T Debt",
+            rippleLabel: "Delayed: Senior Voter Protests (-4% App, -3% Cong)",
+            ripplePositive: false,
+            app: -9, econ: 5, health: -5, cong: 3, debt: -1.2, popGrowth: 1.3,
+            delayed: { delay: 3, msg: "RIPPLE EFFECT (Eligibility Age Hike): Retiree advocacy groups organize nationwide rallies (-4% Approval, -3% Congress).", effects: { app: -4, cong: -3 } }
+        },
+        {
+            label: "Borrow to Protect Current Benefits",
+            effectText: "+7% App, +1 Econ, +2 Health, +2% Cong, +0.7% Infl, +$2.4T Debt",
+            rippleLabel: "Delayed: Credit Rating Downgrade (-4 Econ, +0.5% Infl)",
+            ripplePositive: false,
+            app: 7, econ: 1, health: 2, cong: 2, infl: 0.7, debt: 2.4, popGrowth: 1.7,
+            delayed: { delay: 3, msg: "RIPPLE EFFECT (Entitlement Borrowing): Rating agencies downgrade US debt outlook (-4 Economy, +0.5% Inflation).", effects: { econ: -4, infl: 0.5 } }
+        }
     ]},
     { year: 8, title: "Year 8 (Term 2): Space, Science & Legacy Initiative", desc: "Your final year in office: choose a signature achievement.", options: [
-        { label: "Launch Lunar Base & Deep Space Program", effectText: "+9% Approval, +7 Economy, +4% Congress, +$1.2T Debt", app: 9, econ: 7, cong: 4, debt: 1.2, popGrowth: 1.8 },
-        { label: "Pass Historic Balanced Budget Amendment", effectText: "+4% Approval, -2 Economy, +6% Congress, -$2.0T Debt", app: 4, econ: -2, cong: 6, debt: -2.0, popGrowth: 1.4 },
-        { label: "National Clean Water & Grid Modernization", effectText: "+8% Approval, +6 Economy, +3% Congress, +$1.4T Debt, +1.9M Pop", app: 8, econ: 6, cong: 3, debt: 1.4, popGrowth: 1.9 }
+        {
+            label: "Launch Lunar Base & Deep Space Program",
+            effectText: "+9% App, +7 Econ, +6 Sec, +4% Cong, +$1.2T Debt",
+            rippleLabel: "Delayed: Aerospace Tech Spin-Offs (+3 Econ, +3% App)",
+            ripplePositive: true,
+            app: 9, econ: 7, sec: 6, cong: 4, debt: 1.2, popGrowth: 1.8,
+            delayed: { delay: 2, msg: "RIPPLE EFFECT (Lunar Base): Successful Artemis-class landing inspires the nation (+3% Approval, +3 Economy).", effects: { app: 3, econ: 3 } }
+        },
+        {
+            label: "Pass Historic Balanced Budget Amendment",
+            effectText: "+4% App, -2 Econ, -4 Infra, +6% Cong, -0.8% Infl, -$2.0T Debt",
+            rippleLabel: "Delayed: Fiscal Stability Dividend (+4 Econ)",
+            ripplePositive: true,
+            app: 4, econ: -2, infra: -4, cong: 6, infl: -0.8, debt: -2.0, popGrowth: 1.4,
+            delayed: { delay: 2, msg: "RIPPLE EFFECT (Balanced Budget): Treasury yields plunge, sparking private investment (+4 Economy).", effects: { econ: 4 } }
+        },
+        {
+            label: "National Clean Water, Rewilding & Grid Modernization",
+            effectText: "+8% App, +6 Econ, +8 Health, +10 Infra, +12 Eco, +3% Cong, +$1.4T Debt, +1.9M Pop",
+            rippleLabel: "Delayed: Resilient Ecosystems & Zero Blackouts (+3% App, +4 Eco)",
+            ripplePositive: true,
+            app: 8, econ: 6, health: 8, infra: 10, eco: 12, cong: 3, debt: 1.4, popGrowth: 1.9,
+            delayed: { delay: 2, msg: "RIPPLE EFFECT (Green Grid & Rewilding): Restored watersheds and smart grids survive extreme weather (+3% Approval, +4 Ecosystem).", effects: { app: 3, eco: 4 } }
+        }
     ]}
+];
+
+const ECOSYSTEM_EVENTS = [
+    {
+        title: "Western Megafire & Forest Management",
+        desc: "Record heatwaves and decades of dry brush threaten millions of acres of old-growth forest and nearby towns.",
+        options: [
+            {
+                label: "Fund Controlled Burns & Reforestation Corps",
+                effectText: "+3% App, +8 Eco, +3 Health, -1 Econ, +$0.2T Debt",
+                rippleLabel: "Delayed: Healthy Watersheds & Timber Recovery (+4 Eco)",
+                ripplePositive: true,
+                app: 3, eco: 8, health: 3, econ: -1, debt: 0.2,
+                delayed: { delay: 3, msg: "ECOSYSTEM RIPPLE (Reforestation): Restored forest canopies prevent mudslides and boost regional tourism (+4 Ecosystem).", effects: { eco: 4 } }
+            },
+            {
+                label: "Open Fire-Prone Forests to Commercial Logging",
+                effectText: "-3% App, -8 Eco, +3 Econ, +2% Cong",
+                rippleLabel: "Delayed: Soil Erosion & River Siltation (-5 Eco, -2 Health)",
+                ripplePositive: false,
+                app: -3, eco: -8, econ: 3, cong: 2,
+                delayed: { delay: 3, msg: "ECOSYSTEM RIPPLE (Clear-Cutting): Heavy rains wash topsoil into salmon rivers (-5 Ecosystem, -2 Public Health).", effects: { eco: -5, health: -2 } }
+            }
+        ]
+    },
+    {
+        title: "Pollinator Collapse & Pesticide Regulation",
+        desc: "Entomologists warn that wild bee and monarch butterfly populations are plummeting across agricultural states.",
+        options: [
+            {
+                label: "Ban Neonicotinoid Pesticides & Subsidize Buffer Strips",
+                effectText: "+3% App, +9 Eco, -2 Econ, -2% Cong, +0.2% Infl",
+                rippleLabel: "Delayed: Pollinator Rebound Boosts Crop Yields (+3 Econ, +3 Eco)",
+                ripplePositive: true,
+                app: 3, eco: 9, econ: -2, cong: -2, infl: 0.2,
+                delayed: { delay: 4, msg: "ECOSYSTEM RIPPLE (Pollinator Recovery): Rebounding bee colonies lift orchard and farm harvests (+3 Economy, +3 Ecosystem).", effects: { econ: 3, eco: 3 } }
+            },
+            {
+                label: "Keep Current Chemical Rules to Protect Farm Margins",
+                effectText: "-2% App, -9 Eco, +2 Econ, +2% Cong",
+                rippleLabel: "Delayed: Orchard Pollination Shortages (-3 Econ, -3 Eco)",
+                ripplePositive: false,
+                app: -2, eco: -9, econ: 2, cong: 2,
+                delayed: { delay: 3, msg: "ECOSYSTEM RIPPLE (Pollinator Decline): Growers forced to rent commercial hives at high cost (-3 Economy, -3 Ecosystem).", effects: { econ: -3, eco: -3 } }
+            }
+        ]
+    },
+    {
+        title: "Mississippi River Fertilizer Runoff & Dead Zone",
+        desc: "Agricultural runoff has created a massive oxygen-depleted dead zone in the Gulf of Mexico, devastating fisheries.",
+        options: [
+            {
+                label: "Enforce Runoff Caps & Restore Wetlands",
+                effectText: "+2% App, +8 Eco, +3 Health, -2 Econ, +$0.1T Debt",
+                rippleLabel: "Delayed: Gulf Shrimp & Fishing Rebound (+3 Econ, +3 Eco)",
+                ripplePositive: true,
+                app: 2, eco: 8, health: 3, econ: -2, debt: 0.1,
+                delayed: { delay: 4, msg: "ECOSYSTEM RIPPLE (Wetland Buffers): Filtered river water shrinks the Gulf dead zone, reviving coastal fisheries (+3 Economy, +3 Ecosystem).", effects: { econ: 3, eco: 3 } }
+            },
+            {
+                label: "Rely on Voluntary Industry Guidelines",
+                effectText: "-2% App, -7 Eco, +1 Econ, +2% Cong",
+                rippleLabel: "Delayed: Toxic Algae Blooms Close Beaches (-3% App, -3 Health)",
+                ripplePositive: false,
+                app: -2, eco: -7, econ: 1, cong: 2,
+                delayed: { delay: 3, msg: "ECOSYSTEM RIPPLE (Algae Outbreak): Toxic coastal blooms force beach closures and seafood bans (-3% Approval, -3 Public Health).", effects: { app: -3, health: -3 } }
+            }
+        ]
+    },
+    {
+        title: "Coastal Wetland & Coral Reef Restoration",
+        desc: "Rising ocean temperatures and coastal development are eroding natural storm barriers along the Atlantic and Gulf coasts.",
+        options: [
+            {
+                label: "Invest in Living Shorelines & Marine Sanctuaries",
+                effectText: "+3% App, +9 Eco, +4 Infra, -1 Econ, +$0.2T Debt",
+                rippleLabel: "Delayed: Storm Surge Protection Saves Billions (+3 Infra, +2 Econ)",
+                ripplePositive: true,
+                app: 3, eco: 9, infra: 4, econ: -1, debt: 0.2,
+                delayed: { delay: 3, msg: "ECOSYSTEM RIPPLE (Living Shorelines): Restored salt marshes absorb tropical storm surges (+3 Infrastructure, +2 Economy).", effects: { infra: 3, econ: 2 } }
+            },
+            {
+                label: "Approve Luxury Coastal Resort & Port Dredging",
+                effectText: "-2% App, -8 Eco, +4 Econ, -2 Infra",
+                rippleLabel: "Delayed: Severe Beach Erosion & Flooding (-4 Infra, -3% App)",
+                ripplePositive: false,
+                app: -2, eco: -8, econ: 4, infra: -2,
+                delayed: { delay: 3, msg: "ECOSYSTEM RIPPLE (Coastal Erosion): High tides flood beachfront highways after barrier reefs degrade (-4 Infrastructure, -3% Approval).", effects: { infra: -4, app: -3 } }
+            }
+        ]
+    },
+    {
+        title: "Colorado River & Western Aquifer Depletion",
+        desc: "Reservoirs and underground aquifers across the Southwest have dropped to historic lows.",
+        options: [
+            {
+                label: "Mandate Water-Saving Drip Irrigation & Recycling",
+                effectText: "+2% App, +8 Eco, +4 Infra, -2 Econ, -2% Cong",
+                rippleLabel: "Delayed: Stabilized Reservoir Levels (+4 Eco, +2 Health)",
+                ripplePositive: true,
+                app: 2, eco: 8, infra: 4, econ: -2, cong: -2,
+                delayed: { delay: 3, msg: "ECOSYSTEM RIPPLE (Water Conservation): Lake Mead and regional aquifers begin recovering (+4 Ecosystem, +2 Public Health).", effects: { eco: 4, health: 2 } }
+            },
+            {
+                label: "Protect Senior Water Rights Without Cuts",
+                effectText: "-1% App, -8 Eco, +2 Econ, +2% Cong",
+                rippleLabel: "Delayed: Dust Storms & Hydroelectric Rationing (-4 Econ, -3 Health)",
+                ripplePositive: false,
+                app: -1, eco: -8, econ: 2, cong: 2,
+                delayed: { delay: 3, msg: "ECOSYSTEM RIPPLE (Dry Lakebeds): Exposed dry lakebeds trigger toxic dust storms and power cuts (-4 Economy, -3 Public Health).", effects: { econ: -4, health: -3 } }
+            }
+        ]
+    }
 ];
 
 const YEARLY_GOVERNANCE_POOL = [
     { title: "Pentagon Procurement Audit", desc: "Auditors flag cost overruns on next-generation defense contracts.", options: [
-        { label: "Enforce Strict Cost Caps", effectText: "+2% App, -1 Econ, +2% Cong, -$0.1T Debt", app: 2, econ: -1, cong: 2, debt: -0.1, popGrowth: 0 },
-        { label: "Approve Fast-Track Funding", effectText: "-1% App, +2 Econ, -1% Cong, +$0.2T Debt", app: -1, econ: 2, cong: -1, debt: 0.2, popGrowth: 0 }
+        { label: "Enforce Strict Cost Caps", effectText: "+2% App, -1 Econ, -3 Sec, +2% Cong, -$0.1T Debt", app: 2, econ: -1, sec: -3, cong: 2, debt: -0.1 },
+        { label: "Approve Fast-Track Funding", effectText: "-1% App, +2 Econ, +5 Sec, -1% Cong, +$0.2T Debt", app: -1, econ: 2, sec: 5, cong: -1, debt: 0.2 }
     ]},
     { title: "Farm Belt Drought Relief", desc: "Midwestern growers face crop losses after weeks of dry weather.", options: [
-        { label: "Release Emergency Crop Aid", effectText: "+3% App, +1 Econ, +$0.1T Debt", app: 3, econ: 1, cong: 0, debt: 0.1, popGrowth: 0 },
-        { label: "Offer Low-Interest Loans Only", effectText: "-1% App, -1 Econ, +1% Cong", app: -1, econ: -1, cong: 1, debt: 0, popGrowth: 0 }
+        { label: "Release Emergency Crop Aid", effectText: "+3% App, +1 Econ, -0.2% Infl, +$0.1T Debt", app: 3, econ: 1, infl: -0.2, debt: 0.1 },
+        { label: "Offer Low-Interest Loans Only", effectText: "-2% App, -1 Econ, +0.3% Infl, +1% Cong", app: -2, econ: -1, infl: 0.3, cong: 1 }
     ]},
     { title: "Semiconductor Export Controls", desc: "Allies ask whether to tighten high-tech chip restrictions.", options: [
-        { label: "Tighten Export Rules", effectText: "+1% App, -2 Econ, +2% Cong", app: 1, econ: -2, cong: 2, debt: 0, popGrowth: 0 },
-        { label: "Keep Current Licensing", effectText: "0% App, +2 Econ, -1% Cong", app: 0, econ: 2, cong: -1, debt: 0, popGrowth: 0 }
+        { label: "Tighten Export Rules", effectText: "+1% App, -2 Econ, +5 Sec, +2% Cong", app: 1, econ: -2, sec: 5, cong: 2 },
+        { label: "Keep Current Licensing", effectText: "0% App, +3 Econ, -4 Sec, -1% Cong", app: 0, econ: 3, sec: -4, cong: -1 }
     ]},
     { title: "National Parks & Public Lands", desc: "Conservation groups and energy developers clash over federal land leases.", options: [
-        { label: "Expand Protected Wilderness", effectText: "+3% App, -1 Econ, -2% Cong", app: 3, econ: -1, cong: -2, debt: 0, popGrowth: 0 },
-        { label: "Open Selective Resource Leases", effectText: "-2% App, +2 Econ, +2% Cong", app: -2, econ: 2, cong: 2, debt: 0, popGrowth: 0 }
+        { label: "Expand Protected Wilderness", effectText: "+3% App, -1 Econ, +3 Health, +6 Eco, -2% Cong", app: 3, econ: -1, health: 3, eco: 6, cong: -2 },
+        { label: "Open Selective Resource Leases", effectText: "-2% App, +3 Econ, -3 Health, -6 Eco, +2% Cong", app: -2, econ: 3, health: -3, eco: -6, cong: 2 }
     ]},
     { title: "Federal Workforce Pay Raise", desc: "Civil service unions push for an inflation adjustment.", options: [
-        { label: "Grant Full Cost-of-Living Raise", effectText: "+2% App, +1 Econ, -1% Cong, +$0.1T Debt", app: 2, econ: 1, cong: -1, debt: 0.1, popGrowth: 0 },
-        { label: "Freeze Base Pay", effectText: "-3% App, 0 Econ, +2% Cong", app: -3, econ: 0, cong: 2, debt: 0, popGrowth: 0 }
+        { label: "Grant Full Cost-of-Living Raise", effectText: "+2% App, +1 Econ, +2 Sec, -1% Cong, +0.2% Infl, +$0.1T Debt", app: 2, econ: 1, sec: 2, cong: -1, infl: 0.2, debt: 0.1 },
+        { label: "Freeze Base Pay", effectText: "-3% App, 0 Econ, -3 Sec, +2% Cong, -0.1% Infl", app: -3, econ: 0, sec: -3, cong: 2, infl: -0.1 }
     ]},
     { title: "Port & Freight Rail Modernization", desc: "Supply chain bottlenecks slow shipping containers at major hubs.", options: [
-        { label: "Fund Automated Port Grants", effectText: "+1% App, +3 Econ, +$0.1T Debt", app: 1, econ: 3, cong: 0, debt: 0.1, popGrowth: 0 },
-        { label: "Push Private Operator Deadline", effectText: "+1% App, +1 Econ, +1% Cong", app: 1, econ: 1, cong: 1, debt: 0, popGrowth: 0 }
+        { label: "Fund Automated Port Grants", effectText: "+1% App, +3 Econ, +5 Infra, -0.2% Infl, +$0.1T Debt", app: 1, econ: 3, infra: 5, infl: -0.2, debt: 0.1 },
+        { label: "Push Private Operator Deadline", effectText: "-1% App, +1 Econ, -2 Infra, +1% Cong", app: -1, econ: 1, infra: -2, cong: 1 }
     ]},
     { title: "Student Loan & Job Training", desc: "Colleges and trade schools request federal grant adjustments.", options: [
-        { label: "Boost Vocational & Pell Grants", effectText: "+3% App, +1 Econ, -1% Cong, +$0.1T Debt", app: 3, econ: 1, cong: -1, debt: 0.1, popGrowth: 0 },
-        { label: "Tighten Lending Standards", effectText: "-2% App, 0 Econ, +2% Cong", app: -2, econ: 0, cong: 2, debt: 0, popGrowth: 0 }
+        { label: "Boost Vocational & Pell Grants", effectText: "+3% App, +2 Econ, -1% Cong, +$0.1T Debt", app: 3, econ: 2, cong: -1, debt: 0.1 },
+        { label: "Tighten Lending Standards", effectText: "-2% App, -1 Econ, +2% Cong, -0.1% Infl", app: -2, econ: -1, cong: 2, infl: -0.1 }
     ]},
     { title: "Wildfire & Flood Preparedness", desc: "FEMA requests pre-season readiness funding ahead of peak weather.", options: [
-        { label: "Pre-Position Disaster Teams", effectText: "+2% App, 0 Econ, +1% Cong, +$0.1T Debt", app: 2, econ: 0, cong: 1, debt: 0.1, popGrowth: 0 },
-        { label: "Wait for Active Declarations", effectText: "-2% App, 0 Econ, -1% Cong", app: -2, econ: 0, cong: -1, debt: 0, popGrowth: 0 }
+        { label: "Pre-Position Disaster Teams", effectText: "+2% App, +4 Infra, +2 Health, +3 Eco, +$0.1T Debt", app: 2, infra: 4, health: 2, eco: 3, debt: 0.1 },
+        { label: "Wait for Active Declarations", effectText: "-2% App, -3 Infra, -2 Health, -3 Eco", app: -2, infra: -3, health: -2, eco: -3 }
     ]},
     { title: "Small Business Lending Rule", desc: "Regulators ask for guidance on community bank capital rules.", options: [
-        { label: "Ease Rules for Small Lenders", effectText: "+2% App, +2 Econ, +2% Cong", app: 2, econ: 2, cong: 2, debt: 0, popGrowth: 0 },
-        { label: "Maintain Strict Capital Buffers", effectText: "-1% App, -1 Econ, -1% Cong", app: -1, econ: -1, cong: -1, debt: 0, popGrowth: 0 }
+        { label: "Ease Rules for Small Lenders", effectText: "+2% App, +3 Econ, +2% Cong, +0.2% Infl", app: 2, econ: 3, cong: 2, infl: 0.2 },
+        { label: "Maintain Strict Capital Buffers", effectText: "-1% App, -1 Econ, -1% Cong, -0.2% Infl", app: -1, econ: -1, cong: -1, infl: -0.2 }
     ]},
     { title: "Public Health & Vaccine Supply", desc: "Health agencies propose updating stockpile contracts.", options: [
-        { label: "Modernize National Stockpile", effectText: "+2% App, 0 Econ, +1% Cong, +$0.1T Debt", app: 2, econ: 0, cong: 1, debt: 0.1, popGrowth: 0 },
-        { label: "Scale Back Stockpile Spending", effectText: "-2% App, +1 Econ, -1% Cong", app: -2, econ: 1, cong: -1, debt: 0, popGrowth: 0 }
+        { label: "Modernize National Stockpile", effectText: "+2% App, +5 Health, +2 Sec, +$0.1T Debt", app: 2, health: 5, sec: 2, debt: 0.1 },
+        { label: "Scale Back Stockpile Spending", effectText: "-2% App, +1 Econ, -5 Health, -1% Cong", app: -2, econ: 1, health: -5, cong: -1 }
     ]},
     { title: "Space & Satellite Spectrum", desc: "Telecom firms and weather agencies dispute wireless frequencies.", options: [
-        { label: "Auction Spectrum for 5G/6G", effectText: "+1% App, +2 Econ, +1% Cong, -$0.1T Debt", app: 1, econ: 2, cong: 1, debt: -0.1, popGrowth: 0 },
-        { label: "Reserve Band for Science & Weather", effectText: "+1% App, 0 Econ, 0% Cong", app: 1, econ: 0, cong: 0, debt: 0, popGrowth: 0 }
+        { label: "Auction Spectrum for 5G/6G", effectText: "+1% App, +3 Econ, +3 Infra, -$0.1T Debt", app: 1, econ: 3, infra: 3, debt: -0.1 },
+        { label: "Reserve Band for Climate & Defense", effectText: "+1% App, +4 Sec, +3 Eco", app: 1, sec: 4, eco: 3 }
     ]},
     { title: "Cabinet Ethics & Transparency", desc: "Watchdogs urge tighter financial disclosure rules for appointees.", options: [
-        { label: "Mandate Strict Disclosures", effectText: "+3% App, 0 Econ, -2% Cong", app: 3, econ: 0, cong: -2, debt: 0, popGrowth: 0 },
-        { label: "Keep Existing Ethics Rules", effectText: "-2% App, 0 Econ, +2% Cong", app: -2, econ: 0, cong: 2, debt: 0, popGrowth: 0 }
+        { label: "Mandate Strict Disclosures", effectText: "+3% App, -2% Cong", app: 3, cong: -2 },
+        { label: "Keep Existing Ethics Rules", effectText: "-3% App, +2% Cong", app: -3, cong: 2 }
     ]},
     { title: "Clean Water Pipe Replacement", desc: "Municipalities seek matching funds to replace aging water mains.", options: [
-        { label: "Approve Water Grant Round", effectText: "+3% App, +1 Econ, +1% Cong, +$0.1T Debt", app: 3, econ: 1, cong: 1, debt: 0.1, popGrowth: 0 },
-        { label: "Prioritize Highest-Risk Cities Only", effectText: "0% App, 0 Econ, +1% Cong", app: 0, econ: 0, cong: 1, debt: 0, popGrowth: 0 }
+        { label: "Approve Water Grant Round", effectText: "+3% App, +5 Health, +4 Infra, +4 Eco, +$0.1T Debt", app: 3, health: 5, infra: 4, eco: 4, debt: 0.1 },
+        { label: "Prioritize Highest-Risk Cities Only", effectText: "-1% App, -2 Health, -2 Infra, +1% Cong", app: -1, health: -2, infra: -2, cong: 1 }
     ]},
     { title: "Aviation & Highway Safety", desc: "Transportation leaders request air traffic control upgrades.", options: [
-        { label: "Fund Modernization Plan", effectText: "+2% App, +1 Econ, +1% Cong, +$0.1T Debt", app: 2, econ: 1, cong: 1, debt: 0.1, popGrowth: 0 },
-        { label: "Delay Until Next Budget Cycle", effectText: "-2% App, -1 Econ, 0% Cong", app: -2, econ: -1, cong: 0, debt: 0, popGrowth: 0 }
+        { label: "Fund Modernization Plan", effectText: "+2% App, +2 Econ, +5 Infra, +$0.1T Debt", app: 2, econ: 2, infra: 5, debt: 0.1 },
+        { label: "Delay Until Next Budget Cycle", effectText: "-2% App, -1 Econ, -4 Infra", app: -2, econ: -1, infra: -4 }
     ]},
     { title: "Diplomatic & Embassy Security", desc: "State Department requests funding for overseas mission upgrades.", options: [
-        { label: "Fund Full Security Upgrades", effectText: "+1% App, 0 Econ, +2% Cong, +$0.1T Debt", app: 1, econ: 0, cong: 2, debt: 0.1, popGrowth: 0 },
-        { label: "Reallocate Existing Funds", effectText: "-1% App, 0 Econ, -1% Cong", app: -1, econ: 0, cong: -1, debt: 0, popGrowth: 0 }
+        { label: "Fund Full Security Upgrades", effectText: "+1% App, +5 Sec, +2% Cong, +$0.1T Debt", app: 1, sec: 5, cong: 2, debt: 0.1 },
+        { label: "Reallocate Existing Funds", effectText: "-1% App, -4 Sec, -1% Cong", app: -1, sec: -4, cong: -1 }
     ]}
 ];
 
 const CRISIS_EVENTS = [
     { title: "Category 5 Hurricane Hits Gulf Coast", desc: "Millions are without power and major ports are closed.", options: [
-        { label: "Authorize Massive FEMA Relief Package", effectText: "+7% Approval, +2 Economy, +$0.9T Debt", app: 7, econ: 2, cong: 2, debt: 0.9, popGrowth: 0 },
-        { label: "Provide Limited Matching State Aid", effectText: "-5% Approval, -1 Economy, -2% Congress, +$0.2T Debt", app: -5, econ: -1, cong: -2, debt: 0.2, popGrowth: -0.2 }
+        { label: "Authorize Massive FEMA Relief Package", effectText: "+7% App, +2 Econ, +4 Infra, +3 Health, +3 Eco, +$0.9T Debt", app: 7, econ: 2, infra: 4, health: 3, eco: 3, cong: 2, debt: 0.9, popGrowth: 0 },
+        { label: "Provide Limited Matching State Aid", effectText: "-6% App, -2 Econ, -6 Infra, -4 Health, -4 Eco, -2% Cong, +$0.2T Debt", app: -6, econ: -2, infra: -6, health: -4, eco: -4, cong: -2, debt: 0.2, popGrowth: -0.2 }
+    ]},
+    { title: "Offshore Oil Rig Blowout & Spill", desc: "A deepwater drilling rig has ruptured, spewing crude oil toward fragile coastal wetlands.", options: [
+        { label: "Mobilize Coast Guard & Mandate Full Cleanup", effectText: "+5% App, -2 Econ, +8 Eco, +3 Health, -2% Cong, +$0.4T Debt", app: 5, econ: -2, eco: 8, health: 3, cong: -2, debt: 0.4, popGrowth: 0 },
+        { label: "Limit Liability & Keep Offshore Drilling Open", effectText: "-6% App, +3 Econ, -11 Eco, -4 Health, +3% Cong", app: -6, econ: 3, eco: -11, health: -4, cong: 3, debt: 0, popGrowth: 0 }
+    ]},
+    { title: "Great Lakes Toxic Algae & Water Crisis", desc: "Industrial and agricultural pollution has contaminated drinking water intakes for millions.", options: [
+        { label: "Declare Water Emergency & Enforce Polluter Fines", effectText: "+6% App, -1 Econ, +9 Eco, +6 Health, +$0.3T Debt", app: 6, econ: -1, eco: 9, health: 6, debt: 0.3, popGrowth: 0 },
+        { label: "Distribute Bottled Water & Delay New Rules", effectText: "-5% App, +1 Econ, -8 Eco, -6 Health", app: -5, econ: 1, eco: -8, health: -6, debt: 0.1, popGrowth: 0 }
     ]},
     { title: "Major Regional Bank Failure", desc: "Financial markets are panicking over contagion across regional banks.", options: [
-        { label: "Guarantee All Depositor Accounts", effectText: "-3% Approval, +8 Economy, -3% Congress, +$0.7T Debt", app: -3, econ: 8, cong: -3, debt: 0.7, popGrowth: 0 },
-        { label: "Let Markets Absorb the Losses", effectText: "+3% Approval, -10 Economy, +2% Congress, $0T Debt", app: 3, econ: -10, cong: 2, debt: 0, popGrowth: 0 }
+        { label: "Guarantee All Depositor Accounts", effectText: "-3% App, +8 Econ, -3% Cong, +0.6% Infl, +$0.7T Debt", app: -3, econ: 8, cong: -3, infl: 0.6, debt: 0.7, popGrowth: 0 },
+        { label: "Let Markets Absorb the Losses", effectText: "+3% App, -11 Econ, +2% Cong, -0.4% Infl, $0T Debt", app: 3, econ: -11, cong: 2, infl: -0.4, debt: 0, popGrowth: 0 }
     ]},
     { title: "Nationwide Tech & Power Grid Cyberattack", desc: "Foreign hackers have disrupted telecommunications and power grids.", options: [
-        { label: "Deploy Cyber Command & Emergency Subsidies", effectText: "+6% Approval, +3 Economy, +3% Congress, +$0.6T Debt", app: 6, econ: 3, cong: 3, debt: 0.6, popGrowth: 0 },
-        { label: "Impose Strict Sanctions & Travel Bans", effectText: "+2% Approval, -4 Economy, +1% Congress, +$0.1T Debt", app: 2, econ: -4, cong: 1, debt: 0.1, popGrowth: 0 }
+        { label: "Deploy Cyber Command & Emergency Subsidies", effectText: "+6% App, +3 Econ, +7 Sec, +4 Infra, +3% Cong, +$0.6T Debt", app: 6, econ: 3, sec: 7, infra: 4, cong: 3, debt: 0.6, popGrowth: 0 },
+        { label: "Impose Strict Sanctions & Travel Bans", effectText: "+2% App, -4 Econ, -4 Sec, -4 Infra, +1% Cong, +$0.1T Debt", app: 2, econ: -4, sec: -4, infra: -4, cong: 1, debt: 0.1, popGrowth: 0 }
     ]},
     { title: "Supreme Court Justice Retires", desc: "A seat opens on the highest court. Who will you nominate?", options: [
-        { label: "Nominate a Bold Ideological Judge", effectText: "+6% Approval, -8% Congress", app: 6, econ: 0, cong: -8, debt: 0, popGrowth: 0 },
-        { label: "Nominate a Consensus Moderate Judge", effectText: "-2% Approval, +7% Congress", app: -2, econ: 0, cong: 7, debt: 0, popGrowth: 0 }
+        { label: "Nominate a Bold Ideological Judge", effectText: "+6% App, -8% Cong", app: 6, econ: 0, cong: -8, debt: 0, popGrowth: 0 },
+        { label: "Nominate a Consensus Moderate Judge", effectText: "-2% App, +7% Cong", app: -2, econ: 0, cong: 7, debt: 0, popGrowth: 0 }
     ]},
     { title: "Federal Government Shutdown Looms", desc: "Congress is deadlocked on the federal spending bill at midnight.", options: [
-        { label: "Concede to Opposition Spending Cuts", effectText: "-4% Approval, +6% Congress, -$0.4T Debt", app: -4, econ: -1, cong: 6, debt: -0.4, popGrowth: 0 },
-        { label: "Hold Firm & Veto Stopgap Bills", effectText: "+3% Approval, -5 Economy, -6% Congress", app: 3, econ: -5, cong: -6, debt: 0, popGrowth: 0 }
+        { label: "Concede to Opposition Spending Cuts", effectText: "-4% App, -1 Econ, -3 Infra, -3 Eco, +6% Cong, -$0.4T Debt", app: -4, econ: -1, infra: -3, eco: -3, cong: 6, debt: -0.4, popGrowth: 0 },
+        { label: "Hold Firm & Veto Stopgap Bills", effectText: "+3% App, -5 Econ, -3 Sec, -6% Cong", app: 3, econ: -5, sec: -3, cong: -6, debt: 0, popGrowth: 0 }
+    ]},
+    { title: "New Respiratory Virus Outbreak", desc: "Hospitals report a surge in severe viral cases across major travel hubs.", options: [
+        { label: "Fund Rapid Testing & Hospital Surge Aid", effectText: "+4% App, -2 Econ, +8 Health, +$0.5T Debt", app: 4, econ: -2, health: 8, debt: 0.5, popGrowth: 0 },
+        { label: "Keep Restrictions Minimal to Protect GDP", effectText: "-5% App, +3 Econ, -9 Health, -0.3M Pop", app: -5, econ: 3, health: -9, popGrowth: -0.3 }
     ]}
 ];
 
 let states = [], week = 1, budget = 150, debateUsed = false;
 const maxWeeks = 6, costPerCampaign = 25;
 let presYear = 1, termNumber = 1, usPop = 335.0, approval = 52, economy = 60, congress = 55, debt = 34.0;
+let security = 65, health = 65, infra = 60, ecosystem = 60, inflation = 3.0;
 let execActionUsedThisYear = false;
 let yearDecisionCount = 0;
 let currentYearDecisions = [];
 let pendingCrisisAfterDecision = false;
+let rippleQueue = [];
 
 function el(tag, text, className) {
     const node = document.createElement(tag);
@@ -263,10 +572,12 @@ function resetGame() {
     states = JSON.parse(JSON.stringify(INITIAL_STATES));
     week = 1; budget = 150; debateUsed = false; termNumber = 1; presYear = 1;
     usPop = 335.0; approval = 52; economy = 60; congress = 55; debt = 34.0;
+    security = 65; health = 65; infra = 60; ecosystem = 60; inflation = 3.0;
     execActionUsedThisYear = false;
     yearDecisionCount = 0;
     currentYearDecisions = [];
     pendingCrisisAfterDecision = false;
+    rippleQueue = [];
     setupCampaignUI("Phase 1: US Presidential Campaign", "Win 203+ Electoral Votes across 16 key states. Larger populations cost more ad spend to shift!");
     document.getElementById("log-list").innerHTML = "";
     renderCampaign();
@@ -391,13 +702,16 @@ function endElection() {
 
 function buildYearDecisions(year) {
     const majorEvent = PRESIDENTIAL_EVENTS[year - 1];
-    const shuffledPool = [...YEARLY_GOVERNANCE_POOL].sort(() => Math.random() - 0.5);
+    const shuffledGov = [...YEARLY_GOVERNANCE_POOL].sort(() => Math.random() - 0.5);
+    const shuffledEco = [...ECOSYSTEM_EVENTS].sort(() => Math.random() - 0.5);
     const list = [];
+    let govIdx = 0;
+    let ecoIdx = 0;
 
     for (let i = 0; i < DECISIONS_PER_YEAR; i++) {
         if (i === 0) {
             list.push({
-                isMajorBill: true,
+                category: "major",
                 title: majorEvent.title,
                 desc: majorEvent.desc,
                 options: majorEvent.options
@@ -405,15 +719,25 @@ function buildYearDecisions(year) {
         } else if (i % 4 === 0) {
             const extraMajor = PRESIDENTIAL_EVENTS[(year - 1 + Math.floor(i / 4)) % PRESIDENTIAL_EVENTS.length];
             list.push({
-                isMajorBill: true,
+                category: "major",
                 title: "Year " + year + " Major Agenda (#" + (i + 1) + "): " + extraMajor.title.replace(/^Year \d+( \(Term 2\))?:\s*/, ""),
                 desc: extraMajor.desc,
                 options: extraMajor.options
             });
-        } else {
-            const gov = shuffledPool[(i - 1) % shuffledPool.length];
+        } else if (i % 3 === 0) {
+            const ecoEvent = shuffledEco[ecoIdx % shuffledEco.length];
+            ecoIdx++;
             list.push({
-                isMajorBill: false,
+                category: "ecosystem",
+                title: "Year " + year + " Ecosystem (#" + (i + 1) + "): " + ecoEvent.title,
+                desc: ecoEvent.desc,
+                options: ecoEvent.options
+            });
+        } else {
+            const gov = shuffledGov[govIdx % shuffledGov.length];
+            govIdx++;
+            list.push({
+                category: "governance",
                 title: "Year " + year + " Governance (#" + (i + 1) + "): " + gov.title,
                 desc: gov.desc,
                 options: gov.options
@@ -427,14 +751,14 @@ function startPresidency() {
     presYear = termNumber === 1 ? 1 : 5;
     prepareYear(presYear);
     document.getElementById("game-title").textContent = "The Oval Office (Term " + termNumber + ")";
-    document.getElementById("game-subtitle").textContent = "Make 20 decisions every year, use Executive Powers, survive Midterms, and manage crises.";
+    document.getElementById("game-subtitle").textContent = "Balance legislation, ecosystem health, delayed ripple effects, and national crises.";
     document.getElementById("campaign-stats").style.display = "none";
     document.getElementById("presidency-stats").style.display = "flex";
     document.getElementById("state-grid").style.display = "none";
     document.getElementById("results").style.display = "none";
     document.getElementById("enter-office-btn").style.display = "none";
     document.getElementById("presidency-panel").style.display = "block";
-    addLog("Inauguration Day (Term " + termNumber + "): Sworn in with " + approval + "% approval & " + congress + "% Congressional support.");
+    addLog("Inauguration Day (Term " + termNumber + "): Sworn in with " + approval + "% approval, " + congress + "% Congress, & " + ecosystem + "/100 Ecosystem health.");
     renderPresidency();
 }
 
@@ -451,15 +775,39 @@ function updatePresStatsBar() {
     document.getElementById("us-pop").textContent = usPop.toFixed(1);
     document.getElementById("approval").textContent = approval;
     document.getElementById("economy").textContent = economy;
+    document.getElementById("inflation").textContent = inflation.toFixed(1);
     document.getElementById("congress").textContent = congress;
+    document.getElementById("security").textContent = security;
+    document.getElementById("health").textContent = health;
+    document.getElementById("infra").textContent = infra;
+    document.getElementById("ecosystem").textContent = ecosystem;
     document.getElementById("debt").textContent = debt.toFixed(1);
+    updateSystemicWarnings();
+}
+
+function updateSystemicWarnings() {
+    const warnings = [];
+    if (inflation > 6.0) warnings.push("High Inflation (" + inflation.toFixed(1) + "%) is eroding Approval & Economy!");
+    if (ecosystem < 35) warnings.push("Ecosystem Collapse (" + ecosystem + "/100) is harming Public Health & Agriculture!");
+    if (security < 35) warnings.push("Low National Security (" + security + "/100) risks intelligence leaks!");
+    if (health < 35) warnings.push("Low Public Health (" + health + "/100) is hurting workforce growth!");
+    if (infra < 35) warnings.push("Crumbling Infrastructure (" + infra + "/100) is dragging down GDP!");
+    if (congress < 35) warnings.push("Hostile Congress (" + congress + "%) may block major bills!");
+
+    const banner = document.getElementById("systemic-warning");
+    if (warnings.length > 0) {
+        banner.style.display = "block";
+        banner.textContent = "ACTIVE CONSEQUENCES: " + warnings.join(" | ");
+    } else {
+        banner.style.display = "none";
+    }
 }
 
 function setExecButtonsDisabled(disabled) {
     document.getElementById("exec-eo-btn").disabled = disabled;
     document.getElementById("exec-speech-btn").disabled = disabled;
     document.getElementById("exec-summit-btn").disabled = disabled;
-    document.getElementById("exec-pardon-btn").disabled = disabled;
+    document.getElementById("exec-eco-btn").disabled = disabled;
 }
 
 function useExecutiveAction(type) {
@@ -468,18 +816,17 @@ function useExecutiveAction(type) {
     setExecButtonsDisabled(true);
 
     if (type === "eo") {
-        applyEffects({ app: 4, econ: 2, cong: -4, debt: 0.4, popGrowth: 0 });
-        addLog("Year " + presYear + " Executive Order: Signed unilateral directive (+4% Approval, +2 Economy, -4% Congress, +$0.4T Debt).");
+        applyEffects({ app: 4, econ: 2, cong: -4, infl: 0.4, debt: 0.4 });
+        addLog("Year " + presYear + " Executive Order: Signed unilateral directive (+4% App, +2 Econ, -4% Cong, +0.4% Infl, +$0.4T Debt).");
     } else if (type === "speech") {
-        applyEffects({ app: 6, econ: -1, cong: 2, debt: 0, popGrowth: 0 });
-        addLog("Year " + presYear + " Primetime Address: Rallied the nation (+6% Approval, -1 Economy, +2% Congress).");
+        applyEffects({ app: 6, econ: -1, cong: 2 });
+        addLog("Year " + presYear + " Primetime Address: Rallied the nation (+6% App, -1 Econ, +2% Cong).");
     } else if (type === "summit") {
-        applyEffects({ app: -2, econ: 5, cong: 0, debt: 0.2, popGrowth: 0 });
-        addLog("Year " + presYear + " Foreign Summit: Signed global trade pact (+5 Economy, -2% Approval, +$0.2T Debt).");
-    } else if (type === "pardon") {
-        const swing = Math.floor(Math.random() * 13) - 5;
-        applyEffects({ app: swing, econ: 0, cong: -2, debt: 0, popGrowth: 0 });
-        addLog("Year " + presYear + " Presidential Pardons: Public reaction shifted approval by " + (swing >= 0 ? "+" : "") + swing + "% (-2% Congress).");
+        applyEffects({ app: -2, econ: 5, sec: 4, debt: 0.2 });
+        addLog("Year " + presYear + " Foreign Summit: Signed global trade & defense pact (+5 Econ, +4 Sec, -2% App, +$0.2T Debt).");
+    } else if (type === "eco") {
+        applyEffects({ eco: 6, health: 2, econ: -2 });
+        addLog("Year " + presYear + " Conservation Proclamation: Designated federal habitat corridors (+6 Ecosystem, +2 Health, -2 Economy).");
     }
 
     if (approval <= 20) {
@@ -492,43 +839,117 @@ function renderPresidency() {
     setExecButtonsDisabled(execActionUsedThisYear);
     const currentEvent = currentYearDecisions[yearDecisionCount];
     document.getElementById("decision-badge").textContent = "Year " + presYear + " — Decision " + (yearDecisionCount + 1) + " of " + DECISIONS_PER_YEAR;
+
+    const catBadge = document.getElementById("category-badge");
+    if (currentEvent.category === "ecosystem") {
+        catBadge.style.display = "inline-block";
+        catBadge.textContent = "Ecosystem & Environment";
+    } else {
+        catBadge.style.display = "none";
+    }
+
     document.getElementById("event-title").textContent = currentEvent.title;
-    document.getElementById("event-desc").textContent = currentEvent.desc + (congress < 35 ? " (Warning: Low Congressional support risks a bill deadlock!)" : "");
+    document.getElementById("event-desc").textContent = currentEvent.desc;
     const choicesDiv = document.getElementById("policy-choices");
     choicesDiv.innerHTML = "";
     currentEvent.options.forEach((opt, idx) => {
-        const card = el("div", undefined, currentEvent.isMajorBill ? "card gold" : "card gov");
+        let cardClass = "card gov";
+        let btnText = "Approve Decision";
+        let btnColor = "#0284c7";
+
+        if (currentEvent.category === "major") {
+            cardClass = "card gold";
+            btnText = "Send to Congress / Sign";
+            btnColor = "#0f172a";
+        } else if (currentEvent.category === "ecosystem") {
+            cardClass = "card eco";
+            btnText = "Enact Environmental Policy";
+            btnColor = "#16a34a";
+        }
+
+        const card = el("div", undefined, cardClass);
         card.appendChild(el("h3", opt.label));
         card.appendChild(el("p", opt.effectText));
-        const btn = el("button", currentEvent.isMajorBill ? "Send to Congress / Sign" : "Approve Decision");
-        btn.style.background = currentEvent.isMajorBill ? "#0f172a" : "#0284c7";
+        if (opt.rippleLabel) {
+            card.appendChild(el("div", opt.rippleLabel, opt.ripplePositive ? "ripple-tag positive" : "ripple-tag"));
+        }
+        const btn = el("button", btnText);
+        btn.style.background = btnColor;
         btn.onclick = () => makeDecision(idx);
         card.appendChild(btn);
         choicesDiv.appendChild(card);
     });
 }
 
+function processDelayedAndSystemicConsequences() {
+    const dueRipples = rippleQueue.filter(r => r.turnsLeft <= 1);
+    rippleQueue = rippleQueue
+        .map(r => ({ ...r, turnsLeft: r.turnsLeft - 1 }))
+        .filter(r => r.turnsLeft > 0);
+
+    dueRipples.forEach(r => {
+        applyEffects(r.effects);
+        addLog(r.msg);
+    });
+
+    if ((yearDecisionCount + 1) % 3 === 0) {
+        if (inflation > 6.0) {
+            applyEffects({ app: -2, econ: -2 });
+            addLog("INFLATION DRAG: High prices (" + inflation.toFixed(1) + "%) hurt households (-2% Approval, -2 Economy).");
+        }
+        if (ecosystem < 35) {
+            applyEffects({ health: -2, econ: -2, app: -1 });
+            addLog("ECOSYSTEM DEGRADATION: Polluted watersheds & soil loss hurt farming and health (-2 Health, -2 Economy, -1% Approval).");
+        }
+        if (security < 35) {
+            applyEffects({ app: -2, cong: -2 });
+            addLog("SECURITY BREACH: Weakened defense/intel posture sparks scandal (-2% Approval, -2% Congress).");
+        }
+        if (health < 35) {
+            applyEffects({ econ: -2, popGrowth: -0.2 });
+            addLog("HEALTH STRAIN: Rising illness rates reduce workforce productivity (-2 Economy, -0.2M Pop).");
+        }
+        if (infra < 35) {
+            applyEffects({ econ: -2, infl: 0.2 });
+            addLog("INFRASTRUCTURE BOTTLENECK: Aging roads & grid slow freight (-2 Economy, +0.2% Inflation).");
+        }
+    }
+}
+
 function makeDecision(optionIndex) {
     const currentEvent = currentYearDecisions[yearDecisionCount];
     const choice = currentEvent.options[optionIndex];
 
-    if (congress < 35 && currentEvent.isMajorBill && Math.random() < 0.45) {
-        applyEffects({ app: -4, econ: -1, cong: 2, debt: 0, popGrowth: 0.2 });
+    if (congress < 35 && currentEvent.category === "major" && Math.random() < 0.45) {
+        applyEffects({ app: -4, econ: -1, cong: 2, popGrowth: 0.2 });
         addLog("Year " + presYear + " (Dec " + (yearDecisionCount + 1) + "/20) GRIDLOCK: Congress blocked '" + choice.label + "'! (-4% Approval, -1 Economy).");
     } else {
         applyEffects(choice);
-        addLog("Year " + presYear + " (Dec " + (yearDecisionCount + 1) + "/20): Enacted '" + choice.label + "'. App: " + approval + "% | Econ: " + economy + " | Cong: " + congress + "%.");
+        addLog("Year " + presYear + " (Dec " + (yearDecisionCount + 1) + "/20): Enacted '" + choice.label + "'. App: " + approval + "% | Econ: " + economy + " | Eco: " + ecosystem + ".");
+        if (choice.delayed) {
+            rippleQueue.push({
+                turnsLeft: choice.delayed.delay,
+                msg: choice.delayed.msg,
+                effects: choice.delayed.effects
+            });
+        }
     }
+
+    processDelayedAndSystemicConsequences();
 
     if (approval <= 20) {
         endPresidency("IMPEACHED & REMOVED: Your public approval collapsed below 20%.", false);
+        return;
+    }
+    if (economy <= 15) {
+        endPresidency("ECONOMIC DEPRESSION: National GDP collapsed below 15/100, ending your presidency in disgrace.", false);
         return;
     }
 
     yearDecisionCount++;
 
     if (yearDecisionCount < DECISIONS_PER_YEAR) {
-        if (Math.random() < 0.14) {
+        if (Math.random() < 0.16) {
             pendingCrisisAfterDecision = false;
             triggerCrisis();
         } else {
@@ -575,10 +996,14 @@ function triggerCrisis() {
 function resolveCrisis(crisisIdx, optIdx) {
     const choice = CRISIS_EVENTS[crisisIdx].options[optIdx];
     applyEffects(choice);
-    addLog("Crisis Response: '" + choice.label + "'. Approval: " + approval + "% | Economy: " + economy + "/100.");
+    addLog("Crisis Response: '" + choice.label + "'. App: " + approval + "% | Econ: " + economy + "/100 | Eco: " + ecosystem + "/100.");
     document.getElementById("crisis-panel").style.display = "none";
     if (approval <= 20) {
         endPresidency("IMPEACHED & REMOVED: Your crisis handling dropped approval below 20%.", false);
+        return;
+    }
+    if (economy <= 15) {
+        endPresidency("ECONOMIC DEPRESSION: Financial panic collapsed the economy below 15/100.", false);
         return;
     }
     if (pendingCrisisAfterDecision) {
@@ -594,6 +1019,11 @@ function applyEffects(choice) {
     approval = Math.max(0, Math.min(100, approval + (choice.app || 0)));
     economy = Math.max(0, Math.min(100, economy + (choice.econ || 0)));
     congress = Math.max(0, Math.min(100, congress + (choice.cong || 0)));
+    security = Math.max(0, Math.min(100, security + (choice.sec || 0)));
+    health = Math.max(0, Math.min(100, health + (choice.health || 0)));
+    infra = Math.max(0, Math.min(100, infra + (choice.infra || 0)));
+    ecosystem = Math.max(0, Math.min(100, ecosystem + (choice.eco || 0)));
+    inflation = Math.max(0.5, Math.min(20.0, +(inflation + (choice.infl || 0)).toFixed(1)));
     debt = Math.max(0, debt + (choice.debt || 0));
     usPop += (choice.popGrowth || 0);
     updatePresStatsBar();
@@ -604,9 +1034,9 @@ function advancePresidentialYear() {
     if (termNumber === 1 && presYear > 4) {
         promptReelection();
     } else if (termNumber === 2 && presYear > 8) {
-        const success = approval >= 52 && economy >= 58;
+        const success = approval >= 52 && economy >= 58 && inflation <= 5.5 && ecosystem >= 45;
         const summary = success
-            ? "MOUNT RUSHMORE LEGACY: You completed two full terms with high approval and a booming economy!"
+            ? "MOUNT RUSHMORE LEGACY: You completed two full terms with high approval, thriving ecosystems, and a booming economy!"
             : "TWO-TERM PRESIDENT: You completed 8 years in office, leaving behind a complex national legacy.";
         endPresidency(summary, success);
     } else {
@@ -628,9 +1058,9 @@ function promptReelection() {
     const ul = el("ul");
     ul.appendChild(el("li", "Current US Population: " + usPop.toFixed(1) + " Million"));
     ul.appendChild(el("li", "Current Approval Rating: " + approval + "% (Affects starting polls!)"));
-    ul.appendChild(el("li", "Economic Health Score: " + economy + " / 100"));
-    ul.appendChild(el("li", "Congressional Support: " + congress + "%"));
-    ul.appendChild(el("li", "National Debt: $" + debt.toFixed(1) + " Trillion"));
+    ul.appendChild(el("li", "Economic Health Score: " + economy + " / 100 | Inflation: " + inflation.toFixed(1) + "%"));
+    ul.appendChild(el("li", "Security: " + security + "/100 | Health: " + health + "/100 | Infrastructure: " + infra + "/100 | Ecosystem: " + ecosystem + "/100"));
+    ul.appendChild(el("li", "Congressional Support: " + congress + "% | National Debt: $" + debt.toFixed(1) + " Trillion"));
     resultsDiv.appendChild(ul);
     document.getElementById("reelection-btn").style.display = "inline-block";
     document.getElementById("reset-btn").style.display = "inline-block";
@@ -639,10 +1069,10 @@ function promptReelection() {
 function startReelection() {
     termNumber = 2;
     states = JSON.parse(JSON.stringify(INITIAL_STATES));
-    const incumbentShift = ((approval - 50) * 0.004) + ((economy - 60) * 0.002);
+    const incumbentShift = ((approval - 50) * 0.004) + ((economy - 60) * 0.002) - ((inflation - 3.0) * 0.006);
     states.forEach(s => s.lean += incumbentShift);
     week = 1; budget = 150; debateUsed = false;
-    setupCampaignUI("Re-Election Campaign (Term 2)", "Your first-term approval and economy have shifted starting state polls!");
+    setupCampaignUI("Re-Election Campaign (Term 2)", "Your approval, economy, and inflation record have shifted starting state polls!");
     addLog("Launched Re-Election Campaign! Starting poll shift from Term 1 record: " + (incumbentShift * 100).toFixed(1) + "%.");
     renderCampaign();
 }
@@ -660,9 +1090,9 @@ function endPresidency(headline, isSuccess) {
     const ul = el("ul");
     ul.appendChild(el("li", "Final US Population: " + usPop.toFixed(1) + " Million"));
     ul.appendChild(el("li", "Final Approval Rating: " + approval + "%"));
-    ul.appendChild(el("li", "Economic Health Score: " + economy + " / 100"));
-    ul.appendChild(el("li", "Final Congressional Support: " + congress + "%"));
-    ul.appendChild(el("li", "National Debt: $" + debt.toFixed(1) + " Trillion"));
+    ul.appendChild(el("li", "Final Economic Health: " + economy + " / 100 | Final Inflation: " + inflation.toFixed(1) + "%"));
+    ul.appendChild(el("li", "Security: " + security + "/100 | Health: " + health + "/100 | Infrastructure: " + infra + "/100 | Ecosystem: " + ecosystem + "/100"));
+    ul.appendChild(el("li", "Final Congressional Support: " + congress + "% | Final Debt: $" + debt.toFixed(1) + " Trillion"));
     resultsDiv.appendChild(ul);
     document.getElementById("reset-btn").style.display = "inline-block";
 }
