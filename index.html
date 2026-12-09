@@ -10,7 +10,7 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: #f4f6f9;
             color: #1f2937;
-            max-width: 900px;
+            max-width: 1000px;
             margin: 0 auto;
             padding: 20px;
         }
@@ -20,24 +20,26 @@
         }
         .stats-bar {
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-around;
+            gap: 10px;
             background: #1e293b;
             color: white;
             padding: 15px;
             border-radius: 8px;
             margin-bottom: 20px;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             font-weight: bold;
         }
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 15px;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px;
             margin-bottom: 20px;
         }
         .card {
             background: white;
-            padding: 15px;
+            padding: 14px;
             border-radius: 8px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.08);
             border-left: 6px solid #9ca3af;
@@ -45,18 +47,19 @@
         .card.blue { border-left-color: #2563eb; }
         .card.red { border-left-color: #dc2626; }
         .card.gold { border-left-color: #d97706; }
-        .card h3 { margin: 0 0 8px 0; }
-        .card p { margin: 4px 0; font-size: 0.9rem; color: #4b5563; }
+        .card.crisis { border-left-color: #7c3aed; background: #faf5ff; }
+        .card h3 { margin: 0 0 6px 0; font-size: 1.05rem; }
+        .card p { margin: 4px 0; font-size: 0.88rem; color: #4b5563; }
         button {
             background-color: #2563eb;
             color: white;
             border: none;
-            padding: 10px 14px;
+            padding: 9px 12px;
             border-radius: 5px;
             cursor: pointer;
             font-weight: bold;
             width: 100%;
-            margin-top: 10px;
+            margin-top: 8px;
         }
         button:hover { background-color: #1d4ed8; }
         button:disabled { background-color: #9ca3af; cursor: not-allowed; }
@@ -66,45 +69,38 @@
         }
         .controls button {
             width: auto;
-            padding: 10px 20px;
-            margin: 0 5px;
+            padding: 10px 18px;
+            margin: 4px;
         }
-        #log, #results, #presidency-panel {
+        #log, #results, #presidency-panel, #crisis-panel {
             background: white;
             padding: 20px;
             border-radius: 8px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.08);
             margin-top: 15px;
         }
-        #results, #presidency-panel { display: none; border: 2px solid #1e293b; }
+        #results, #presidency-panel, #crisis-panel { display: none; border: 2px solid #1e293b; }
+        #crisis-panel { border-color: #7c3aed; background: #faf5ff; }
         .win { color: #16a34a; font-weight: bold; font-size: 1.2rem; }
         .loss { color: #dc2626; font-weight: bold; font-size: 1.2rem; }
-        .policy-box {
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 15px;
-        }
     </style>
 </head>
 <body>
 
 <header>
     <h1 id="game-title">🇺🇸 Phase 1: US Presidential Campaign</h1>
-    <p id="game-subtitle">Spend your campaign budget wisely across key states. Larger populations cost more ad spend to shift!</p>
+    <p id="game-subtitle">Win 203+ Electoral Votes across 16 key states. Larger populations cost more ad spend to shift!</p>
 </header>
 
-<!-- CAMPAIGN STATS BAR -->
 <div class="stats-bar" id="campaign-stats">
-    <div>Week: <span id="week">1</span> / 4</div>
-    <div>Budget: $<span id="budget">100</span>M</div>
-    <div>Projected EVs: <span id="proj-ev">0</span> / 219</div>
+    <div>Term: <span id="camp-term">1st</span> Run</div>
+    <div>Week: <span id="week">1</span> / 6</div>
+    <div>Budget: $<span id="budget">150</span>M</div>
+    <div>Projected EVs: <span id="proj-ev">0</span> / 404 (Need 203)</div>
 </div>
 
-<!-- PRESIDENCY STATS BAR -->
 <div class="stats-bar" id="presidency-stats" style="display:none; background: #0f172a;">
-    <div>Year: <span id="pres-year">1</span> / 4</div>
+    <div>Year: <span id="pres-year">1</span> / 8</div>
     <div>US Pop: <span id="us-pop">335.0</span>M</div>
     <div>Approval: <span id="approval">52</span>%</div>
     <div>Economy: <span id="economy">60</span>/100</div>
@@ -112,17 +108,23 @@
 </div>
 
 <div class="controls">
-    <button id="skip-btn" style="background-color:#475569;" onclick="nextTurn(null)">Skip Week (Save Funds)</button>
+    <button id="fundraise-btn" style="background-color:#0d9488;" onclick="fundraise()">Host Fundraiser (+$35M)</button>
+    <button id="debate-btn" style="background-color:#7c3aed;" onclick="holdDebate()">National Debate (Risk/Reward)</button>
     <button id="enter-office-btn" style="display:none; background-color:#16a34a;" onclick="startPresidency()">Take Oath of Office &rarr;</button>
-    <button id="reset-btn" style="display:none; background-color:#16a34a;" onclick="resetGame()">Play Again</button>
+    <button id="reelection-btn" style="display:none; background-color:#2563eb;" onclick="startReelection()">Run for Re-Election (Term 2) &rarr;</button>
+    <button id="reset-btn" style="display:none; background-color:#16a34a;" onclick="resetGame()">New Game</button>
 </div>
 
-<!-- PHASE 1: STATE CARDS -->
 <div class="grid" id="state-grid"></div>
 
-<!-- PHASE 2: OVAL OFFICE DECISIONS -->
+<div id="crisis-panel">
+    <h2 id="crisis-title">🚨 Breaking National Crisis</h2>
+    <p id="crisis-desc">An urgent situation requires immediate executive action.</p>
+    <div class="grid" id="crisis-choices"></div>
+</div>
+
 <div id="presidency-panel">
-    <h2 id="event-title">Year 1 Policy Decision</h2>
+    <h2 id="event-title">Policy Decision</h2>
     <p id="event-desc">Your advisors are awaiting your signature on major legislation.</p>
     <div class="grid" id="policy-choices"></div>
 </div>
@@ -132,21 +134,29 @@
 
 <script>
     const INITIAL_STATES = [
-        { name: "California", pop: 39.0, ev: 54, lean: 0.25 },
-        { name: "Texas", pop: 30.5, ev: 40, lean: -0.15 },
-        { name: "Florida", pop: 22.6, ev: 30, lean: -0.05 },
+        { name: "California", pop: 39.0, ev: 54, lean: 0.24 },
+        { name: "Texas", pop: 30.5, ev: 40, lean: -0.14 },
+        { name: "Florida", pop: 22.6, ev: 30, lean: -0.06 },
         { name: "New York", pop: 19.6, ev: 28, lean: 0.20 },
         { name: "Pennsylvania", pop: 13.0, ev: 19, lean: 0.00 },
+        { name: "Illinois", pop: 12.5, ev: 19, lean: 0.16 },
         { name: "Ohio", pop: 11.8, ev: 17, lean: -0.08 },
         { name: "Georgia", pop: 11.0, ev: 16, lean: 0.01 },
-        { name: "Michigan", pop: 10.0, ev: 15, lean: 0.02 }
+        { name: "North Carolina", pop: 10.8, ev: 16, lean: -0.02 },
+        { name: "Michigan", pop: 10.0, ev: 15, lean: 0.02 },
+        { name: "New Jersey", pop: 9.3, ev: 14, lean: 0.14 },
+        { name: "Virginia", pop: 8.7, ev: 13, lean: 0.06 },
+        { name: "Washington", pop: 7.8, ev: 12, lean: 0.15 },
+        { name: "Arizona", pop: 7.4, ev: 11, lean: -0.01 },
+        { name: "Wisconsin", pop: 5.9, ev: 10, lean: 0.01 },
+        { name: "Nevada", pop: 3.2, ev: 6, lean: 0.00 }
     ];
 
     const PRESIDENTIAL_EVENTS = [
         {
             year: 1,
             title: "Year 1: Economic Stimulus & Tax Policy",
-            desc: "Economists warn of slowing growth. How will you respond for the 335M Americans?",
+            desc: "Economists warn of slowing growth. How will you respond for the American public?",
             options: [
                 { label: "Pass Infrastructure & Jobs Bill", effectText: "+8% Approval, +10 Economy, +$1.8T Debt", app: 8, econ: 10, debt: 1.8, popGrowth: 1.8 },
                 { label: "Cut Taxes Across the Board", effectText: "+4% Approval, +12 Economy, +$2.2T Debt", app: 4, econ: 12, debt: 2.2, popGrowth: 1.6 },
@@ -158,7 +168,7 @@
             title: "Year 2: Healthcare & Population Welfare",
             desc: "Rising healthcare costs are squeezing working families across the country.",
             options: [
-                { label: "Expand Public Healthcare Subsidies", effectText: "+9% Approval, -3 Economy, +$1.5T Debt, +Pop Growth", app: 9, econ: -3, debt: 1.5, popGrowth: 2.2 },
+                { label: "Expand Public Healthcare Subsidies", effectText: "+9% Approval, -3 Economy, +$1.5T Debt, +2.2M Pop", app: 9, econ: -3, debt: 1.5, popGrowth: 2.2 },
                 { label: "Deregulate Insurance Markets", effectText: "-2% Approval, +6 Economy, +$0.2T Debt", app: -2, econ: 6, debt: 0.2, popGrowth: 1.4 },
                 { label: "Cap Prescription Drug Prices", effectText: "+6% Approval, +1 Economy, +$0.4T Debt", app: 6, econ: 1, debt: 0.4, popGrowth: 1.7 }
             ]
@@ -182,17 +192,85 @@
                 { label: "Increase Border Security Funding", effectText: "+5% Approval, +1 Economy, +$0.8T Debt", app: 5, econ: 1, debt: 0.8, popGrowth: 1.0 },
                 { label: "Bipartisan Compromise Reform", effectText: "+7% Approval, +6 Economy, +$0.9T Debt, +2.1M Pop", app: 7, econ: 6, debt: 0.9, popGrowth: 2.1 }
             ]
-        }
-    ];
+        },
+        {
+            year: 5,
+            title: "Year 5 (Term 2): Artificial Intelligence & Automation",
+            desc: "Rapid AI adoption is boosting productivity while displacing millions of workers.",
+            options: [
+                { label: "Fund National Retraining & Tech Grants", effectText: "+7% Approval, +6 Economy, +$1.1T Debt", app: 7, econ: 6, debt: 1.1, popGrowth: 1.7 },
+                { label: "Light-Touch Innovation Deregulation", effectText: "-3% Approval, +14 Economy, +$0.1T Debt", app: -3, econ: 14, debt: 0.1, popGrowth: 1.5 },
+                { label: "Tax Automation to Fund Citizen Dividends", effectText: "+10% Approval, -6 Economy, +$1.6T Debt", app: 10, econ: -6, debt: 1.6, popGrowth: 2.0 }
+            ]
+        },
+        {
+            year: 6,
+            title: "Year 6 (Term 2): Housing Affordability Crisis",
+{
+  desc: "Home prices and rents have reached record highs in major metropolitan areas.",
+  options: [
+    { label: "Federal First-Time Buyer Subsidies", effectText: "+8% Approval, +2 Economy, +$1.3T Debt, +2.0M Pop", app: 8, econ: 2, debt: 1.3, popGrowth: 2.0 },
+    { label: "Incentivize States to Cut Zoning Red Tape", effectText: "+4% Approval, +8 Economy, +$0.3T Debt", app: 4, econ: 8, debt: 0.3, popGrowth: 1.8 },
+    { label: "Leave Housing to Private Market Forces", effectText: "-7% Approval, +3 Economy, $0T Debt", app: -7, econ: 3, debt: 0.0, popGrowth: 1.2 }
+  ]
+},
+{
+  year: 7,
+  title: "Year 7 (Term 2): Social Security & Medicare Solvency",
+  desc: "An aging population threatens the long-term solvency of federal entitlement programs.",
+  options: [
+    { label: "Raise Payroll Taxes on High Earners", effectText: "+5% Approval, -4 Economy, -$0.8T Debt", app: 5, econ: -4, debt: -0.8, popGrowth: 1.5 },
+    { label: "Gradually Raise Eligibility Age", effectText: "-9% Approval, +5 Economy, -$1.2T Debt", app: -9, econ: 5, debt: -1.2, popGrowth: 1.3 },
+    { label: "Borrow to Protect Current Benefits", effectText: "+7% Approval, +1 Economy, +$2.4T Debt", app: 7, econ: 1, debt: 2.4, popGrowth: 1.7 }
+  ]
+},
+{
+  year: 8,
+  title: "Year 8 (Term 2): Space, Science & Legacy Initiative",
+  desc: "Your final year in office: choose a signature achievement to define your presidency.",
+  options: [
+    { label: "Launch Lunar Base & Deep Space Program", effectText: "+9% Approval, +7 Economy, +$1.2T Debt", app: 9, econ: 7, debt: 1.2, popGrowth: 1.8 },
+    { label: "Pass Historic Balanced Budget Amendment", effectText: "+4% Approval, -2 Economy, -$2.0T Debt", app: 4, econ: -2, debt: -2.0, popGrowth: 1.4 },
+    { label: "National Clean Water & Grid Modernization", effectText: "+8% Approval, +6 Economy, +$1.4T Debt, +1.9M Pop", app: 8, econ: 6, debt: 1.4, popGrowth: 1.9 }
+  ]
+}
+];
 
-    let states = [];
+const CRISIS_EVENTS = [
+  {
+    title: "🚨 Category 5 Hurricane Hits Gulf Coast",
+    desc: "Millions are without power and major ports are closed.",
+    options: [
+      { label: "Authorize Massive FEMA Relief Package", effectText: "+7% Approval, +2 Economy, +$0.9T Debt", app: 7, econ: 2, debt: 0.9, popGrowth: 0 },
+      { label: "Provide Limited Matching State Aid", effectText: "-5% Approval, -1 Economy, +$0.2T Debt", app: -5, econ: -1, debt: 0.2, popGrowth: -0.2 }
+    ]
+  },
+  {
+    title: "🚨 Major Regional Bank Failure",
+    desc: "Financial markets are panicking over potential contagion across regional banks.",
+    options: [
+      { label: "Guarantee All Depositor Accounts", effectText: "-3% Approval, +8 Economy, +$0.7T Debt", app: -3, econ: 8, debt: 0.7, popGrowth: 0 },
+      { label: "Let Markets Absorb the Losses", effectText: "+3% Approval, -10 Economy, $0T Debt", app: 3, econ: -10, debt: 0, popGrowth: 0 }
+    ]
+  },
+  {
+    title: "🚨 Nationwide Tech & Power Grid Cyberattack",
+    desc: "Foreign hackers have disrupted telecommunications and regional power grids.",
+    options: [
+      { label: "Deploy Cyber Command & Emergency Subsidies", effectText: "+6% Approval, +3 Economy, +$0.6T Debt", app: 6, econ: 3, debt: 0.6, popGrowth: 0 },
+      { label: "Impose Strict Sanctions & Travel Bans", effectText: "+2% Approval, -4 Economy, +$0.1T Debt", app: 2, econ: -4, debt: 0.1, popGrowth: 0 }
+    ]
+  }
+];
+let states = [];
     let week = 1;
-    const maxWeeks = 4;
-    let budget = 100;
+    const maxWeeks = 6;
+    let budget = 150;
     const costPerCampaign = 25;
+    let debateUsed = false;
 
-    // Presidency variables
     let presYear = 1;
+    let termNumber = 1;
     let usPop = 335.0;
     let approval = 52;
     let economy = 60;
@@ -201,20 +279,36 @@
     function resetGame() {
         states = JSON.parse(JSON.stringify(INITIAL_STATES));
         week = 1;
-        budget = 100;
+        budget = 150;
+        debateUsed = false;
+        termNumber = 1;
+        presYear = 1;
+        usPop = 335.0;
+        approval = 52;
+        economy = 60;
+        debt = 34.0;
 
-        document.getElementById("game-title").textContent = "🇺🇸 Phase 1: US Presidential Campaign";
-        document.getElementById("game-subtitle").textContent = "Spend your campaign budget wisely across key states. Larger populations cost more ad spend to shift!";
+        setupCampaignUI("🇺🇸 Phase 1: US Presidential Campaign", "Win 203+ Electoral Votes across 16 key states. Larger populations cost more ad spend to shift!");
+        document.getElementById("log-list").innerHTML = "";
+        renderCampaign();
+    }
+
+    function setupCampaignUI(title, subtitle) {
+        document.getElementById("game-title").textContent = title;
+        document.getElementById("game-subtitle").textContent = subtitle;
+        document.getElementById("camp-term").textContent = termNumber === 1 ? "1st" : "2nd";
         document.getElementById("campaign-stats").style.display = "flex";
         document.getElementById("presidency-stats").style.display = "none";
         document.getElementById("state-grid").style.display = "grid";
         document.getElementById("presidency-panel").style.display = "none";
+        document.getElementById("crisis-panel").style.display = "none";
         document.getElementById("results").style.display = "none";
-        document.getElementById("skip-btn").style.display = "inline-block";
+        document.getElementById("fundraise-btn").style.display = "inline-block";
+        document.getElementById("debate-btn").style.display = "inline-block";
+        document.getElementById("debate-btn").disabled = false;
         document.getElementById("enter-office-btn").style.display = "none";
+        document.getElementById("reelection-btn").style.display = "none";
         document.getElementById("reset-btn").style.display = "none";
-        document.getElementById("log-list").innerHTML = "";
-        renderCampaign();
     }
 
     function addLog(text) {
@@ -246,7 +340,7 @@
                     <h3>${s.name}</h3>
                     <p>Population: <strong>${s.pop}M</strong> | EVs: <strong>${s.ev}</strong></p>
                     <p>Status: <strong>${status}</strong> (${(s.lean * 100).toFixed(1)}%)</p>
-                    <button ${disabled} onclick="nextTurn(${index})">Campaign ($${costPerCampaign}M)</button>
+                    <button ${disabled} onclick="campaignState(${index})">Campaign ($${costPerCampaign}M)</button>
                 </div>
             `;
         });
@@ -254,38 +348,59 @@
         document.getElementById("proj-ev").textContent = projEv;
     }
 
-    function nextTurn(stateIndex) {
+    function campaignState(stateIndex) {
+        if (week > maxWeeks || budget < costPerCampaign) return;
+        budget -= costPerCampaign;
+        const s = states[stateIndex];
+        const popFactor = 14.0 / s.pop;
+        const boost = (Math.random() * 0.06 + 0.04) * popFactor;
+        s.lean += boost;
+        addLog(`Week ${week}: Spent $${costPerCampaign}M in ${s.name}. Polling shifted +${(boost * 100).toFixed(1)}%.`);
+        advanceCampaignWeek();
+    }
+
+    function fundraise() {
         if (week > maxWeeks) return;
+        budget += 35;
+        addLog(`Week ${week}: Hosted national fundraising gala (+$35M).`);
+        advanceCampaignWeek();
+    }
 
-        if (stateIndex !== null && budget >= costPerCampaign) {
-            budget -= costPerCampaign;
-            const s = states[stateIndex];
-            const popFactor = 15.0 / s.pop;
-            const boost = (Math.random() * 0.06 + 0.04) * popFactor;
-            s.lean += boost;
-            addLog(`Campaign Week ${week}: Spent $${costPerCampaign}M in ${s.name}. Polling shifted +${(boost * 100).toFixed(1)}%.`);
+    function holdDebate() {
+        if (week > maxWeeks || debateUsed) return;
+        debateUsed = true;
+        document.getElementById("debate-btn").disabled = true;
+
+        const swing = (Math.random() * 0.10) - 0.04; // -4% to +6% across all states
+        states.forEach(s => s.lean += swing);
+
+        if (swing >= 0) {
+            addLog(`Week ${week}: Strong debate performance! National polling rose +${(swing * 100).toFixed(1)}% across all states.`);
         } else {
-            addLog(`Campaign Week ${week}: Saved campaign funds.`);
+            addLog(`Week ${week}: Rough debate night! National polling dropped ${(swing * 100).toFixed(1)}% across all states.`);
         }
+        advanceCampaignWeek();
+    }
 
+    function advanceCampaignWeek() {
         week++;
         renderCampaign();
-
         if (week > maxWeeks) {
             endElection();
         }
     }
 
     function endElection() {
-        document.getElementById("skip-btn").style.display = "none";
+        document.getElementById("fundraise-btn").style.display = "none";
+        document.getElementById("debate-btn").style.display = "none";
 
         let playerEV = 0, oppEV = 0;
         let playerPop = 0, oppPop = 0;
         let breakdown = "<ul>";
 
         states.forEach(s => {
-            const finalMargin = s.lean + (Math.random() * 0.08 - 0.04);
-            const turnout = s.pop * 0.60;
+            const finalMargin = s.lean + (Math.random() * 0.06 - 0.03);
+            const turnout = s.pop * 0.62;
             const playerShare = Math.max(0, Math.min(1, 0.5 + (finalMargin / 2)));
 
             const pVotes = turnout * playerShare;
@@ -304,36 +419,30 @@
         });
         breakdown += "</ul>";
 
-        const won = playerEV > oppEV;
+        const won = playerEV >= 203;
         const resultsDiv = document.getElementById("results");
         resultsDiv.style.display = "block";
         resultsDiv.innerHTML = `
-            <h2>Election Night Results</h2>
+            <h2>${termNumber === 1 ? "Election Night Results" : "Re-Election Night Results"}</h2>
             <p class="${won ? 'win' : 'loss'}">${won ? '🎉 YOU WIN THE PRESIDENCY!' : '❌ OPPONENT WINS THE PRESIDENCY!'}</p>
-            <p><strong>Electoral Votes:</strong> You ${playerEV} – ${oppEV} Opponent</p>
+            <p><strong>Electoral Votes:</strong> You ${playerEV} – ${oppEV} Opponent (203 needed)</p>
             <p><strong>Popular Vote:</strong> You ${playerPop.toFixed(2)}M – ${oppPop.toFixed(2)}M Opponent</p>
             ${breakdown}
         `;
 
         if (won) {
-            // Starting approval reflects popular vote share
             const popShare = Math.round((playerPop / (playerPop + oppPop)) * 100);
-            approval = Math.max(45, Math.min(65, popShare));
+            approval = Math.max(46, Math.min(68, popShare));
             document.getElementById("enter-office-btn").style.display = "inline-block";
         } else {
             document.getElementById("reset-btn").style.display = "inline-block";
         }
     }
 
-    // --- PHASE 2: PRESIDENCY ---
     function startPresidency() {
-        presYear = 1;
-        usPop = 335.0;
-        economy = 60;
-        debt = 34.0;
-
-        document.getElementById("game-title").textContent = "🏛️ Phase 2: The Oval Office";
-        document.getElementById("game-subtitle").textContent = "Lead the nation through 4 years. Balance population growth, approval, the economy, and national debt.";
+        presYear = termNumber === 1 ? 1 : 5;
+        document.getElementById("game-title").textContent = `🏛️ The Oval Office (Term ${termNumber})`;
+        document.getElementById("game-subtitle").textContent = "Guide the United States through major legislation and unexpected national crises.";
         document.getElementById("campaign-stats").style.display = "none";
         document.getElementById("presidency-stats").style.display = "flex";
         document.getElementById("state-grid").style.display = "none";
@@ -341,17 +450,20 @@
         document.getElementById("enter-office-btn").style.display = "none";
         document.getElementById("presidency-panel").style.display = "block";
 
-        addLog(`Inauguration Day: Sworn in as President with ${approval}% public approval.`);
+        addLog(`Inauguration Day (Term ${termNumber}): Sworn in with ${approval}% public approval.`);
         renderPresidency();
     }
 
-    function renderPresidency() {
+    function updatePresStatsBar() {
         document.getElementById("pres-year").textContent = presYear;
         document.getElementById("us-pop").textContent = usPop.toFixed(1);
         document.getElementById("approval").textContent = approval;
         document.getElementById("economy").textContent = economy;
         document.getElementById("debt").textContent = debt.toFixed(1);
+    }
 
+    function renderPresidency() {
+        updatePresStatsBar();
         const currentEvent = PRESIDENTIAL_EVENTS[presYear - 1];
         document.getElementById("event-title").textContent = currentEvent.title;
         document.getElementById("event-desc").textContent = currentEvent.desc;
@@ -364,7 +476,7 @@
                 <div class="card gold">
                     <h3>${opt.label}</h3>
                     <p>${opt.effectText}</p>
-                    <button onclick="makeDecision(${idx})">Sign into Law</button>
+                    <button style="background-color:#0f172a;" onclick="makeDecision(${idx})">Sign into Law</button>
                 </div>
             `;
         });
@@ -374,55 +486,129 @@
         const currentEvent = PRESIDENTIAL_EVENTS[presYear - 1];
         const choice = currentEvent.options[optionIndex];
 
-        approval = Math.max(0, Math.min(100, approval + choice.app));
-        economy = Math.max(0, Math.min(100, economy + choice.econ));
-        debt = Math.max(0, debt + choice.debt);
-        usPop += choice.popGrowth;
-
-        addLog(`Year ${presYear}: Signed "${choice.label}". US Pop is now ${usPop.toFixed(1)}M | Approval: ${approval}% | Economy: ${economy}/100.`);
+        applyEffects(choice);
+        addLog(`Year ${presYear}: Signed "${choice.label}". US Pop: ${usPop.toFixed(1)}M | Approval: ${approval}% | Economy: ${economy}/100.`);
 
         if (approval <= 20) {
             endPresidency("IMPEACHED & REMOVED: Your public approval collapsed below 20%.", false);
             return;
         }
 
-        presYear++;
-        if (presYear > 4) {
-            const success = approval >= 50 && economy >= 55;
-            const summary = success
-                ? "🏆 HISTORIC TERM: You finished 4 years with strong approval and a thriving economy!"
-                : "📉 MIXED LEGACY: You completed your term, though voters remain divided on your record.";
-            endPresidency(summary, success);
+        // 50% chance of a random crisis on Years 2, 3, 6, or 7
+        if ([2, 3, 6, 7].includes(presYear) && Math.random() < 0.55) {
+            triggerCrisis();
         } else {
-            renderPresidency();
+            advancePresidentialYear();
         }
     }
-
-    function endPresidency(headline, isSuccess) {
-        document.getElementById("presidency-panel").style.display = "none";
-        document.getElementById("pres-year").textContent = "4 (Complete)";
-        document.getElementById("us-pop").textContent = usPop.toFixed(1);
-        document.getElementById("approval").textContent = approval;
-        document.getElementById("economy").textContent = economy;
-        document.getElementById("debt").textContent = debt.toFixed(1);
-
-        const resultsDiv = document.getElementById("results");
-        resultsDiv.style.display = "block";
-        resultsDiv.innerHTML = `
-            <h2>End of Presidential Term</h2>
-            <p class="${isSuccess ? 'win' : 'loss'}">${headline}</p>
-            <ul>
-                <li><strong>Final US Population:</strong> ${usPop.toFixed(1)} Million</li>
-                <li><strong>Final Approval Rating:</strong> ${approval}%</li>
-                <li><strong>Economic Health Score:</strong> ${economy} / 100</li>
-                <li><strong>National Debt:</strong> $${debt.toFixed(1)} Trillion</li>
-            </ul>
+function triggerCrisis() {
+    document.getElementById("presidency-panel").style.display = "none";
+    const crisisIdx = Math.floor(Math.random() * CRISIS_EVENTS.length);
+    const crisis = CRISIS_EVENTS[crisisIdx];
+    document.getElementById("crisis-title").textContent = crisis.title;
+    document.getElementById("crisis-desc").textContent = crisis.desc;
+    const cDiv = document.getElementById("crisis-choices");
+    cDiv.innerHTML = "";
+    crisis.options.forEach((opt, idx) => {
+        cDiv.innerHTML += `
+            <div class="card red">
+                <h3>${opt.label}</h3>
+                <p>${opt.effectText}</p>
+                <button onclick="resolveCrisis(${crisisIdx}, ${idx})">Execute Order</button>
+            </div>
         `;
-        document.getElementById("reset-btn").style.display = "inline-block";
+    });
+    document.getElementById("crisis-panel").style.display = "block";
+}
+
+function resolveCrisis(crisisIdx, optIdx) {
+    const choice = CRISIS_EVENTS[crisisIdx].options[optIdx];
+    applyEffects(choice);
+    addLog(`Crisis Response: "${choice.label}". Approval: ${approval}% | Economy: ${economy}/100.`);
+    document.getElementById("crisis-panel").style.display = "none";
+    if (approval <= 20) {
+        endPresidency("IMPEACHED & REMOVED: Your crisis handling dropped approval below 20%.", false);
+        return;
     }
+    document.getElementById("presidency-panel").style.display = "block";
+    advancePresidentialYear();
+}
 
-    resetGame();
-</script>
+function applyEffects(choice) {
+    approval = Math.max(0, Math.min(100, approval + choice.app));
+    economy = Math.max(0, Math.min(100, economy + choice.econ));
+    debt = Math.max(0, debt + choice.debt);
+    usPop += choice.popGrowth;
+    updatePresStatsBar();
+}
 
-</body>
-</html>
+function advancePresidentialYear() {
+    presYear++;
+    if (termNumber === 1 && presYear > 4) {
+        promptReelection();
+    } else if (termNumber === 2 && presYear > 8) {
+        const success = approval >= 52 && economy >= 58;
+        const summary = success
+            ? "🏆 MOUNT RUSHMORE LEGACY: You completed two full terms with high approval and a booming economy!"
+            : "📜 TWO-TERM PRESIDENT: You completed 8 years in office, leaving behind a complex national legacy.";
+        endPresidency(summary, success);
+    } else {
+        renderPresidency();
+    }
+}
+
+function promptReelection() {
+    document.getElementById("presidency-panel").style.display = "none";
+    document.getElementById("pres-year").textContent = "4 (Term 1 Complete)";
+    const resultsDiv = document.getElementById("results");
+    resultsDiv.style.display = "block";
+    resultsDiv.innerHTML = `
+        <h2>End of First Term</h2>
+        <p>You have completed your first 4 years in the Oval Office!</p>
+        <ul>
+            <li><strong>Current US Population:</strong> ${usPop.toFixed(1)} Million</li>
+            <li><strong>Current Approval Rating:</strong> ${approval}% (Affects starting polls!)</li>
+            <li><strong>Economic Health Score:</strong> ${economy} / 100</li>
+            <li><strong>National Debt:</strong> $${debt.toFixed(1)} Trillion</li>
+        </ul>
+    `;
+    document.getElementById("reelection-btn").style.display = "inline-block";
+    document.getElementById("reset-btn").style.display = "inline-block";
+}
+
+function startReelection() {
+    termNumber = 2;
+    states = JSON.parse(JSON.stringify(INITIAL_STATES));
+    // Carry over incumbent advantage or penalty based on approval & economy
+    const incumbentShift = ((approval - 50) * 0.004) + ((economy - 60) * 0.002);
+    states.forEach(s => s.lean += incumbentShift);
+    week = 1;
+    budget = 150;
+    debateUsed = false;
+    setupCampaignUI("🇺🇸 Re-Election Campaign (Term 2)", "Your first-term approval and economy have shifted starting state polls!");
+    addLog(`Launched Re-Election Campaign! Starting poll shift from Term 1 record: ${(incumbentShift * 100).toFixed(1)}%.`);
+    renderCampaign();
+}
+
+function endPresidency(headline, isSuccess) {
+    document.getElementById("presidency-panel").style.display = "none";
+    document.getElementById("crisis-panel").style.display = "none";
+    document.getElementById("pres-year").textContent = "Complete";
+    updatePresStatsBar();
+    const resultsDiv = document.getElementById("results");
+    resultsDiv.style.display = "block";
+    resultsDiv.innerHTML = `
+        <h2>Final Presidential Legacy</h2>
+        <p class="${isSuccess ? 'win' : 'loss'}">${headline}</p>
+        <ul>
+            <li><strong>Final US Population:</strong> ${usPop.toFixed(1)} Million</li>
+            <li><strong>Final Approval Rating:</strong> ${approval}%</li>
+            <li><strong>Economic Health Score:</strong> ${economy} / 100</li>
+            <li><strong>National Debt:</strong> $${debt.toFixed(1)} Trillion</li>
+        </ul>
+    `;
+    document.getElementById("reset-btn").style.display = "inline-block";
+}
+
+resetGame();
+
