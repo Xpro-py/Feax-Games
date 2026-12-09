@@ -24,6 +24,9 @@
         button:disabled { background: #9ca3af; cursor: not-allowed; }
         .controls { text-align: center; margin-bottom: 20px; }
         .controls button { width: auto; padding: 10px 18px; margin: 4px; }
+        .exec-actions { background: #e2e8f0; padding: 14px; border-radius: 8px; margin-bottom: 20px; text-align: center; }
+        .exec-actions h3 { margin: 0 0 8px 0; font-size: 1rem; color: #0f172a; }
+        .exec-actions button { width: auto; padding: 8px 14px; margin: 4px; font-size: 0.88rem; }
         #log, #results, #presidency-panel, #crisis-panel { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); margin-top: 15px; }
         #results, #presidency-panel, #crisis-panel { display: none; border: 2px solid #1e293b; }
         #crisis-panel { border-color: #7c3aed; background: #faf5ff; }
@@ -50,6 +53,7 @@
     <div>US Pop: <span id="us-pop">335.0</span>M</div>
     <div>Approval: <span id="approval">52</span>%</div>
     <div>Economy: <span id="economy">60</span>/100</div>
+    <div>Congress: <span id="congress">55</span>%</div>
     <div>Debt: $<span id="debt">34.0</span>T</div>
 </div>
 
@@ -70,6 +74,14 @@
 </div>
 
 <div id="presidency-panel">
+    <div class="exec-actions">
+        <h3>Executive Powers (1 Optional Action Per Year)</h3>
+        <button id="exec-eo-btn" style="background:#0284c7;" onclick="useExecutiveAction('eo')">Sign Executive Order (+4% App, +2 Econ, +$0.4T Debt)</button>
+        <button id="exec-speech-btn" style="background:#0d9488;" onclick="useExecutiveAction('speech')">Address the Nation (+6% App, -1 Econ)</button>
+        <button id="exec-summit-btn" style="background:#4f46e5;" onclick="useExecutiveAction('summit')">Host Foreign Summit (+5 Econ, -2% App, +$0.2T Debt)</button>
+        <button id="exec-pardon-btn" style="background:#b45309;" onclick="useExecutiveAction('pardon')">Issue Presidential Pardons (Gamble: -5% to +7% App)</button>
+    </div>
+
     <h2 id="event-title">Policy Decision</h2>
     <p id="event-desc">Your advisors are awaiting your signature on major legislation.</p>
     <div class="grid" id="policy-choices"></div>
@@ -100,65 +112,74 @@ const INITIAL_STATES = [
 
 const PRESIDENTIAL_EVENTS = [
     { year: 1, title: "Year 1: Economic Stimulus & Tax Policy", desc: "Economists warn of slowing growth. How will you respond?", options: [
-        { label: "Pass Infrastructure & Jobs Bill", effectText: "+8% Approval, +10 Economy, +$1.8T Debt", app: 8, econ: 10, debt: 1.8, popGrowth: 1.8 },
-        { label: "Cut Taxes Across the Board", effectText: "+4% Approval, +12 Economy, +$2.2T Debt", app: 4, econ: 12, debt: 2.2, popGrowth: 1.6 },
-        { label: "Focus on Deficit Reduction", effectText: "-6% Approval, -4 Economy, -$0.5T Debt", app: -6, econ: -4, debt: -0.5, popGrowth: 1.2 }
+        { label: "Pass Infrastructure & Jobs Bill", effectText: "+8% Approval, +10 Economy, -4% Congress, +$1.8T Debt", app: 8, econ: 10, cong: -4, debt: 1.8, popGrowth: 1.8 },
+        { label: "Cut Taxes Across the Board", effectText: "+4% Approval, +12 Economy, +3% Congress, +$2.2T Debt", app: 4, econ: 12, cong: 3, debt: 2.2, popGrowth: 1.6 },
+        { label: "Focus on Deficit Reduction", effectText: "-6% Approval, -4 Economy, +5% Congress, -$0.5T Debt", app: -6, econ: -4, cong: 5, debt: -0.5, popGrowth: 1.2 }
     ]},
     { year: 2, title: "Year 2: Healthcare & Population Welfare", desc: "Rising healthcare costs are squeezing working families.", options: [
-        { label: "Expand Public Healthcare Subsidies", effectText: "+9% Approval, -3 Economy, +$1.5T Debt, +2.2M Pop", app: 9, econ: -3, debt: 1.5, popGrowth: 2.2 },
-        { label: "Deregulate Insurance Markets", effectText: "-2% Approval, +6 Economy, +$0.2T Debt", app: -2, econ: 6, debt: 0.2, popGrowth: 1.4 },
-        { label: "Cap Prescription Drug Prices", effectText: "+6% Approval, +1 Economy, +$0.4T Debt", app: 6, econ: 1, debt: 0.4, popGrowth: 1.7 }
+        { label: "Expand Public Healthcare Subsidies", effectText: "+9% Approval, -3 Economy, -5% Congress, +$1.5T Debt, +2.2M Pop", app: 9, econ: -3, cong: -5, debt: 1.5, popGrowth: 2.2 },
+        { label: "Deregulate Insurance Markets", effectText: "-2% Approval, +6 Economy, +4% Congress, +$0.2T Debt", app: -2, econ: 6, cong: 4, debt: 0.2, popGrowth: 1.4 },
+        { label: "Cap Prescription Drug Prices", effectText: "+6% Approval, +1 Economy, +2% Congress, +$0.4T Debt", app: 6, econ: 1, cong: 2, debt: 0.4, popGrowth: 1.7 }
     ]},
     { year: 3, title: "Year 3: Energy & Global Trade Crisis", desc: "Global supply chains are strained and energy prices are spiking.", options: [
-        { label: "Invest in Domestic Green & Nuclear Energy", effectText: "+5% Approval, +7 Economy, +$1.4T Debt", app: 5, econ: 7, debt: 1.4, popGrowth: 1.6 },
-        { label: "Maximize Domestic Oil & Gas Drilling", effectText: "+3% Approval, +9 Economy, +$0.3T Debt", app: 3, econ: 9, debt: 0.3, popGrowth: 1.5 },
-        { label: "Impose Strict Protective Tariffs", effectText: "-4% Approval, -5 Economy, -$0.3T Debt", app: -4, econ: -5, debt: -0.3, popGrowth: 1.1 }
+        { label: "Invest in Domestic Green & Nuclear Energy", effectText: "+5% Approval, +7 Economy, -3% Congress, +$1.4T Debt", app: 5, econ: 7, cong: -3, debt: 1.4, popGrowth: 1.6 },
+        { label: "Maximize Domestic Oil & Gas Drilling", effectText: "+3% Approval, +9 Economy, +4% Congress, +$0.3T Debt", app: 3, econ: 9, cong: 4, debt: 0.3, popGrowth: 1.5 },
+        { label: "Impose Strict Protective Tariffs", effectText: "-4% Approval, -5 Economy, +2% Congress, -$0.3T Debt", app: -4, econ: -5, cong: 2, debt: -0.3, popGrowth: 1.1 }
     ]},
     { year: 4, title: "Year 4: Immigration & Workforce Expansion", desc: "Industries report labor shortages while border states demand action.", options: [
-        { label: "Expand Skilled Worker & Family Visas", effectText: "+2% Approval, +8 Economy, +3.2M Population", app: 2, econ: 8, debt: 0.5, popGrowth: 3.2 },
-        { label: "Increase Border Security Funding", effectText: "+5% Approval, +1 Economy, +$0.8T Debt", app: 5, econ: 1, debt: 0.8, popGrowth: 1.0 },
-        { label: "Bipartisan Compromise Reform", effectText: "+7% Approval, +6 Economy, +$0.9T Debt, +2.1M Pop", app: 7, econ: 6, debt: 0.9, popGrowth: 2.1 }
+        { label: "Expand Skilled Worker & Family Visas", effectText: "+2% Approval, +8 Economy, -4% Congress, +3.2M Pop", app: 2, econ: 8, cong: -4, debt: 0.5, popGrowth: 3.2 },
+        { label: "Increase Border Security Funding", effectText: "+5% Approval, +1 Economy, +4% Congress, +$0.8T Debt", app: 5, econ: 1, cong: 4, debt: 0.8, popGrowth: 1.0 },
+        { label: "Bipartisan Compromise Reform", effectText: "+7% Approval, +6 Economy, +6% Congress, +$0.9T Debt, +2.1M Pop", app: 7, econ: 6, cong: 6, debt: 0.9, popGrowth: 2.1 }
     ]},
     { year: 5, title: "Year 5 (Term 2): Artificial Intelligence & Automation", desc: "Rapid AI adoption is boosting productivity while displacing workers.", options: [
-        { label: "Fund National Retraining & Tech Grants", effectText: "+7% Approval, +6 Economy, +$1.1T Debt", app: 7, econ: 6, debt: 1.1, popGrowth: 1.7 },
-        { label: "Light-Touch Innovation Deregulation", effectText: "-3% Approval, +14 Economy, +$0.1T Debt", app: -3, econ: 14, debt: 0.1, popGrowth: 1.5 },
-        { label: "Tax Automation to Fund Citizen Dividends", effectText: "+10% Approval, -6 Economy, +$1.6T Debt", app: 10, econ: -6, debt: 1.6, popGrowth: 2.0 }
+        { label: "Fund National Retraining & Tech Grants", effectText: "+7% Approval, +6 Economy, -2% Congress, +$1.1T Debt", app: 7, econ: 6, cong: -2, debt: 1.1, popGrowth: 1.7 },
+        { label: "Light-Touch Innovation Deregulation", effectText: "-3% Approval, +14 Economy, +5% Congress, +$0.1T Debt", app: -3, econ: 14, cong: 5, debt: 0.1, popGrowth: 1.5 },
+        { label: "Tax Automation to Fund Citizen Dividends", effectText: "+10% Approval, -6 Economy, -6% Congress, +$1.6T Debt", app: 10, econ: -6, cong: -6, debt: 1.6, popGrowth: 2.0 }
     ]},
     { year: 6, title: "Year 6 (Term 2): Housing Affordability Crisis", desc: "Home prices and rents have reached record highs in major cities.", options: [
-        { label: "Federal First-Time Buyer Subsidies", effectText: "+8% Approval, +2 Economy, +$1.3T Debt, +2.0M Pop", app: 8, econ: 2, debt: 1.3, popGrowth: 2.0 },
-        { label: "Incentivize States to Cut Zoning Red Tape", effectText: "+4% Approval, +8 Economy, +$0.3T Debt", app: 4, econ: 8, debt: 0.3, popGrowth: 1.8 },
-        { label: "Leave Housing to Private Market Forces", effectText: "-7% Approval, +3 Economy, $0T Debt", app: -7, econ: 3, debt: 0.0, popGrowth: 1.2 }
+        { label: "Federal First-Time Buyer Subsidies", effectText: "+8% Approval, +2 Economy, -3% Congress, +$1.3T Debt, +2.0M Pop", app: 8, econ: 2, cong: -3, debt: 1.3, popGrowth: 2.0 },
+        { label: "Incentivize States to Cut Zoning Red Tape", effectText: "+4% Approval, +8 Economy, +4% Congress, +$0.3T Debt", app: 4, econ: 8, cong: 4, debt: 0.3, popGrowth: 1.8 },
+        { label: "Leave Housing to Private Market Forces", effectText: "-7% Approval, +3 Economy, +2% Congress, $0T Debt", app: -7, econ: 3, cong: 2, debt: 0.0, popGrowth: 1.2 }
     ]},
     { year: 7, title: "Year 7 (Term 2): Social Security & Medicare Solvency", desc: "An aging population threatens entitlement program solvency.", options: [
-        { label: "Raise Payroll Taxes on High Earners", effectText: "+5% Approval, -4 Economy, -$0.8T Debt", app: 5, econ: -4, debt: -0.8, popGrowth: 1.5 },
-        { label: "Gradually Raise Eligibility Age", effectText: "-9% Approval, +5 Economy, -$1.2T Debt", app: -9, econ: 5, debt: -1.2, popGrowth: 1.3 },
-        { label: "Borrow to Protect Current Benefits", effectText: "+7% Approval, +1 Economy, +$2.4T Debt", app: 7, econ: 1, debt: 2.4, popGrowth: 1.7 }
+        { label: "Raise Payroll Taxes on High Earners", effectText: "+5% Approval, -4 Economy, -4% Congress, -$0.8T Debt", app: 5, econ: -4, cong: -4, debt: -0.8, popGrowth: 1.5 },
+        { label: "Gradually Raise Eligibility Age", effectText: "-9% Approval, +5 Economy, +3% Congress, -$1.2T Debt", app: -9, econ: 5, cong: 3, debt: -1.2, popGrowth: 1.3 },
+        { label: "Borrow to Protect Current Benefits", effectText: "+7% Approval, +1 Economy, +2% Congress, +$2.4T Debt", app: 7, econ: 1, cong: 2, debt: 2.4, popGrowth: 1.7 }
     ]},
     { year: 8, title: "Year 8 (Term 2): Space, Science & Legacy Initiative", desc: "Your final year in office: choose a signature achievement.", options: [
-        { label: "Launch Lunar Base & Deep Space Program", effectText: "+9% Approval, +7 Economy, +$1.2T Debt", app: 9, econ: 7, debt: 1.2, popGrowth: 1.8 },
-        { label: "Pass Historic Balanced Budget Amendment", effectText: "+4% Approval, -2 Economy, -$2.0T Debt", app: 4, econ: -2, debt: -2.0, popGrowth: 1.4 },
-        { label: "National Clean Water & Grid Modernization", effectText: "+8% Approval, +6 Economy, +$1.4T Debt, +1.9M Pop", app: 8, econ: 6, debt: 1.4, popGrowth: 1.9 }
+        { label: "Launch Lunar Base & Deep Space Program", effectText: "+9% Approval, +7 Economy, +4% Congress, +$1.2T Debt", app: 9, econ: 7, cong: 4, debt: 1.2, popGrowth: 1.8 },
+        { label: "Pass Historic Balanced Budget Amendment", effectText: "+4% Approval, -2 Economy, +6% Congress, -$2.0T Debt", app: 4, econ: -2, cong: 6, debt: -2.0, popGrowth: 1.4 },
+        { label: "National Clean Water & Grid Modernization", effectText: "+8% Approval, +6 Economy, +3% Congress, +$1.4T Debt, +1.9M Pop", app: 8, econ: 6, cong: 3, debt: 1.4, popGrowth: 1.9 }
     ]}
 ];
 
 const CRISIS_EVENTS = [
     { title: "Category 5 Hurricane Hits Gulf Coast", desc: "Millions are without power and major ports are closed.", options: [
-        { label: "Authorize Massive FEMA Relief Package", effectText: "+7% Approval, +2 Economy, +$0.9T Debt", app: 7, econ: 2, debt: 0.9, popGrowth: 0 },
-        { label: "Provide Limited Matching State Aid", effectText: "-5% Approval, -1 Economy, +$0.2T Debt", app: -5, econ: -1, debt: 0.2, popGrowth: -0.2 }
+        { label: "Authorize Massive FEMA Relief Package", effectText: "+7% Approval, +2 Economy, +$0.9T Debt", app: 7, econ: 2, cong: 2, debt: 0.9, popGrowth: 0 },
+        { label: "Provide Limited Matching State Aid", effectText: "-5% Approval, -1 Economy, -2% Congress, +$0.2T Debt", app: -5, econ: -1, cong: -2, debt: 0.2, popGrowth: -0.2 }
     ]},
     { title: "Major Regional Bank Failure", desc: "Financial markets are panicking over contagion across regional banks.", options: [
-        { label: "Guarantee All Depositor Accounts", effectText: "-3% Approval, +8 Economy, +$0.7T Debt", app: -3, econ: 8, debt: 0.7, popGrowth: 0 },
-        { label: "Let Markets Absorb the Losses", effectText: "+3% Approval, -10 Economy, $0T Debt", app: 3, econ: -10, debt: 0, popGrowth: 0 }
+        { label: "Guarantee All Depositor Accounts", effectText: "-3% Approval, +8 Economy, -3% Congress, +$0.7T Debt", app: -3, econ: 8, cong: -3, debt: 0.7, popGrowth: 0 },
+        { label: "Let Markets Absorb the Losses", effectText: "+3% Approval, -10 Economy, +2% Congress, $0T Debt", app: 3, econ: -10, cong: 2, debt: 0, popGrowth: 0 }
     ]},
     { title: "Nationwide Tech & Power Grid Cyberattack", desc: "Foreign hackers have disrupted telecommunications and power grids.", options: [
-        { label: "Deploy Cyber Command & Emergency Subsidies", effectText: "+6% Approval, +3 Economy, +$0.6T Debt", app: 6, econ: 3, debt: 0.6, popGrowth: 0 },
-        { label: "Impose Strict Sanctions & Travel Bans", effectText: "+2% Approval, -4 Economy, +$0.1T Debt", app: 2, econ: -4, debt: 0.1, popGrowth: 0 }
+        { label: "Deploy Cyber Command & Emergency Subsidies", effectText: "+6% Approval, +3 Economy, +3% Congress, +$0.6T Debt", app: 6, econ: 3, cong: 3, debt: 0.6, popGrowth: 0 },
+        { label: "Impose Strict Sanctions & Travel Bans", effectText: "+2% Approval, -4 Economy, +1% Congress, +$0.1T Debt", app: 2, econ: -4, cong: 1, debt: 0.1, popGrowth: 0 }
+    ]},
+    { title: "Supreme Court Justice Retires", desc: "A seat opens on the highest court. Who will you nominate?", options: [
+        { label: "Nominate a Bold Ideological Judge", effectText: "+6% Approval, -8% Congress", app: 6, econ: 0, cong: -8, debt: 0, popGrowth: 0 },
+        { label: "Nominate a Consensus Moderate Judge", effectText: "-2% Approval, +7% Congress", app: -2, econ: 0, cong: 7, debt: 0, popGrowth: 0 }
+    ]},
+    { title: "Federal Government Shutdown Looms", desc: "Congress is deadlocked on the federal spending bill at midnight.", options: [
+        { label: "Concede to Opposition Spending Cuts", effectText: "-4% Approval, +6% Congress, -$0.4T Debt", app: -4, econ: -1, cong: 6, debt: -0.4, popGrowth: 0 },
+        { label: "Hold Firm & Veto Stopgap Bills", effectText: "+3% Approval, -5 Economy, -6% Congress", app: 3, econ: -5, cong: -6, debt: 0, popGrowth: 0 }
     ]}
 ];
 
 let states = [], week = 1, budget = 150, debateUsed = false;
 const maxWeeks = 6, costPerCampaign = 25;
-let presYear = 1, termNumber = 1, usPop = 335.0, approval = 52, economy = 60, debt = 34.0;
+let presYear = 1, termNumber = 1, usPop = 335.0, approval = 52, economy = 60, congress = 55, debt = 34.0;
+let execActionUsedThisYear = false;
 
 function el(tag, text, className) {
     const node = document.createElement(tag);
@@ -170,7 +191,8 @@ function el(tag, text, className) {
 function resetGame() {
     states = JSON.parse(JSON.stringify(INITIAL_STATES));
     week = 1; budget = 150; debateUsed = false; termNumber = 1; presYear = 1;
-    usPop = 335.0; approval = 52; economy = 60; debt = 34.0;
+    usPop = 335.0; approval = 52; economy = 60; congress = 55; debt = 34.0;
+    execActionUsedThisYear = false;
     setupCampaignUI("Phase 1: US Presidential Campaign", "Win 203+ Electoral Votes across 16 key states. Larger populations cost more ad spend to shift!");
     document.getElementById("log-list").innerHTML = "";
     renderCampaign();
@@ -286,6 +308,7 @@ function endElection() {
     if (won) {
         const popShare = Math.round((playerPop / (playerPop + oppPop)) * 100);
         approval = Math.max(46, Math.min(68, popShare));
+        congress = Math.max(45, Math.min(65, popShare + 2));
         document.getElementById("enter-office-btn").style.display = "inline-block";
     } else {
         document.getElementById("reset-btn").style.display = "inline-block";
@@ -294,15 +317,16 @@ function endElection() {
 
 function startPresidency() {
     presYear = termNumber === 1 ? 1 : 5;
+    execActionUsedThisYear = false;
     document.getElementById("game-title").textContent = "The Oval Office (Term " + termNumber + ")";
-    document.getElementById("game-subtitle").textContent = "Guide the United States through major legislation and unexpected national crises.";
+    document.getElementById("game-subtitle").textContent = "Use Executive Powers, pass major legislation, survive Midterms, and manage crises.";
     document.getElementById("campaign-stats").style.display = "none";
     document.getElementById("presidency-stats").style.display = "flex";
     document.getElementById("state-grid").style.display = "none";
     document.getElementById("results").style.display = "none";
     document.getElementById("enter-office-btn").style.display = "none";
     document.getElementById("presidency-panel").style.display = "block";
-    addLog("Inauguration Day (Term " + termNumber + "): Sworn in with " + approval + "% public approval.");
+    addLog("Inauguration Day (Term " + termNumber + "): Sworn in with " + approval + "% approval & " + congress + "% Congressional support.");
     renderPresidency();
 }
 
@@ -311,21 +335,55 @@ function updatePresStatsBar() {
     document.getElementById("us-pop").textContent = usPop.toFixed(1);
     document.getElementById("approval").textContent = approval;
     document.getElementById("economy").textContent = economy;
+    document.getElementById("congress").textContent = congress;
     document.getElementById("debt").textContent = debt.toFixed(1);
+}
+
+function setExecButtonsDisabled(disabled) {
+    document.getElementById("exec-eo-btn").disabled = disabled;
+    document.getElementById("exec-speech-btn").disabled = disabled;
+    document.getElementById("exec-summit-btn").disabled = disabled;
+    document.getElementById("exec-pardon-btn").disabled = disabled;
+}
+
+function useExecutiveAction(type) {
+    if (execActionUsedThisYear) return;
+    execActionUsedThisYear = true;
+    setExecButtonsDisabled(true);
+
+    if (type === "eo") {
+        applyEffects({ app: 4, econ: 2, cong: -4, debt: 0.4, popGrowth: 0 });
+        addLog("Year " + presYear + " Executive Order: Signed unilateral directive (+4% Approval, +2 Economy, -4% Congress, +$0.4T Debt).");
+    } else if (type === "speech") {
+        applyEffects({ app: 6, econ: -1, cong: 2, debt: 0, popGrowth: 0 });
+        addLog("Year " + presYear + " Primetime Address: Rallied the nation (+6% Approval, -1 Economy, +2% Congress).");
+    } else if (type === "summit") {
+        applyEffects({ app: -2, econ: 5, cong: 0, debt: 0.2, popGrowth: 0 });
+        addLog("Year " + presYear + " Foreign Summit: Signed global trade pact (+5 Economy, -2% Approval, +$0.2T Debt).");
+    } else if (type === "pardon") {
+        const swing = Math.floor(Math.random() * 13) - 5; // -5 to +7
+        applyEffects({ app: swing, econ: 0, cong: -2, debt: 0, popGrowth: 0 });
+        addLog("Year " + presYear + " Presidential Pardons: Public reaction shifted approval by " + (swing >= 0 ? "+" : "") + swing + "% (-2% Congress).");
+    }
+
+    if (approval <= 20) {
+        endPresidency("IMPEACHED & REMOVED: Your public approval collapsed below 20%.", false);
+    }
 }
 
 function renderPresidency() {
     updatePresStatsBar();
+    setExecButtonsDisabled(execActionUsedThisYear);
     const currentEvent = PRESIDENTIAL_EVENTS[presYear - 1];
     document.getElementById("event-title").textContent = currentEvent.title;
-    document.getElementById("event-desc").textContent = currentEvent.desc;
+    document.getElementById("event-desc").textContent = currentEvent.desc + (congress < 35 ? " (Warning: Low Congressional support risks a bill deadlock!)" : "");
     const choicesDiv = document.getElementById("policy-choices");
     choicesDiv.innerHTML = "";
     currentEvent.options.forEach((opt, idx) => {
         const card = el("div", undefined, "card gold");
         card.appendChild(el("h3", opt.label));
         card.appendChild(el("p", opt.effectText));
-        const btn = el("button", "Sign into Law");
+        const btn = el("button", "Send to Congress / Sign");
         btn.style.background = "#0f172a";
         btn.onclick = () => makeDecision(idx);
         card.appendChild(btn);
@@ -335,13 +393,30 @@ function renderPresidency() {
 
 function makeDecision(optionIndex) {
     const choice = PRESIDENTIAL_EVENTS[presYear - 1].options[optionIndex];
-    applyEffects(choice);
-    addLog("Year " + presYear + ": Signed '" + choice.label + "'. Pop: " + usPop.toFixed(1) + "M | Approval: " + approval + "% | Economy: " + economy + "/100.");
+
+    // If Congressional support is very low (< 35%), 45% chance Congress blocks major legislation
+    if (congress < 35 && Math.random() < 0.45) {
+        applyEffects({ app: -4, econ: -1, cong: 2, debt: 0, popGrowth: 1.0 });
+        addLog("Year " + presYear + " GRIDLOCK: Congress blocked '" + choice.label + "'! (-4% Approval, -1 Economy).");
+    } else {
+        applyEffects(choice);
+        addLog("Year " + presYear + ": Enacted '" + choice.label + "'. Pop: " + usPop.toFixed(1) + "M | App: " + approval + "% | Econ: " + economy + " | Cong: " + congress + "%.");
+    }
+
     if (approval <= 20) {
         endPresidency("IMPEACHED & REMOVED: Your public approval collapsed below 20%.", false);
         return;
     }
-    if ([2, 3, 6, 7].includes(presYear) && Math.random() < 0.55) {
+
+    // Midterm Elections at the end of Year 2 and Year 6
+    if (presYear === 2 || presYear === 6) {
+        const midtermShift = Math.round((approval - 50) * 0.4);
+        congress = Math.max(15, Math.min(85, congress + midtermShift));
+        updatePresStatsBar();
+        addLog("Year " + presYear + " MIDTERM ELECTIONS: Your party " + (midtermShift >= 0 ? "gained +" : "lost ") + midtermShift + "% Congressional support (Now " + congress + "%).");
+    }
+
+    if (Math.random() < 0.65) {
         triggerCrisis();
     } else {
         advancePresidentialYear();
@@ -383,15 +458,17 @@ function resolveCrisis(crisisIdx, optIdx) {
 }
 
 function applyEffects(choice) {
-    approval = Math.max(0, Math.min(100, approval + choice.app));
-    economy = Math.max(0, Math.min(100, economy + choice.econ));
-    debt = Math.max(0, debt + choice.debt);
-    usPop += choice.popGrowth;
+    approval = Math.max(0, Math.min(100, approval + (choice.app || 0)));
+    economy = Math.max(0, Math.min(100, economy + (choice.econ || 0)));
+    congress = Math.max(0, Math.min(100, congress + (choice.cong || 0)));
+    debt = Math.max(0, debt + (choice.debt || 0));
+    usPop += (choice.popGrowth || 0);
     updatePresStatsBar();
 }
 
 function advancePresidentialYear() {
     presYear++;
+    execActionUsedThisYear = false;
     if (termNumber === 1 && presYear > 4) {
         promptReelection();
     } else if (termNumber === 2 && presYear > 8) {
@@ -417,6 +494,7 @@ function promptReelection() {
     ul.appendChild(el("li", "Current US Population: " + usPop.toFixed(1) + " Million"));
     ul.appendChild(el("li", "Current Approval Rating: " + approval + "% (Affects starting polls!)"));
     ul.appendChild(el("li", "Economic Health Score: " + economy + " / 100"));
+    ul.appendChild(el("li", "Congressional Support: " + congress + "%"));
     ul.appendChild(el("li", "National Debt: $" + debt.toFixed(1) + " Trillion"));
     resultsDiv.appendChild(ul);
     document.getElementById("reelection-btn").style.display = "inline-block";
@@ -448,6 +526,7 @@ function endPresidency(headline, isSuccess) {
     ul.appendChild(el("li", "Final US Population: " + usPop.toFixed(1) + " Million"));
     ul.appendChild(el("li", "Final Approval Rating: " + approval + "%"));
     ul.appendChild(el("li", "Economic Health Score: " + economy + " / 100"));
+    ul.appendChild(el("li", "Final Congressional Support: " + congress + "%"));
     ul.appendChild(el("li", "National Debt: $" + debt.toFixed(1) + " Trillion"));
     resultsDiv.appendChild(ul);
     document.getElementById("reset-btn").style.display = "inline-block";
