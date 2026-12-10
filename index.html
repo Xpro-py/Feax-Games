@@ -6,9 +6,39 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>US Presidential Election & Governance Simulator</title>
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f6f9; color: #1f2937; max-width: 1100px; margin: 0 auto; padding: 20px; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f4f6f9;
+            color: #1f2937;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            transition: background 0.6s ease;
+        }
+
+        /* Oval Office Atmospheric Background when in office */
+        body.oval-office-bg {
+            background-color: #1c1917;
+            background-image:
+                radial-gradient(circle at 50% 18%, rgba(254, 243, 199, 0.22) 0%, rgba(28, 25, 23, 0.88) 65%, rgba(12, 10, 9, 0.96) 100%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900'%3E%3Cdefs%3E%3ClinearGradient id='wall' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23e7dec8'/%3E%3Cstop offset='100%25' stop-color='%23cbbba0'/%3E%3C/linearGradient%3E%3ClinearGradient id='curtain' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%23b45309'/%3E%3Cstop offset='50%25' stop-color='%23d97706'/%3E%3Cstop offset='100%25' stop-color='%2392400e'/%3E%3C/linearGradient%3E%3ClinearGradient id='garden' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23bae6fd'/%3E%3Cstop offset='65%25' stop-color='%2386efac'/%3E%3Cstop offset='100%25' stop-color='%23166534'/%3E%3C/linearGradient%3E%3ClinearGradient id='desk' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2378350f'/%3E%3Cstop offset='100%25' stop-color='%23451a03'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1600' height='900' fill='url(%23wall)'/%3E%3C!-- Wainscoting --%3E%3Crect x='0' y='640' width='1600' height='260' fill='%23d6ccb8' stroke='%23a89f91' stroke-width='4'/%3E%3C!-- Three Arched Rose Garden Windows --%3E%3Cg stroke='%23f8fafc' stroke-width='10'%3E%3Cpath d='M430,560 L430,240 A110,110 0 0,1 650,240 L650,560 Z' fill='url(%23garden)'/%3E%3Cpath d='M690,560 L690,210 A110,110 0 0,1 910,210 L910,560 Z' fill='url(%23garden)'/%3E%3Cpath d='M950,560 L950,240 A110,110 0 0,1 1170,240 L1170,560 Z' fill='url(%23garden)'/%3E%3C/g%3E%3C!-- Window Panes --%3E%3Cg stroke='%23ffffff' stroke-width='4' opacity='0.85'%3E%3Cline x1='540' y1='130' x2='540' y2='560'/%3E%3Cline x1='430' y1='320' x2='650' y2='320'/%3E%3Cline x1='430' y1='440' x2='650' y2='440'/%3E%3Cline x1='800' y1='100' x2='800' y2='560'/%3E%3Cline x1='690' y1='300' x2='910' y2='300'/%3E%3Cline x1='690' y1='430' x2='910' y2='430'/%3E%3Cline x1='1060' y1='130' x2='1060' y2='560'/%3E%3Cline x1='950' y1='320' x2='1170' y2='320'/%3E%3Cline x1='950' y1='440' x2='1170' y2='440'/%3E%3C/g%3E%3C!-- Gold Drapes --%3E%3Cpath d='M405,120 Q445,340 415,580 L455,580 Q470,340 445,120 Z' fill='url(%23curtain)'/%3E%3Cpath d='M635,120 Q610,340 625,580 L665,580 Q655,340 675,120 Z' fill='url(%23curtain)'/%3E%3Cpath d='M665,100 Q705,330 675,580 L715,580 Q730,330 705,100 Z' fill='url(%23curtain)'/%3E%3Cpath d='M895,100 Q870,330 885,580 L925,580 Q915,330 935,100 Z' fill='url(%23curtain)'/%3E%3Cpath d='M925,120 Q965,340 935,580 L975,580 Q990,340 965,120 Z' fill='url(%23curtain)'/%3E%3Cpath d='M1155,120 Q1130,340 1145,580 L1185,580 Q1175,340 1195,120 Z' fill='url(%23curtain)'/%3E%3C!-- US Flag (Left) --%3E%3Crect x='330' y='180' width='10' height='450' fill='%23eab308'/%3E%3Cpath d='M340,195 C375,215 390,260 375,360 L340,360 Z' fill='%23b91c1c'/%3E%3Cpath d='M340,195 C365,205 375,235 365,270 L340,270 Z' fill='%231e3a8a'/%3E%3C!-- Presidential Flag (Right) --%3E%3Crect x='1260' y='180' width='10' height='450' fill='%23eab308'/%3E%3Cpath d='M1260,195 C1225,215 1210,260 1225,360 L1260,360 Z' fill='%231e3a8a'/%3E%3Ccircle cx='1242' cy='275' r='16' fill='%23facc15' opacity='0.85'/%3E%3C!-- Blue Oval Rug --%3E%3Cellipse cx='800' cy='830' rx='540' ry='110' fill='%231e3a8a' stroke='%23eab308' stroke-width='8'/%3E%3C!-- Resolute Desk --%3E%3Crect x='540' y='615' width='520' height='155' rx='10' fill='url(%23desk)' stroke='%23290f02' stroke-width='4'/%3E%3Crect x='565' y='635' width='130' height='115' fill='none' stroke='%2392400e' stroke-width='4'/%3E%3Crect x='735' y='635' width='130' height='115' fill='none' stroke='%2392400e' stroke-width='4'/%3E%3Crect x='905' y='635' width='130' height='115' fill='none' stroke='%2392400e' stroke-width='4'/%3E%3Ccircle cx='800' cy='692' r='34' fill='%23b45309' stroke='%23facc15' stroke-width='3'/%3E%3C/svg%3E");
+            background-size: cover;
+            background-position: center top;
+            background-attachment: fixed;
+        }
+
+        body.oval-office-bg header {
+            background: rgba(15, 23, 42, 0.85);
+            color: #f8fafc;
+            padding: 14px 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(250, 204, 21, 0.35);
+            backdrop-filter: blur(6px);
+        }
+
         header { text-align: center; margin-bottom: 20px; }
-        .stats-bar { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 10px; background: #1e293b; color: white; padding: 14px; border-radius: 8px; margin-bottom: 16px; font-weight: bold; font-size: 0.9rem; }
+        .stats-bar { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 10px; background: #1e293b; color: white; padding: 14px; border-radius: 8px; margin-bottom: 16px; font-weight: bold; font-size: 0.9rem; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-bottom: 20px; }
         .card { background: white; padding: 14px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); border-left: 6px solid #9ca3af; }
         .card.blue { border-left-color: #2563eb; }
@@ -26,15 +56,61 @@
         button:disabled { background: #9ca3af; cursor: not-allowed; }
         .controls { text-align: center; margin-bottom: 20px; }
         .controls button { width: auto; padding: 10px 18px; margin: 4px; }
-        .exec-actions { background: #e2e8f0; padding: 14px; border-radius: 8px; margin-bottom: 20px; text-align: center; }
+
+        .exec-actions { background: #e2e8f0; padding: 14px; border-radius: 8px; margin-bottom: 14px; text-align: center; }
         .exec-actions h3 { margin: 0 0 8px 0; font-size: 1rem; color: #0f172a; }
         .exec-actions button { width: auto; padding: 8px 14px; margin: 4px; font-size: 0.85rem; }
+
+        /* Passive War Support Panel */
+        .war-support-panel {
+            background: #eff6ff;
+            border: 1px solid #93c5fd;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+        .war-support-panel h3 {
+            margin: 0 0 4px 0;
+            font-size: 1rem;
+            color: #1e3a8a;
+        }
+        .war-support-panel p.sub {
+            margin: 0 0 10px 0;
+            font-size: 0.83rem;
+            color: #334155;
+        }
+        .war-toggles {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+            gap: 10px;
+        }
+        .war-toggle-card {
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .war-toggle-card.active {
+            border: 2px solid #2563eb;
+            background: #dbeafe;
+        }
+        .war-toggle-card strong { font-size: 0.9rem; color: #0f172a; }
+        .war-toggle-card span { font-size: 0.78rem; color: #475569; margin: 4px 0; }
+        .war-toggle-card button {
+            margin-top: 6px;
+            padding: 6px 10px;
+            font-size: 0.8rem;
+        }
+
         .progress-note { display: inline-block; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: bold; margin-bottom: 8px; }
         .eco-badge { display: inline-block; background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: bold; margin-bottom: 8px; margin-left: 6px; }
         .warning-banner { background: #fee2e2; border: 1px solid #ef4444; color: #991b1b; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 0.88rem; font-weight: bold; display: none; }
-        #log, #results, #presidency-panel, #crisis-panel { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); margin-top: 15px; }
+        #log, #results, #presidency-panel, #crisis-panel { background: rgba(255, 255, 255, 0.96); padding: 20px; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,0.18); margin-top: 15px; }
         #results, #presidency-panel, #crisis-panel { display: none; border: 2px solid #1e293b; }
-        #crisis-panel { border-color: #7c3aed; background: #faf5ff; }
+        #crisis-panel { border-color: #7c3aed; background: rgba(250, 245, 255, 0.97); }
         .win { color: #16a34a; font-weight: bold; font-size: 1.2rem; }
         .loss { color: #dc2626; font-weight: bold; font-size: 1.2rem; }
     </style>
@@ -64,6 +140,7 @@
     <div>Health: <span id="health">65</span>/100</div>
     <div>Infra: <span id="infra">60</span>/100</div>
     <div>Ecosystem: <span id="ecosystem">60</span>/100</div>
+    <div>Ally Front: <span id="ally-war">50</span>%</div>
     <div>Debt: $<span id="debt">34.0</span>T</div>
     <div>Pop: <span id="us-pop">335.0</span>M</div>
 </div>
@@ -93,6 +170,12 @@
         <button id="exec-speech-btn" style="background:#0d9488;" onclick="useExecutiveAction('speech')">Address the Nation (+6% App, -1 Econ, +2% Cong)</button>
         <button id="exec-summit-btn" style="background:#4f46e5;" onclick="useExecutiveAction('summit')">Host Foreign Summit (+5 Econ, +4 Sec, -2% App, +$0.2T Debt)</button>
         <button id="exec-eco-btn" style="background:#16a34a;" onclick="useExecutiveAction('eco')">National Conservation Proclamation (+6 Eco, +2 Health, -2 Econ)</button>
+    </div>
+
+    <div class="war-support-panel">
+        <h3>Passive Foreign War Support (Active Per Decision)</h3>
+        <p class="sub">An allied democracy is defending its territory. Toggle passive support programs on or off at any time—effects apply automatically after every decision (without any US troop deployment).</p>
+        <div class="war-toggles" id="war-support-grid"></div>
     </div>
 
     <div>
@@ -127,6 +210,33 @@ const INITIAL_STATES = [
     { name: "Arizona", pop: 7.4, ev: 11, lean: -0.01 },
     { name: "Wisconsin", pop: 5.9, ev: 10, lean: 0.01 },
     { name: "Nevada", pop: 3.2, ev: 6, lean: 0.00 }
+];
+
+const WAR_SUPPORT_PROGRAMS = [
+    {
+        id: "financial",
+        name: "Financial & Budget Aid",
+        desc: "Per decision: +2% Ally Front, +1 Sec, +$0.15T Debt, +0.05% Infl",
+        effects: { allyWar: 2, sec: 1, debt: 0.15, infl: 0.05 }
+    },
+    {
+        id: "weapons",
+        name: "Weapons & Ammunition Supply",
+        desc: "Per decision: +3% Ally Front, +1 Econ, +1 Sec, -1% App, +$0.20T Debt",
+        effects: { allyWar: 3, econ: 1, sec: 1, app: -1, debt: 0.20 }
+    },
+    {
+        id: "intel",
+        name: "Satellite & Intelligence Sharing",
+        desc: "Per decision: +2% Ally Front, +2 Sec, -1% Cong",
+        effects: { allyWar: 2, sec: 2, cong: -1 }
+    },
+    {
+        id: "humanitarian",
+        name: "Humanitarian & Medical Relief",
+        desc: "Per decision: +1% Ally Front, +1% App, +1 Health, +$0.10T Debt",
+        effects: { allyWar: 1, app: 1, health: 1, debt: 0.10 }
+    }
 ];
 
 const PRESIDENTIAL_EVENTS = [
@@ -555,6 +665,8 @@ let states = [], week = 1, budget = 150, debateUsed = false;
 const maxWeeks = 6, costPerCampaign = 25;
 let presYear = 1, termNumber = 1, usPop = 335.0, approval = 52, economy = 60, congress = 55, debt = 34.0;
 let security = 65, health = 65, infra = 60, ecosystem = 60, inflation = 3.0;
+let allyWar = 50;
+let activeWarPrograms = { financial: false, weapons: false, intel: false, humanitarian: false };
 let execActionUsedThisYear = false;
 let yearDecisionCount = 0;
 let currentYearDecisions = [];
@@ -569,10 +681,13 @@ function el(tag, text, className) {
 }
 
 function resetGame() {
+    document.body.classList.remove("oval-office-bg");
     states = JSON.parse(JSON.stringify(INITIAL_STATES));
     week = 1; budget = 150; debateUsed = false; termNumber = 1; presYear = 1;
     usPop = 335.0; approval = 52; economy = 60; congress = 55; debt = 34.0;
     security = 65; health = 65; infra = 60; ecosystem = 60; inflation = 3.0;
+    allyWar = 50;
+    activeWarPrograms = { financial: false, weapons: false, intel: false, humanitarian: false };
     execActionUsedThisYear = false;
     yearDecisionCount = 0;
     currentYearDecisions = [];
@@ -584,6 +699,7 @@ function resetGame() {
 }
 
 function setupCampaignUI(title, subtitle) {
+    document.body.classList.remove("oval-office-bg");
     document.getElementById("game-title").textContent = title;
     document.getElementById("game-subtitle").textContent = subtitle;
     document.getElementById("camp-term").textContent = termNumber === 1 ? "1st" : "2nd";
@@ -748,17 +864,19 @@ function buildYearDecisions(year) {
 }
 
 function startPresidency() {
+    document.body.classList.add("oval-office-bg");
     presYear = termNumber === 1 ? 1 : 5;
     prepareYear(presYear);
     document.getElementById("game-title").textContent = "The Oval Office (Term " + termNumber + ")";
-    document.getElementById("game-subtitle").textContent = "Balance legislation, ecosystem health, delayed ripple effects, and national crises.";
+    document.getElementById("game-subtitle").textContent = "Balance legislation, passive foreign war aid, ecosystem health, and national crises.";
     document.getElementById("campaign-stats").style.display = "none";
     document.getElementById("presidency-stats").style.display = "flex";
     document.getElementById("state-grid").style.display = "none";
     document.getElementById("results").style.display = "none";
     document.getElementById("enter-office-btn").style.display = "none";
     document.getElementById("presidency-panel").style.display = "block";
-    addLog("Inauguration Day (Term " + termNumber + "): Sworn in with " + approval + "% approval, " + congress + "% Congress, & " + ecosystem + "/100 Ecosystem health.");
+    addLog("Inauguration Day (Term " + termNumber + "): Entered the Oval Office with " + approval + "% approval, " + congress + "% Congress, & " + ecosystem + "/100 Ecosystem health.");
+    renderWarSupportPanel();
     renderPresidency();
 }
 
@@ -767,6 +885,55 @@ function prepareYear(year) {
     yearDecisionCount = 0;
     pendingCrisisAfterDecision = false;
     currentYearDecisions = buildYearDecisions(year);
+}
+
+function toggleWarProgram(id) {
+    activeWarPrograms[id] = !activeWarPrograms[id];
+    const prog = WAR_SUPPORT_PROGRAMS.find(p => p.id === id);
+    addLog("WAR POLICY UPDATE: " + (activeWarPrograms[id] ? "Activated" : "Paused") + " '" + prog.name + "'.");
+    renderWarSupportPanel();
+}
+
+function renderWarSupportPanel() {
+    const grid = document.getElementById("war-support-grid");
+    grid.innerHTML = "";
+    WAR_SUPPORT_PROGRAMS.forEach(prog => {
+        const isOn = activeWarPrograms[prog.id];
+        const card = el("div", undefined, "war-toggle-card" + (isOn ? " active" : ""));
+        card.appendChild(el("strong", prog.name + (isOn ? " [ACTIVE]" : "")));
+        card.appendChild(el("span", prog.desc));
+        const btn = el("button", isOn ? "Pause Program" : "Activate Passive Aid");
+        btn.style.background = isOn ? "#dc2626" : "#2563eb";
+        btn.onclick = () => toggleWarProgram(prog.id);
+        card.appendChild(btn);
+        grid.appendChild(card);
+    });
+}
+
+function applyPassiveWarEffects() {
+    // Natural enemy pressure on the allied front each decision (-2% unless supported)
+    let frontDelta = -2;
+    let activeNames = [];
+
+    WAR_SUPPORT_PROGRAMS.forEach(prog => {
+        if (activeWarPrograms[prog.id]) {
+            activeNames.push(prog.name);
+            applyEffects(prog.effects);
+            frontDelta = 0; // effects.allyWar already added inside applyEffects
+        }
+    });
+
+    if (frontDelta !== 0) {
+        allyWar = Math.max(0, Math.min(100, allyWar + frontDelta));
+    }
+
+    if (allyWar <= 15 && (yearDecisionCount + 1) % 3 === 0) {
+        applyEffects({ app: -2, sec: -3 });
+        addLog("ALLY FRONT COLLAPSING (" + allyWar + "%): Deteriorating warfront weakens global security (-2% Approval, -3 Security).");
+    } else if (allyWar >= 85 && activeNames.length > 0 && (yearDecisionCount + 1) % 4 === 0) {
+        applyEffects({ app: 2, sec: 2 });
+        addLog("ALLY COUNTEROFFENSIVE (" + allyWar + "%): Passive support programs help our ally push back (+2% Approval, +2 Security).");
+    }
 }
 
 function updatePresStatsBar() {
@@ -781,6 +948,7 @@ function updatePresStatsBar() {
     document.getElementById("health").textContent = health;
     document.getElementById("infra").textContent = infra;
     document.getElementById("ecosystem").textContent = ecosystem;
+    document.getElementById("ally-war").textContent = allyWar;
     document.getElementById("debt").textContent = debt.toFixed(1);
     updateSystemicWarnings();
 }
@@ -789,6 +957,7 @@ function updateSystemicWarnings() {
     const warnings = [];
     if (inflation > 6.0) warnings.push("High Inflation (" + inflation.toFixed(1) + "%) is eroding Approval & Economy!");
     if (ecosystem < 35) warnings.push("Ecosystem Collapse (" + ecosystem + "/100) is harming Public Health & Agriculture!");
+    if (allyWar < 30) warnings.push("Allied Warfront Critical (" + allyWar + "%) — consider activating passive aid!");
     if (security < 35) warnings.push("Low National Security (" + security + "/100) risks intelligence leaks!");
     if (health < 35) warnings.push("Low Public Health (" + health + "/100) is hurting workforce growth!");
     if (infra < 35) warnings.push("Crumbling Infrastructure (" + infra + "/100) is dragging down GDP!");
@@ -822,8 +991,8 @@ function useExecutiveAction(type) {
         applyEffects({ app: 6, econ: -1, cong: 2 });
         addLog("Year " + presYear + " Primetime Address: Rallied the nation (+6% App, -1 Econ, +2% Cong).");
     } else if (type === "summit") {
-        applyEffects({ app: -2, econ: 5, sec: 4, debt: 0.2 });
-        addLog("Year " + presYear + " Foreign Summit: Signed global trade & defense pact (+5 Econ, +4 Sec, -2% App, +$0.2T Debt).");
+        applyEffects({ app: -2, econ: 5, sec: 4, allyWar: 4, debt: 0.2 });
+        addLog("Year " + presYear + " Foreign Summit: Signed global trade & defense pact (+5 Econ, +4 Sec, +4% Ally Front, -2% App, +$0.2T Debt).");
     } else if (type === "eco") {
         applyEffects({ eco: 6, health: 2, econ: -2 });
         addLog("Year " + presYear + " Conservation Proclamation: Designated federal habitat corridors (+6 Ecosystem, +2 Health, -2 Economy).");
@@ -837,6 +1006,7 @@ function useExecutiveAction(type) {
 function renderPresidency() {
     updatePresStatsBar();
     setExecButtonsDisabled(execActionUsedThisYear);
+    renderWarSupportPanel();
     const currentEvent = currentYearDecisions[yearDecisionCount];
     document.getElementById("decision-badge").textContent = "Year " + presYear + " — Decision " + (yearDecisionCount + 1) + " of " + DECISIONS_PER_YEAR;
 
@@ -925,7 +1095,7 @@ function makeDecision(optionIndex) {
         addLog("Year " + presYear + " (Dec " + (yearDecisionCount + 1) + "/20) GRIDLOCK: Congress blocked '" + choice.label + "'! (-4% Approval, -1 Economy).");
     } else {
         applyEffects(choice);
-        addLog("Year " + presYear + " (Dec " + (yearDecisionCount + 1) + "/20): Enacted '" + choice.label + "'. App: " + approval + "% | Econ: " + economy + " | Eco: " + ecosystem + ".");
+        addLog("Year " + presYear + " (Dec " + (yearDecisionCount + 1) + "/20): Enacted '" + choice.label + "'. App: " + approval + "% | Econ: " + economy + " | Eco: " + ecosystem + " | Ally: " + allyWar + "%.");
         if (choice.delayed) {
             rippleQueue.push({
                 turnsLeft: choice.delayed.delay,
@@ -935,6 +1105,7 @@ function makeDecision(optionIndex) {
         }
     }
 
+    applyPassiveWarEffects();
     processDelayedAndSystemicConsequences();
 
     if (approval <= 20) {
@@ -1023,8 +1194,9 @@ function applyEffects(choice) {
     health = Math.max(0, Math.min(100, health + (choice.health || 0)));
     infra = Math.max(0, Math.min(100, infra + (choice.infra || 0)));
     ecosystem = Math.max(0, Math.min(100, ecosystem + (choice.eco || 0)));
+    allyWar = Math.max(0, Math.min(100, allyWar + (choice.allyWar || 0)));
     inflation = Math.max(0.5, Math.min(20.0, +(inflation + (choice.infl || 0)).toFixed(1)));
-    debt = Math.max(0, debt + (choice.debt || 0));
+    debt = Math.max(0, +(debt + (choice.debt || 0)).toFixed(2));
     usPop += (choice.popGrowth || 0);
     updatePresStatsBar();
 }
@@ -1060,7 +1232,7 @@ function promptReelection() {
     ul.appendChild(el("li", "Current Approval Rating: " + approval + "% (Affects starting polls!)"));
     ul.appendChild(el("li", "Economic Health Score: " + economy + " / 100 | Inflation: " + inflation.toFixed(1) + "%"));
     ul.appendChild(el("li", "Security: " + security + "/100 | Health: " + health + "/100 | Infrastructure: " + infra + "/100 | Ecosystem: " + ecosystem + "/100"));
-    ul.appendChild(el("li", "Congressional Support: " + congress + "% | National Debt: $" + debt.toFixed(1) + " Trillion"));
+    ul.appendChild(el("li", "Allied Warfront: " + allyWar + "% | Congressional Support: " + congress + "% | Debt: $" + debt.toFixed(1) + " Trillion"));
     resultsDiv.appendChild(ul);
     document.getElementById("reelection-btn").style.display = "inline-block";
     document.getElementById("reset-btn").style.display = "inline-block";
@@ -1092,7 +1264,7 @@ function endPresidency(headline, isSuccess) {
     ul.appendChild(el("li", "Final Approval Rating: " + approval + "%"));
     ul.appendChild(el("li", "Final Economic Health: " + economy + " / 100 | Final Inflation: " + inflation.toFixed(1) + "%"));
     ul.appendChild(el("li", "Security: " + security + "/100 | Health: " + health + "/100 | Infrastructure: " + infra + "/100 | Ecosystem: " + ecosystem + "/100"));
-    ul.appendChild(el("li", "Final Congressional Support: " + congress + "% | Final Debt: $" + debt.toFixed(1) + " Trillion"));
+    ul.appendChild(el("li", "Allied Warfront: " + allyWar + "% | Congressional Support: " + congress + "% | Final Debt: $" + debt.toFixed(1) + " Trillion"));
     resultsDiv.appendChild(ul);
     document.getElementById("reset-btn").style.display = "inline-block";
 }
