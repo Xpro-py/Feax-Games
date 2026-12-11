@@ -587,22 +587,18 @@
         </div>
 
         <svg class="us-map-svg" id="us-map-svg" viewBox="0 0 920 500" xmlns="http://www.w3.org/2000/svg">
-            <!-- Dezenter Umriss / Hintergrund der USA -->
             <path d="M95,95 L765,95 L835,145 L845,255 L785,355 L695,380 L635,435 L565,415 L475,380 L365,375 L255,365 L135,345 L85,255 Z"
                   fill="#ffffff" fill-opacity="0.55" stroke="#93c5fd" stroke-width="2" stroke-dasharray="6,5"/>
-            <!-- Region-Beschriftungen -->
             <text x="195" y="130" font-size="13" font-weight="700" fill="#64748b" opacity="0.75">WESTEN</text>
             <text x="455" y="130" font-size="13" font-weight="700" fill="#64748b" opacity="0.75">MITTLERER WESTEN</text>
             <text x="545" y="345" font-size="13" font-weight="700" fill="#64748b" opacity="0.75">SÜDEN</text>
             <text x="745" y="130" font-size="13" font-weight="700" fill="#64748b" opacity="0.75">OSTKÜSTE</text>
 
-            <!-- Verbindungslinien zwischen ausgewählten Swing States -->
             <line x1="655" y1="185" x2="715" y2="195" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4,4"/>
             <line x1="625" y1="225" x2="655" y2="185" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4,4"/>
             <line x1="625" y1="225" x2="645" y2="285" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4,4"/>
             <line x1="255" y1="305" x2="365" y2="315" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4,4"/>
 
-            <!-- Bundesstaat-Knoten werden dynamisch per JS eingefügt -->
             <g id="map-states-layer"></g>
         </svg>
 
@@ -1390,4 +1386,956 @@ function getPeopleHappiness() {
 function getHappinessMood(score) {
     if (score >= 78) return { emoji: "🥳", label: "Begeistert & Optimistisch", desc: "Die Bevölkerung feiert wirtschaftlichen Aufschwung, saubere Umwelt und hohe Lebensqualität." };
     if (score >= 62) return { emoji: "😊", label: "Glücklich & Zufrieden", desc: "Die Mehrheit der Bevölkerung blickt zuversichtlich in die Zukunft." };
-    if (score
+    if (score >= 46) return { emoji: "😐", label: "Gemischt / Abwartend", desc: "Teile der Bevölkerung spüren wirtschaftlichen oder gesellschaftlichen Druck." };
+    if (score >= 30) return { emoji: "😟", label: "Unzufrieden & Besorgt", desc: "Steigende Lebenshaltungskosten oder vernachlässigte Infrastruktur drücken die Stimmung." };
+    return { emoji: "😡", label: "Wütend & Verzweifelt", desc: "Massiver Unmut im ganzen Land – Proteste und Vertrauensverlust drohen!" };
+}
+
+function getBarColor(val) {
+    if (val >= 65) return "#16a34a";
+    if (val >= 40) return "#eab308";
+    return "#dc2626";
+}
+
+function getStateFillColor(lean) {
+    if (lean > 0.04) return "#2563eb";
+    if (lean < -0.04) return "#dc2626";
+    return "#64748b";
+}
+
+function openModal(id) {
+    document.getElementById(id).classList.add("open");
+}
+
+function closeModal(id) {
+    if (id === "phone-modal" && activeCrisisIdx !== null) {
+        return;
+    }
+    document.getElementById(id).classList.remove("open");
+}
+
+function closeModalOnBackdrop(event, id) {
+    if (event.target.id === id) {
+        closeModal(id);
+    }
+}
+
+function resetGame() {
+    document.body.classList.remove("oval-office-mode");
+    states = JSON.parse(JSON.stringify(INITIAL_STATES));
+    selectedStateIdx = 4;
+    week = 1; budget = 150; debateUsed = false; termNumber = 1; presYear = 1;
+    usPop = 335.0; approval = 52; economy = 60; congress = 55; debt = 34.0;
+    security = 65; health = 65; infra = 60; ecosystem = 60; inflation = 3.0;
+    allyWar = 50;
+    activeWarPrograms = { financial: false, weapons: false, intel: false, humanitarian: false };
+    execActionUsedThisYear = false;
+    yearDecisionCount = 0;
+    currentYearDecisions = [];
+    activeCrisisIdx = null;
+    pendingCrisisAfterDecision = false;
+    rippleQueue = [];
+    setupCampaignUI(
+        "Phase 1: US-Präsidentschaftswahlkampf",
+        "Sichere dir mindestens 203 Wahlmännerstimmen in 16 Bundesstaaten. Bevölkerungsreiche Staaten erfordern mehr Wahlkampf-Budget!"
+    );
+    document.getElementById("log-list").innerHTML = "";
+    document.getElementById("log-list-oval").innerHTML = "";
+    renderCampaign();
+}
+
+function setupCampaignUI(title, subtitle) {
+    document.body.classList.remove("oval-office-mode");
+    document.getElementById("game-title").textContent = title;
+    document.getElementById("game-subtitle").textContent = subtitle;
+    document.getElementById("camp-term").textContent = termNumber === 1 ? "1." : "2.";
+    document.getElementById("campaign-stats").style.display = "flex";
+    document.getElementById("presidency-stats").style.display = "none";
+    document.getElementById("mini-chart-strip").style.display = "none";
+    document.getElementById("campaign-workspace").style.display = "grid";
+    document.getElementById("oval-office-scene").style.display = "none";
+    document.getElementById("campaign-log").style.display = "block";
+    document.getElementById("results").style.display = "none";
+    document.getElementById("systemic-warning").style.display = "none";
+
+    document.getElementById("fundraise-btn").style.display = "inline-block";
+    document.getElementById("debate-btn").style.display = "inline-block";
+    document.getElementById("ads-btn").style.display = "inline-block";
+    document.getElementById("grassroots-btn").style.display = "inline-block";
+    document.getElementById("attack-btn").style.display = "inline-block";
+    document.getElementById("skip-btn").style.display = "inline-block";
+
+    document.getElementById("debate-btn").disabled = false;
+    document.getElementById("enter-office-btn").style.display = "none";
+    document.getElementById("reelection-btn").style.display = "none";
+    document.getElementById("reset-btn").style.display = "none";
+}
+
+function addLog(text) {
+    document.getElementById("log-list").prepend(el("li", text));
+    document.getElementById("log-list-oval").prepend(el("li", text));
+}
+
+function renderCampaignMap() {
+    const layer = document.getElementById("map-states-layer");
+    const chipsBar = document.getElementById("state-quick-chips");
+    layer.innerHTML = "";
+    chipsBar.innerHTML = "";
+
+    let projEv = 0;
+
+    states.forEach((s, idx) => {
+        if (s.lean >= 0) projEv += s.ev;
+        const isSelected = idx === selectedStateIdx;
+        const radius = Math.max(22, Math.min(34, 20 + Math.sqrt(s.pop) * 2.1));
+
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "state-node-group" + (isSelected ? " selected" : ""));
+        g.setAttribute("transform", `translate(${s.x}, ${s.y})`);
+        g.onclick = () => {
+            selectedStateIdx = idx;
+            renderCampaign();
+        };
+
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("class", "state-bubble");
+        circle.setAttribute("r", radius);
+        circle.setAttribute("fill", getStateFillColor(s.lean));
+
+        const codeTxt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        codeTxt.setAttribute("class", "state-code-txt");
+        codeTxt.setAttribute("y", "-2");
+        codeTxt.textContent = s.code;
+
+        const evTxt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        evTxt.setAttribute("class", "state-ev-txt");
+        evTxt.setAttribute("y", "10");
+        evTxt.textContent = s.ev + " WM";
+
+        const titleEl = document.createElementNS("http://www.w3.org/2000/svg", "title");
+        titleEl.textContent = `${s.name} (${s.code}) — ${s.ev} Wahlmänner, ${s.pop} Mio. Einw., Trend: ${(s.lean * 100).toFixed(1)}%`;
+
+        g.appendChild(titleEl);
+        g.appendChild(circle);
+        g.appendChild(codeTxt);
+        g.appendChild(evTxt);
+        layer.appendChild(g);
+
+        const chip = el("button", `${s.code} (${s.ev})`, "state-chip" + (isSelected ? " active" : ""));
+        chip.style.borderLeft = `4px solid ${getStateFillColor(s.lean)}`;
+        chip.onclick = () => {
+            selectedStateIdx = idx;
+            renderCampaign();
+        };
+        chipsBar.appendChild(chip);
+    });
+
+    document.getElementById("proj-ev").textContent = projEv;
+
+    const sel = states[selectedStateIdx];
+    let trendLabel = "Kopf-an-Kopf (Unentschieden)";
+    if (sel.lean > 0.04) trendLabel = "Du liegst vorn";
+    else if (sel.lean < -0.04) trendLabel = "Gegner liegt vorn";
+
+    document.getElementById("insp-name").textContent = `${sel.name} (${sel.code})`;
+    document.getElementById("insp-meta").textContent = `Bevölkerung: ${sel.pop.toFixed(1)} Mio. | Wahlmänner: ${sel.ev}`;
+    document.getElementById("insp-status").textContent = `Aktueller Trend: ${trendLabel} (${sel.lean >= 0 ? "+" : ""}${(sel.lean * 100).toFixed(1)}%)`;
+
+    const clampedPct = Math.max(4, Math.min(96, 50 + (sel.lean / 0.30) * 46));
+    document.getElementById("insp-marker").style.left = clampedPct + "%";
+
+    const estShift = ((0.05) * (14.0 / sel.pop) * 100).toFixed(1);
+    document.getElementById("insp-cost-info").textContent =
+        `Erwartete Verschiebung pro Standard-Wahlkampf: ca. +${estShift}% (bei ${sel.pop.toFixed(1)} Mio. Einwohnern).`;
+
+    const rallyBtn = document.getElementById("insp-rally-btn");
+    const blitzBtn = document.getElementById("insp-blitz-btn");
+    rallyBtn.textContent = `Großkundgebung & Wahlkampf hier (-$${costPerCampaign} Mio.)`;
+    blitzBtn.textContent = `Intensiv-Tour & TV-Spots hier (-$${costPerBlitz} Mio., doppelter Effekt)`;
+    rallyBtn.disabled = (budget < costPerCampaign || week > maxWeeks);
+    blitzBtn.disabled = (budget < costPerBlitz || week > maxWeeks);
+}
+
+function renderCampaign() {
+    document.getElementById("week").textContent = Math.min(week, maxWeeks);
+    document.getElementById("budget").textContent = budget;
+    renderCampaignMap();
+
+    document.getElementById("ads-btn").disabled = (budget < 20 || week > maxWeeks);
+    document.getElementById("grassroots-btn").disabled = (budget < 15 || week > maxWeeks);
+    document.getElementById("attack-btn").disabled = (budget < 20 || week > maxWeeks);
+    document.getElementById("fundraise-btn").disabled = (week > maxWeeks);
+    document.getElementById("skip-btn").disabled = (week > maxWeeks);
+}
+
+function campaignSelectedState() {
+    if (week > maxWeeks || budget < costPerCampaign) return;
+    budget -= costPerCampaign;
+    const s = states[selectedStateIdx];
+    const boost = (Math.random() * 0.06 + 0.04) * (14.0 / s.pop);
+    s.lean += boost;
+    addLog(`Woche ${week}: $${costPerCampaign} Mio. in ${s.name} investiert. Umfragewert +${(boost * 100).toFixed(1)}%.`);
+    advanceCampaignWeek();
+}
+
+function blitzSelectedState() {
+    if (week > maxWeeks || budget < costPerBlitz) return;
+    budget -= costPerBlitz;
+    const s = states[selectedStateIdx];
+    const boost = (Math.random() * 0.11 + 0.08) * (14.0 / s.pop);
+    s.lean += boost;
+    addLog(`Woche ${week}: Intensiv-Tour in ${s.name} für $${costPerBlitz} Mio. durchgeführt. Umfragewert +${(boost * 100).toFixed(1)}%.`);
+    advanceCampaignWeek();
+}
+
+function runNationalAds() {
+    if (week > maxWeeks || budget < 20) return;
+    budget -= 20;
+    const swing = 0.018 + Math.random() * 0.015;
+    states.forEach(s => { s.lean += swing; });
+    addLog(`Woche ${week}: Bundesweite Werbespots geschaltet (-$20 Mio., +${(swing * 100).toFixed(1)}% in allen Staaten).`);
+    advanceCampaignWeek();
+}
+
+function mobilizeGrassroots() {
+    if (week > maxWeeks || budget < 15) return;
+    budget -= 15;
+    let closeCount = 0;
+    states.forEach(s => {
+        if (Math.abs(s.lean) <= 0.08) {
+            s.lean += 0.042;
+            closeCount++;
+        } else {
+            s.lean += 0.012;
+        }
+    });
+    addLog(`Woche ${week}: Freiwilligen-Netzwerk in ${closeCount} knappen Staaten mobilisiert (-$15 Mio.).`);
+    advanceCampaignWeek();
+}
+
+function launchAttackAd() {
+    if (week > maxWeeks || budget < 20) return;
+    budget -= 20;
+    const backfire = Math.random() < 0.28;
+    const swing = backfire ? -(0.025 + Math.random() * 0.02) : (0.03 + Math.random() * 0.035);
+    states.forEach(s => { s.lean += swing; });
+    if (backfire) {
+        addLog(`Woche ${week}: Gegenangriff ging nach hinten los! (-$20 Mio., ${(swing * 100).toFixed(1)}% in allen Staaten).`);
+    } else {
+        addLog(`Woche ${week}: Treffsicherer Gegenangriff gegen den Gegner! (-$20 Mio., +${(swing * 100).toFixed(1)}% in allen Staaten).`);
+    }
+    advanceCampaignWeek();
+}
+
+function skipWeek() {
+    if (week > maxWeeks) return;
+    addLog(`Woche ${week}: Wahlkampfbudget geschont ($0 ausgegeben).`);
+    advanceCampaignWeek();
+}
+
+function fundraise() {
+    if (week > maxWeeks) return;
+    budget += 35;
+    addLog(`Woche ${week}: Spendenabend veranstaltet (+$35 Mio. Budget).`);
+    advanceCampaignWeek();
+}
+
+function holdDebate() {
+    if (week > maxWeeks || debateUsed) return;
+    debateUsed = true;
+    document.getElementById("debate-btn").disabled = true;
+    const swing = (Math.random() * 0.10) - 0.04;
+    states.forEach(s => { s.lean += swing; });
+    addLog(`Woche ${week}: TV-Duell beendet — Verschiebung: ${swing >= 0 ? "+" : ""}${(swing * 100).toFixed(1)}% in allen Staaten.`);
+    advanceCampaignWeek();
+}
+
+function advanceCampaignWeek() {
+    week++;
+    renderCampaign();
+    if (week > maxWeeks) endElection();
+}
+
+function endElection() {
+    document.getElementById("fundraise-btn").style.display = "none";
+    document.getElementById("debate-btn").style.display = "none";
+    document.getElementById("ads-btn").style.display = "none";
+    document.getElementById("grassroots-btn").style.display = "none";
+    document.getElementById("attack-btn").style.display = "none";
+    document.getElementById("skip-btn").style.display = "none";
+    document.getElementById("campaign-workspace").style.display = "none";
+
+    let playerEV = 0, oppEV = 0, playerPop = 0, oppPop = 0;
+    const ul = el("ul");
+    states.forEach(s => {
+        const finalMargin = s.lean + (Math.random() * 0.06 - 0.03);
+        const turnout = s.pop * 0.62;
+        const playerShare = Math.max(0, Math.min(1, 0.5 + (finalMargin / 2)));
+        const pVotes = turnout * playerShare, oVotes = turnout * (1 - playerShare);
+        playerPop += pVotes; oppPop += oVotes;
+        if (pVotes > oVotes) {
+            playerEV += s.ev;
+            ul.appendChild(el("li", `${s.name}: Sieg für dich (${pVotes.toFixed(2)} Mio. zu ${oVotes.toFixed(2)} Mio.) → +${s.ev} Wahlmänner`));
+        } else {
+            oppEV += s.ev;
+            ul.appendChild(el("li", `${s.name}: Sieg für Gegner (${pVotes.toFixed(2)} Mio. zu ${oVotes.toFixed(2)} Mio.) → +${s.ev} Wahlmänner`));
+        }
+    });
+    const won = playerEV >= 203;
+    const resultsDiv = document.getElementById("results");
+    resultsDiv.innerHTML = "";
+    resultsDiv.style.display = "block";
+    resultsDiv.appendChild(el("h2", termNumber === 1 ? "Wahlergebnis Wahlabend" : "Ergebnis der Wiederwahl"));
+    resultsDiv.appendChild(el("p", won ? "DU HAST DIE WAHL GEWONNEN!" : "DER GEGNER HAT DIE WAHL GEWONNEN!", won ? "win" : "loss"));
+    resultsDiv.appendChild(el("p", `Wahlmännerstimmen: Du ${playerEV} – ${oppEV} Gegner (203 benötigt)`));
+    resultsDiv.appendChild(el("p", `Wählerstimmen gesamt: Du ${playerPop.toFixed(2)} Mio. – ${oppPop.toFixed(2)} Mio. Gegner`));
+    resultsDiv.appendChild(ul);
+    if (won) {
+        const popShare = Math.round((playerPop / (playerPop + oppPop)) * 100);
+        approval = Math.max(46, Math.min(68, popShare));
+        congress = Math.max(45, Math.min(65, popShare + 2));
+        document.getElementById("enter-office-btn").style.display = "inline-block";
+    } else {
+        document.getElementById("reset-btn").style.display = "inline-block";
+    }
+}
+
+function buildYearDecisions(year) {
+    const majorEvent = PRESIDENTIAL_EVENTS[year - 1];
+    const shuffledGov = [...YEARLY_GOVERNANCE_POOL].sort(() => Math.random() - 0.5);
+    const shuffledEco = [...ECOSYSTEM_EVENTS].sort(() => Math.random() - 0.5);
+    const list = [];
+    let govIdx = 0;
+    let ecoIdx = 0;
+
+    for (let i = 0; i < DECISIONS_PER_YEAR; i++) {
+        if (i === 0) {
+            list.push({
+                category: "major",
+                title: majorEvent.title,
+                desc: majorEvent.desc,
+                options: majorEvent.options
+            });
+        } else if (i % 4 === 0) {
+            const extraMajor = PRESIDENTIAL_EVENTS[(year - 1 + Math.floor(i / 4)) % PRESIDENTIAL_EVENTS.length];
+            list.push({
+                category: "major",
+                title: `Jahr ${year} — Schwerpunkt (#${i + 1}): ${extraMajor.title.replace(/^Jahr \d+( \(2\. Amtszeit\))?:\s*/, "")}`,
+                desc: extraMajor.desc,
+                options: extraMajor.options
+            });
+        } else if (i % 3 === 0) {
+            const ecoEvent = shuffledEco[ecoIdx % shuffledEco.length];
+            ecoIdx++;
+            list.push({
+                category: "ecosystem",
+                title: `Jahr ${year} — Ökosystem (#${i + 1}): ${ecoEvent.title}`,
+                desc: ecoEvent.desc,
+                options: ecoEvent.options
+            });
+        } else {
+            const gov = shuffledGov[govIdx % shuffledGov.length];
+            govIdx++;
+            list.push({
+                category: "governance",
+                title: `Jahr ${year} — Regierungsgeschäfte (#${i + 1}): ${gov.title}`,
+                desc: gov.desc,
+                options: gov.options
+            });
+        }
+    }
+    return list;
+}
+
+function startPresidency() {
+    document.body.classList.add("oval-office-mode");
+    presYear = termNumber === 1 ? 1 : 5;
+    prepareYear(presYear);
+    document.getElementById("game-title").textContent = `Das Oval Office (${termNumber}. Amtszeit)`;
+    document.getElementById("game-subtitle").textContent = "Klicke auf die Gegenstände auf dem Resolute Desk, um dein Land zu regieren.";
+    document.getElementById("campaign-stats").style.display = "none";
+    document.getElementById("presidency-stats").style.display = "flex";
+    document.getElementById("mini-chart-strip").style.display = "flex";
+    document.getElementById("campaign-workspace").style.display = "none";
+    document.getElementById("campaign-log").style.display = "none";
+    document.getElementById("results").style.display = "none";
+    document.getElementById("enter-office-btn").style.display = "none";
+    document.getElementById("oval-office-scene").style.display = "block";
+    addLog(`Amtseinführung (${termNumber}. Amtszeit): Oval Office übernommen mit ${approval}% Zustimmung, ${getPeopleHappiness()}% Volksglück & ${ecosystem}/100 Ökosystem.`);
+    updateDeskVisualState();
+    renderPresidency();
+}
+
+function prepareYear(year) {
+    execActionUsedThisYear = false;
+    yearDecisionCount = 0;
+    activeCrisisIdx = null;
+    pendingCrisisAfterDecision = false;
+    currentYearDecisions = buildYearDecisions(year);
+}
+
+function renderBarCharts() {
+    const happiness = getPeopleHappiness();
+    const mood = getHappinessMood(happiness);
+
+    document.getElementById("mini-happy-emoji").textContent = mood.emoji;
+    document.getElementById("mini-happy-title").textContent = `Volksglück: ${happiness}% (${mood.label.split(" ")[0]})`;
+
+    const miniMetrics = [
+        { label: "😊 Volksglück", val: happiness },
+        { label: "👍 Zustimmung", val: approval },
+        { label: "💼 Wirtschaft", val: economy },
+        { label: "🏥 Gesundheit", val: health },
+        { label: "🌿 Ökosystem", val: ecosystem },
+        { label: "🛡️ Sicherheit", val: security }
+    ];
+
+    const miniWrap = document.getElementById("mini-bars-container");
+    miniWrap.innerHTML = "";
+    miniMetrics.forEach(m => {
+        const item = el("div", undefined, "mini-bar-item");
+        const top = el("div", undefined, "mini-bar-top");
+        top.appendChild(el("span", m.label));
+        top.appendChild(el("span", m.val + "%"));
+        const track = el("div", undefined, "mini-bar-track");
+        const fill = el("div", undefined, "mini-bar-fill");
+        fill.style.width = m.val + "%";
+        fill.style.backgroundColor = getBarColor(m.val);
+        track.appendChild(fill);
+        item.appendChild(top);
+        item.appendChild(track);
+        miniWrap.appendChild(item);
+    });
+
+    document.getElementById("modal-happy-emoji").textContent = mood.emoji;
+    document.getElementById("modal-happy-headline").textContent = `Stimmung im Land: ${mood.label}`;
+    document.getElementById("modal-happy-desc").textContent = mood.desc;
+    document.getElementById("modal-happy-score").textContent = happiness + "%";
+
+    const fullMetrics = [
+        { label: "😊 Volksglück (Gesamt)", val: happiness },
+        { label: "👍 Öffentliche Zustimmung", val: approval },
+        { label: "💼 Wirtschaftskraft", val: economy },
+        { label: "🏥 Öffentliche Gesundheit", val: health },
+        { label: "🌿 Ökosystem & Umwelt", val: ecosystem },
+        { label: "🏗️ Infrastruktur", val: infra },
+        { label: "🛡️ Nationale Sicherheit", val: security },
+        { label: "🏛️ Kongress-Rückhalt", val: congress },
+        { label: "⚔️ Alliierte Kriegsfront", val: allyWar }
+    ];
+
+    const chartDiv = document.getElementById("full-bar-chart");
+    chartDiv.innerHTML = "";
+    fullMetrics.forEach(m => {
+        const row = el("div", undefined, "bar-row");
+        row.appendChild(el("div", m.label, "bar-label"));
+        const track = el("div", undefined, "bar-track");
+        const fill = el("div", undefined, "bar-fill");
+        fill.style.width = m.val + "%";
+        fill.style.backgroundColor = getBarColor(m.val);
+        track.appendChild(fill);
+        row.appendChild(track);
+        row.appendChild(el("div", m.val + "%", "bar-value"));
+        chartDiv.appendChild(row);
+    });
+
+    const macroDiv = document.getElementById("macro-summary-grid");
+    macroDiv.innerHTML = "";
+    const macros = [
+        { title: "Inflation", value: inflation.toFixed(1) + "%" },
+        { title: "Staatsverschuldung", value: "$" + debt.toFixed(1) + " Bio." },
+        { title: "US-Bevölkerung", value: usPop.toFixed(1) + " Mio." },
+        { title: "Amtsjahr & Fortschritt", value: `Jahr ${presYear} (${Math.min(yearDecisionCount + 1, DECISIONS_PER_YEAR)}/20)` }
+    ];
+    macros.forEach(item => {
+        const box = el("div", undefined, "macro-box");
+        box.appendChild(el("span", item.title));
+        box.appendChild(el("strong", item.value));
+        macroDiv.appendChild(box);
+    });
+}
+
+function updateDeskVisualState() {
+    const papersHotspot = document.getElementById("hotspot-papers");
+    const phoneHotspot = document.getElementById("hotspot-phone");
+    const papersBadge = document.getElementById("papers-badge");
+    const phoneBadge = document.getElementById("phone-badge");
+    const statsBadge = document.getElementById("stats-badge");
+    const hintText = document.getElementById("desk-hint-text");
+
+    const happiness = getPeopleHappiness();
+    statsBadge.textContent = happiness + "%";
+    statsBadge.style.background = getBarColor(happiness);
+
+    papersBadge.textContent = Math.min(yearDecisionCount + 1, DECISIONS_PER_YEAR) + "/" + DECISIONS_PER_YEAR;
+    document.getElementById("modal-ally-war").textContent = allyWar + "%";
+
+    if (activeCrisisIdx !== null) {
+        phoneHotspot.classList.add("phone-ringing");
+        papersHotspot.classList.remove("papers-ready");
+        phoneBadge.style.background = "#dc2626";
+        phoneBadge.textContent = "🚨 KLINGELT!";
+        hintText.textContent = "🚨 DAS ROTE TELEFON KLINGELT! Klicke auf das Telefon, um die Krise zu lösen!";
+    } else {
+        phoneHotspot.classList.remove("phone-ringing");
+        papersHotspot.classList.add("papers-ready");
+        const activeCount = Object.values(activeWarPrograms).filter(Boolean).length;
+        phoneBadge.style.background = activeCount > 0 ? "#16a34a" : "#2563eb";
+        phoneBadge.textContent = activeCount > 0 ? `${activeCount} AKTIV` : "HOTLINE";
+        hintText.textContent = `Klicke auf 📊 Volksglück (Balkendiagramm), 📄 Papierstapel (${Math.min(yearDecisionCount + 1, DECISIONS_PER_YEAR)}/20) oder ☎️ Telefon`;
+    }
+}
+
+function openStatsModal() {
+    renderBarCharts();
+    openModal("stats-modal");
+}
+
+function openDecisionsModal() {
+    if (activeCrisisIdx !== null) {
+        openPhoneModal();
+        return;
+    }
+    renderPresidency();
+    openModal("decisions-modal");
+}
+
+function openPhoneModal() {
+    renderWarSupportPanel();
+    const crisisSection = document.getElementById("crisis-section");
+    const closeBtn = document.getElementById("close-phone-btn");
+    const box = document.getElementById("phone-modal-box");
+
+    if (activeCrisisIdx !== null) {
+        crisisSection.style.display = "block";
+        closeBtn.style.display = "none";
+        box.classList.remove("phone-border");
+        box.classList.add("crisis-border");
+    } else {
+        crisisSection.style.display = "none";
+        closeBtn.style.display = "inline-block";
+        box.classList.remove("crisis-border");
+        box.classList.add("phone-border");
+    }
+    openModal("phone-modal");
+}
+
+function openExecModal() {
+    setExecButtonsDisabled(execActionUsedThisYear);
+    openModal("exec-modal");
+}
+
+function openLogModal() {
+    openModal("log-modal");
+}
+
+function toggleWarProgram(id) {
+    activeWarPrograms[id] = !activeWarPrograms[id];
+    const prog = WAR_SUPPORT_PROGRAMS.find(p => p.id === id);
+    addLog(`KRIEGSHILFE: '${prog.name}' wurde ${activeWarPrograms[id] ? "aktiviert" : "pausiert"}.`);
+    renderWarSupportPanel();
+    updateDeskVisualState();
+}
+
+function renderWarSupportPanel() {
+    document.getElementById("modal-ally-war").textContent = allyWar + "%";
+    const grid = document.getElementById("war-support-grid");
+    grid.innerHTML = "";
+    WAR_SUPPORT_PROGRAMS.forEach(prog => {
+        const isOn = activeWarPrograms[prog.id];
+        const card = el("div", undefined, "war-toggle-card" + (isOn ? " active" : ""));
+        card.appendChild(el("strong", prog.name + (isOn ? " [AKTIV]" : "")));
+        card.appendChild(el("span", prog.desc));
+        const btn = el("button", isOn ? "Hilfe pausieren" : "Passive Hilfe aktivieren");
+        btn.style.background = isOn ? "#dc2626" : "#2563eb";
+        btn.onclick = () => toggleWarProgram(prog.id);
+        card.appendChild(btn);
+        grid.appendChild(card);
+    });
+}
+
+function applyPassiveWarEffects() {
+    let frontDelta = -2;
+    let activeNames = [];
+
+    WAR_SUPPORT_PROGRAMS.forEach(prog => {
+        if (activeWarPrograms[prog.id]) {
+            activeNames.push(prog.name);
+            applyEffects(prog.effects);
+            frontDelta = 0;
+        }
+    });
+
+    if (frontDelta !== 0) {
+        allyWar = Math.max(0, Math.min(100, allyWar + frontDelta));
+    }
+
+    if (allyWar <= 15 && (yearDecisionCount + 1) % 3 === 0) {
+        applyEffects({ app: -2, sec: -3 });
+        addLog(`ALLIIERTE FRONT KRITISCH (${allyWar}%): Verschlechterte Lage belastet die Sicherheit (-2% Zustimmung, -3 Sicherheit).`);
+    } else if (allyWar >= 85 && activeNames.length > 0 && (yearDecisionCount + 1) % 4 === 0) {
+        applyEffects({ app: 2, sec: 2 });
+        addLog(`ALLIIERTER GEGENSTOSS (${allyWar}%): Laufende Hilfen stärken die Verbündeten (+2% Zustimmung, +2 Sicherheit).`);
+    }
+}
+
+function updatePresStatsBar() {
+    const happiness = getPeopleHappiness();
+    document.getElementById("pres-year").textContent = presYear;
+    document.getElementById("decision-num").textContent = Math.min(yearDecisionCount + 1, DECISIONS_PER_YEAR);
+    document.getElementById("happiness-top").textContent = happiness;
+    document.getElementById("us-pop").textContent = usPop.toFixed(1);
+    document.getElementById("approval").textContent = approval;
+    document.getElementById("economy").textContent = economy;
+    document.getElementById("inflation").textContent = inflation.toFixed(1);
+    document.getElementById("congress").textContent = congress;
+    document.getElementById("security").textContent = security;
+    document.getElementById("health").textContent = health;
+    document.getElementById("infra").textContent = infra;
+    document.getElementById("ecosystem").textContent = ecosystem;
+    document.getElementById("ally-war").textContent = allyWar;
+    document.getElementById("debt").textContent = debt.toFixed(1);
+    updateSystemicWarnings();
+    updateDeskVisualState();
+    renderBarCharts();
+}
+
+function updateSystemicWarnings() {
+    const warnings = [];
+    if (getPeopleHappiness() < 38) warnings.push(`Geringes Volksglück (${getPeopleHappiness()}%) — Unzufriedenheit im Land!`);
+    if (inflation > 6.0) warnings.push(`Hohe Inflation (${inflation.toFixed(1)}%) drückt Zustimmung & Wirtschaft!`);
+    if (ecosystem < 35) warnings.push(`Ökosystem stark belastet (${ecosystem}/100) — Risiko für Gesundheit & Landwirtschaft!`);
+    if (allyWar < 30) warnings.push(`Alliierte Front angespannt (${allyWar}%) — Rotes Telefon prüfen!`);
+    if (security < 35) warnings.push(`Niedrige Sicherheit (${security}/100)!`);
+    if (health < 35) warnings.push(`Niedrige Gesundheit (${health}/100)!`);
+    if (infra < 35) warnings.push(`Schwache Infrastruktur (${infra}/100)!`);
+    if (congress < 35) warnings.push(`Schwieriger Kongress (${congress}%) — Gesetze können blockiert werden!`);
+
+    const banner = document.getElementById("systemic-warning");
+    if (warnings.length > 0) {
+        banner.style.display = "block";
+        banner.textContent = "AKTUELLE LAGEHINWEISE: " + warnings.join(" | ");
+    } else {
+        banner.style.display = "none";
+    }
+}
+
+function setExecButtonsDisabled(disabled) {
+    document.getElementById("exec-eo-btn").disabled = disabled;
+    document.getElementById("exec-speech-btn").disabled = disabled;
+    document.getElementById("exec-summit-btn").disabled = disabled;
+    document.getElementById("exec-eco-btn").disabled = disabled;
+}
+
+function useExecutiveAction(type) {
+    if (execActionUsedThisYear) return;
+    execActionUsedThisYear = true;
+    setExecButtonsDisabled(true);
+
+    if (type === "eo") {
+        applyEffects({ app: 4, econ: 2, cong: -4, infl: 0.4, debt: 0.4 });
+        addLog(`Jahr ${presYear} Präsidialerlass unterzeichnet (+4% Zustimmung, +2 Wirtschaft, -4% Kongress, +0,4% Inflation, +$0,4 Bio. Schulden).`);
+    } else if (type === "speech") {
+        applyEffects({ app: 6, econ: -1, cong: 2 });
+        addLog(`Jahr ${presYear} Ansprache an die Nation gehalten (+6% Zustimmung, -1 Wirtschaft, +2% Kongress).`);
+    } else if (type === "summit") {
+        applyEffects({ app: -2, econ: 5, sec: 4, allyWar: 4, debt: 0.2 });
+        addLog(`Jahr ${presYear} Auslandsgipfel abgehalten (+5 Wirtschaft, +4 Sicherheit, +4% Alliierte Front, -2% Zustimmung, +$0,2 Bio. Schulden).`);
+    } else if (type === "eco") {
+        applyEffects({ eco: 6, health: 2, econ: -2 });
+        addLog(`Jahr ${presYear} Naturschutz-Proklamation verkündet (+6 Ökosystem, +2 Gesundheit, -2 Wirtschaft).`);
+    }
+
+    closeModal("exec-modal");
+
+    if (approval <= 20) {
+        endPresidency("AMTSENTHEBUNG: Deine Zustimmung ist unter 20% gefallen.", false);
+    }
+}
+
+function renderPresidency() {
+    updatePresStatsBar();
+    setExecButtonsDisabled(execActionUsedThisYear);
+    const currentEvent = currentYearDecisions[yearDecisionCount];
+    document.getElementById("decision-badge").textContent = `Jahr ${presYear} — Entscheidung ${yearDecisionCount + 1} von ${DECISIONS_PER_YEAR}`;
+
+    const catBadge = document.getElementById("category-badge");
+    if (currentEvent.category === "ecosystem") {
+        catBadge.style.display = "inline-block";
+        catBadge.textContent = "Ökosystem & Umwelt";
+    } else {
+        catBadge.style.display = "none";
+    }
+
+    document.getElementById("event-title").textContent = currentEvent.title;
+    document.getElementById("event-desc").textContent = currentEvent.desc;
+    const choicesDiv = document.getElementById("policy-choices");
+    choicesDiv.innerHTML = "";
+    currentEvent.options.forEach((opt, idx) => {
+        let cardClass = "card gov";
+        let btnText = "Entscheidung unterzeichnen";
+        let btnColor = "#0284c7";
+
+        if (currentEvent.category === "major") {
+            cardClass = "card gold";
+            btnText = "Gesetz unterzeichnen";
+            btnColor = "#0f172a";
+        } else if (currentEvent.category === "ecosystem") {
+            cardClass = "card eco";
+            btnText = "Umweltpolitik erlassen";
+            btnColor = "#16a34a";
+        }
+
+        const card = el("div", undefined, cardClass);
+        card.appendChild(el("h3", opt.label));
+        card.appendChild(el("p", opt.effectText));
+        if (opt.rippleLabel) {
+            card.appendChild(el("div", opt.rippleLabel, opt.ripplePositive ? "ripple-tag positive" : "ripple-tag"));
+        }
+        const btn = el("button", btnText);
+        btn.style.background = btnColor;
+        btn.onclick = () => makeDecision(idx);
+        card.appendChild(btn);
+        choicesDiv.appendChild(card);
+    });
+}
+
+function processDelayedAndSystemicConsequences() {
+    const dueRipples = rippleQueue.filter(r => r.turnsLeft <= 1);
+    rippleQueue = rippleQueue
+        .map(r => ({ ...r, turnsLeft: r.turnsLeft - 1 }))
+        .filter(r => r.turnsLeft > 0);
+
+    dueRipples.forEach(r => {
+        applyEffects(r.effects);
+        addLog(r.msg);
+    });
+
+    if ((yearDecisionCount + 1) % 3 === 0) {
+        if (inflation > 6.0) {
+            applyEffects({ app: -2, econ: -2 });
+            addLog(`INFLATIONSDRUCK: Hohe Preise (${inflation.toFixed(1)}%) belasten Haushalte (-2% Zustimmung, -2 Wirtschaft).`);
+        }
+        if (ecosystem < 35) {
+            applyEffects({ health: -2, econ: -2, app: -1 });
+            addLog(`ÖKOSYSTEM-BELASTUNG: Umweltprobleme beeinträchtigen Gesundheit und Erträge (-2 Gesundheit, -2 Wirtschaft, -1% Zustimmung).`);
+        }
+        if (security < 35) {
+            applyEffects({ app: -2, cong: -2 });
+            addLog(`SICHERHEITSLÜCKE: Schwache Sicherheitslage sorgt für Kritik (-2% Zustimmung, -2% Kongress).`);
+        }
+        if (health < 35) {
+            applyEffects({ econ: -2, popGrowth: -0.2 });
+            addLog(`GESUNDHEITSLAGE: Krankheitsausfälle bremsen die Wirtschaft (-2 Wirtschaft, -0,2 Mio. Einw.).`);
+        }
+        if (infra < 35) {
+            applyEffects({ econ: -2, infl: 0.2 });
+            addLog(`INFRASTRUKTUR-ENGPASS: Veraltete Netze verzögern Transporte (-2 Wirtschaft, +0,2% Inflation).`);
+        }
+    }
+}
+
+function makeDecision(optionIndex) {
+    const currentEvent = currentYearDecisions[yearDecisionCount];
+    const choice = currentEvent.options[optionIndex];
+
+    if (congress < 35 && currentEvent.category === "major" && Math.random() < 0.45) {
+        applyEffects({ app: -4, econ: -1, cong: 2, popGrowth: 0.2 });
+        addLog(`Jahr ${presYear} (Entsch. ${yearDecisionCount + 1}/20) BLOCKADE: Der Kongress hat '${choice.label}' gestoppt! (-4% Zustimmung, -1 Wirtschaft).`);
+    } else {
+        applyEffects(choice);
+        addLog(`Jahr ${presYear} (Entsch. ${yearDecisionCount + 1}/20): '${choice.label}' beschlossen. Volksglück: ${getPeopleHappiness()}% | Zustimmung: ${approval}% | Wirtschaft: ${economy}.`);
+        if (choice.delayed) {
+            rippleQueue.push({
+                turnsLeft: choice.delayed.delay,
+                msg: choice.delayed.msg,
+                effects: choice.delayed.effects
+            });
+        }
+    }
+
+    applyPassiveWarEffects();
+    processDelayedAndSystemicConsequences();
+
+    closeModal("decisions-modal");
+
+    if (approval <= 20) {
+        endPresidency("AMTSENTHEBUNG: Deine öffentliche Zustimmung ist unter 20% gefallen.", false);
+        return;
+    }
+    if (economy <= 15) {
+        endPresidency("WIRTSCHAFTSKRISE: Die Wirtschaftskraft ist unter 15/100 gefallen.", false);
+        return;
+    }
+
+    yearDecisionCount++;
+
+    if (yearDecisionCount < DECISIONS_PER_YEAR) {
+        if (Math.random() < 0.18) {
+            pendingCrisisAfterDecision = false;
+            triggerCrisis();
+        } else {
+            updatePresStatsBar();
+        }
+    } else {
+        if (presYear === 2 || presYear === 6) {
+            const midtermShift = Math.round((approval - 50) * 0.4);
+            congress = Math.max(15, Math.min(85, congress + midtermShift));
+            updatePresStatsBar();
+            addLog(`Jahr ${presYear} ZWISCHENWAHLEN: Deine Seite hat ${midtermShift >= 0 ? "+" : ""}${midtermShift}% Rückhalt im Kongress erzielt (jetzt ${congress}%).`);
+        }
+
+        if (Math.random() < 0.45) {
+            pendingCrisisAfterDecision = true;
+            triggerCrisis();
+        } else {
+            advancePresidentialYear();
+        }
+    }
+}
+
+function triggerCrisis() {
+    const crisisIdx = Math.floor(Math.random() * CRISIS_EVENTS.length);
+    activeCrisisIdx = crisisIdx;
+    const crisis = CRISIS_EVENTS[crisisIdx];
+    document.getElementById("crisis-title").textContent = crisis.title;
+    document.getElementById("crisis-desc").textContent = crisis.desc;
+    const cDiv = document.getElementById("crisis-choices");
+    cDiv.innerHTML = "";
+    crisis.options.forEach((opt, optIdx) => {
+        const card = el("div", undefined, "card crisis");
+        card.appendChild(el("h3", opt.label));
+        card.appendChild(el("p", opt.effectText));
+        const btn = el("button", "Befehl ausführen");
+        btn.style.background = "#dc2626";
+        btn.onclick = () => resolveCrisis(crisisIdx, optIdx);
+        card.appendChild(btn);
+        cDiv.appendChild(card);
+    });
+    updateDeskVisualState();
+}
+
+function resolveCrisis(crisisIdx, optIdx) {
+    const choice = CRISIS_EVENTS[crisisIdx].options[optIdx];
+    activeCrisisIdx = null;
+    applyEffects(choice);
+    addLog(`Krisenreaktion: '${choice.label}'. Volksglück: ${getPeopleHappiness()}% | Zustimmung: ${approval}% | Wirtschaft: ${economy}/100.`);
+    closeModal("phone-modal");
+    updateDeskVisualState();
+
+    if (approval <= 20) {
+        endPresidency("AMTSENTHEBUNG: Nach der Krisenreaktion ist deine Zustimmung unter 20% gesunken.", false);
+        return;
+    }
+    if (economy <= 15) {
+        endPresidency("WIRTSCHAFTSKRISE: Finanzielle Turbulenzen haben die Wirtschaft unter 15/100 gedrückt.", false);
+        return;
+    }
+    if (pendingCrisisAfterDecision) {
+        pendingCrisisAfterDecision = false;
+        advancePresidentialYear();
+    } else {
+        updatePresStatsBar();
+    }
+}
+
+function applyEffects(choice) {
+    approval = Math.max(0, Math.min(100, approval + (choice.app || 0)));
+    economy = Math.max(0, Math.min(100, economy + (choice.econ || 0)));
+    congress = Math.max(0, Math.min(100, congress + (choice.cong || 0)));
+    security = Math.max(0, Math.min(100, security + (choice.sec || 0)));
+    health = Math.max(0, Math.min(100, health + (choice.health || 0)));
+    infra = Math.max(0, Math.min(100, infra + (choice.infra || 0)));
+    ecosystem = Math.max(0, Math.min(100, ecosystem + (choice.eco || 0)));
+    allyWar = Math.max(0, Math.min(100, allyWar + (choice.allyWar || 0)));
+    inflation = Math.max(0.5, Math.min(20.0, +(inflation + (choice.infl || 0)).toFixed(1)));
+    debt = Math.max(0, +(debt + (choice.debt || 0)).toFixed(2));
+    usPop += (choice.popGrowth || 0);
+    updatePresStatsBar();
+}
+
+function advancePresidentialYear() {
+    presYear++;
+    if (termNumber === 1 && presYear > 4) {
+        promptReelection();
+    } else if (termNumber === 2 && presYear > 8) {
+        const happiness = getPeopleHappiness();
+        const success = approval >= 52 && economy >= 58 && inflation <= 5.5 && ecosystem >= 45 && happiness >= 55;
+        const summary = success
+            ? `HISTORISCHES VERMÄCHTNIS: Du hast zwei volle Amtszeiten mit zufriedenen Bürgern (${happiness}% Volksglück), starkem Ökosystem und guter Wirtschaft absolviert!`
+            : `ZWEI AMTSZEITEN VOLLENDET: Du hast 8 Jahre im Amt verbracht (Volksglück: ${happiness}%) und ein vielschichtiges Vermächtnis hinterlassen.`;
+        endPresidency(summary, success);
+    } else {
+        prepareYear(presYear);
+        updatePresStatsBar();
+    }
+}
+
+function promptReelection() {
+    document.getElementById("oval-office-scene").style.display = "none";
+    document.getElementById("mini-chart-strip").style.display = "none";
+    document.getElementById("campaign-log").style.display = "block";
+    document.getElementById("pres-year").textContent = "4 (1. Amtszeit beendet)";
+    document.getElementById("decision-num").textContent = "20 / 20";
+    const resultsDiv = document.getElementById("results");
+    resultsDiv.innerHTML = "";
+    resultsDiv.style.display = "block";
+    resultsDiv.appendChild(el("h2", "Ende der ersten Amtszeit"));
+    resultsDiv.appendChild(el("p", "Du hast deine ersten 4 Jahre (80 Entscheidungen) im Oval Office abgeschlossen!"));
+    const ul = el("ul");
+    ul.appendChild(el("li", `Volksglück: ${getPeopleHappiness()}%`));
+    ul.appendChild(el("li", `US-Bevölkerung: ${usPop.toFixed(1)} Mio.`));
+    ul.appendChild(el("li", `Zustimmungswert: ${approval}% (beeinflusst die Startwerte der Wiederwahl)`));
+    ul.appendChild(el("li", `Wirtschaft: ${economy} / 100 | Inflation: ${inflation.toFixed(1)}%`));
+    ul.appendChild(el("li", `Sicherheit: ${security}/100 | Gesundheit: ${health}/100 | Infrastruktur: ${infra}/100 | Ökosystem: ${ecosystem}/100`));
+    ul.appendChild(el("li", `Alliierte Front: ${allyWar}% | Kongress: ${congress}% | Schulden: $${debt.toFixed(1)} Bio.`));
+    resultsDiv.appendChild(ul);
+    document.getElementById("reelection-btn").style.display = "inline-block";
+    document.getElementById("reset-btn").style.display = "inline-block";
+}
+
+function startReelection() {
+    termNumber = 2;
+    states = JSON.parse(JSON.stringify(INITIAL_STATES));
+    const incumbentShift = ((approval - 50) * 0.004) + ((economy - 60) * 0.002) - ((inflation - 3.0) * 0.006);
+    states.forEach(s => { s.lean += incumbentShift; });
+    week = 1; budget = 150; debateUsed = false;
+    setupCampaignUI(
+        "Wiederwahlkampf (2. Amtszeit)",
+        "Deine Bilanz aus der 1. Amtszeit (Zustimmung, Wirtschaft, Inflation) beeinflusst die Startwerte in den Bundesstaaten!"
+    );
+    addLog(`Wiederwahlkampf gestartet! Bilanz-Verschiebung aus Amtszeit 1: ${(incumbentShift * 100).toFixed(1)}%.`);
+    renderCampaign();
+}
+
+function endPresidency(headline, isSuccess) {
+    closeModal("stats-modal");
+    closeModal("decisions-modal");
+    closeModal("phone-modal");
+    closeModal("exec-modal");
+    closeModal("log-modal");
+    document.getElementById("oval-office-scene").style.display = "none";
+    document.getElementById("mini-chart-strip").style.display = "none";
+    document.getElementById("campaign-log").style.display = "block";
+    document.getElementById("pres-year").textContent = "Beendet";
+    updatePresStatsBar();
+    const resultsDiv = document.getElementById("results");
+    resultsDiv.innerHTML = "";
+    resultsDiv.style.display = "block";
+    resultsDiv.appendChild(el("h2", "Abschließende Regierungsbilanz"));
+    resultsDiv.appendChild(el("p", headline, isSuccess ? "win" : "loss"));
+    const ul = el("ul");
+    ul.appendChild(el("li", `Finales Volksglück: ${getPeopleHappiness()}%`));
+    ul.appendChild(el("li", `US-Bevölkerung: ${usPop.toFixed(1)} Mio.`));
+    ul.appendChild(el("li", `Finale Zustimmung: ${approval}%`));
+    ul.appendChild(el("li", `Finale Wirtschaft: ${economy} / 100 | Finale Inflation: ${inflation.toFixed(1)}%`));
+    ul.appendChild(el("li", `Sicherheit: ${security}/100 | Gesundheit: ${health}/100 | Infrastruktur: ${infra}/100 | Ökosystem: ${ecosystem}/100`));
+    ul.appendChild(el("li", `Alliierte Front: ${allyWar}% | Kongress: ${congress}% | Finale Schulden: $${debt.toFixed(1)} Bio.`));
+    resultsDiv.appendChild(ul);
+    document.getElementById("reset-btn").style.display = "inline-block";
+}
+
+resetGame();
+</script>
+</body>
+</html>
