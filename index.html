@@ -47,7 +47,6 @@
             box-shadow: 0 4px 12px rgba(0,0,0,0.25);
         }
 
-        /* Kompakter Live-Glücks- & Balkendiagramm-Streifen im Oval Office */
         .mini-chart-strip {
             display: none;
             background: rgba(15, 23, 42, 0.92);
@@ -245,21 +244,33 @@
             border-color: #facc15;
         }
 
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-bottom: 20px; }
-        .card { background: white; color: #1f2937; padding: 14px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); border-left: 6px solid #9ca3af; }
-        .card.blue { border-left-color: #2563eb; }
-        .card.red { border-left-color: #dc2626; }
-        .card.gold { border-left-color: #d97706; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .card { background: white; color: #1f2937; padding: 15px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); border-left: 6px solid #9ca3af; display: flex; flex-direction: column; justify-content: space-between; }
+        .card.yes-card { border-left-color: #16a34a; background: #f8fafc; }
+        .card.no-card { border-left-color: #dc2626; background: #fffafa; }
         .card.gov { border-left-color: #0284c7; }
         .card.eco { border-left-color: #16a34a; background: #f0fdf4; }
         .card.crisis { border-left-color: #7c3aed; background: #faf5ff; }
-        .card h3 { margin: 0 0 6px 0; font-size: 1.02rem; }
+        .card h3 { margin: 0 0 6px 0; font-size: 1.04rem; }
         .card p { margin: 4px 0; font-size: 0.85rem; color: #4b5563; }
 
-        .ripple-tag { display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 4px; background: #fef2f2; color: #991b1b; font-size: 0.77rem; font-weight: bold; }
+        .verdict-pill {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 3px 8px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+        .verdict-yes { background: #dcfce7; color: #166534; }
+        .verdict-no { background: #fee2e2; color: #991b1b; }
+
+        .ripple-tag { display: inline-block; margin-top: 8px; padding: 4px 8px; border-radius: 4px; background: #fef2f2; color: #991b1b; font-size: 0.77rem; font-weight: bold; }
         .ripple-tag.positive { background: #ecfdf5; color: #065f46; }
 
-        button { background: #2563eb; color: white; border: none; padding: 9px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 8px; transition: background 0.15s ease; }
+        button { background: #2563eb; color: white; border: none; padding: 9px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 10px; transition: background 0.15s ease; }
         button:hover { background: #1d4ed8; }
         button:disabled { background: #9ca3af; cursor: not-allowed; }
         .controls {
@@ -630,7 +641,7 @@
 
 <!-- INTERAKTIVES OVAL OFFICE -->
 <div id="oval-office-scene">
-    <div class="desk-hint-bar" id="desk-hint-text">Klicke auf den Papierstapel für Entscheidungen, das Telefon für Krisen oder die Statistik-Tafel für das Balkendiagramm</div>
+    <div class="desk-hint-bar" id="desk-hint-text">Klicke auf den Papierstapel für Ja/Nein-Entscheidungen, das Telefon für Krisen oder die Statistik-Tafel</div>
 
     <svg class="room-art" viewBox="0 0 1600 820" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -723,7 +734,7 @@
         <div class="hotspot-label">📊 Volksglück & Diagramm</div>
     </div>
 
-    <div class="desk-hotspot papers-ready" id="hotspot-papers" onclick="openDecisionsModal()" title="Papierstapel anklicken für Entscheidungen">
+    <div class="desk-hotspot papers-ready" id="hotspot-papers" onclick="openDecisionsModal()" title="Papierstapel anklicken für Ja/Nein-Entscheidungen">
         <span class="hotspot-badge" id="papers-badge">1/20</span>
         <svg width="114" height="76" viewBox="0 0 120 80">
             <polygon points="15,58 95,48 112,66 28,76" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
@@ -733,7 +744,7 @@
             <line x1="32" y1="51" x2="82" y2="45" stroke="#64748b" stroke-width="2.5"/>
             <circle cx="85" cy="49" r="6" fill="#eab308" stroke="#92400e" stroke-width="1.5"/>
         </svg>
-        <div class="hotspot-label">📄 Papierstapel</div>
+        <div class="hotspot-label">📄 Papierstapel (Ja / Nein)</div>
     </div>
 
     <div class="desk-hotspot" id="hotspot-exec" onclick="openExecModal()" title="Exekutivbefehle & Ansprachen">
@@ -794,18 +805,18 @@
     </div>
 </div>
 
-<!-- MODAL 1: PAPIERSTAPEL (ENTSCHEIDUNGEN) -->
+<!-- MODAL 1: PAPIERSTAPEL (JA / NEIN ENTSCHEIDUNGEN) -->
 <div class="modal-backdrop" id="decisions-modal" onclick="closeModalOnBackdrop(event, 'decisions-modal')">
     <div class="modal-box">
         <div class="modal-header">
             <div>
                 <span class="progress-note" id="decision-badge">Jahr 1 — Entscheidung 1 von 20</span>
                 <span class="eco-badge" id="category-badge" style="display:none;">Ökosystem & Umwelt</span>
-                <h2 id="event-title">Politische Entscheidung</h2>
+                <h2 id="event-title">Politische Vorlage (Ja / Nein)</h2>
             </div>
             <button class="close-modal-btn" onclick="closeModal('decisions-modal')">Zurück zum Schreibtisch ✕</button>
         </div>
-        <p id="event-desc" style="margin-top:0; color:#374151;">Deine Berater warten auf deine Unterschrift.</p>
+        <p id="event-desc" style="margin-top:0; color:#374151; font-size:0.95rem;">Entscheide mit <strong>Ja</strong> oder <strong>Nein</strong> über diese Vorlage auf deinem Schreibtisch.</p>
         <div class="grid" id="policy-choices"></div>
     </div>
 </div>
@@ -935,224 +946,218 @@ const WAR_SUPPORT_PROGRAMS = [
     }
 ];
 
+/* Jede Vorlage hat genau zwei Optionen: JA (Beschluss) und NEIN (Ablehnung) */
 const PRESIDENTIAL_EVENTS = [
-    { year: 1, title: "Jahr 1: Konjunkturpaket & Steuerpolitik", desc: "Ökonomen warnen vor nachlassendem Wachstum. Jede Haushaltsentscheidung hat langfristige Folgen.", options: [
-        {
-            label: "Infrastruktur- & Arbeitsplatzgesetz verabschieden",
-            effectText: "+8% Zustimmung, +8 Wirtschaft, +10 Infrastruktur, -3 Ökosystem, -4% Kongress, +0,8% Inflation, +$1,8 Bio. Schulden",
-            rippleLabel: "Folgewirkung: Bau-Boom (+4 Wirtschaft, -3% Zustimmung durch Baustellenstaus)",
-            ripplePositive: true,
-            app: 8, econ: 8, infra: 10, eco: -3, cong: -4, infl: 0.8, debt: 1.8, popGrowth: 1.8,
-            delayed: { delay: 4, msg: "FOLGEWIRKUNG (Infrastrukturgesetz): Fertige Verkehrsprojekte steigern die Produktivität (+4 Wirtschaft), doch Pendler klagen über Staus (-3% Zustimmung).", effects: { econ: 4, app: -3 } }
-        },
-        {
-            label: "Breite Steuersenkungen durchsetzen",
-            effectText: "+4% Zustimmung, +12 Wirtschaft, -4 Infrastruktur, +3% Kongress, +1,2% Inflation, +$2,2 Bio. Schulden",
-            rippleLabel: "Folgewirkung: Überhitzte Nachfrage (+1,1% Inflation, -4% Zustimmung)",
-            ripplePositive: false,
-            app: 4, econ: 12, infra: -4, cong: 3, infl: 1.2, debt: 2.2, popGrowth: 1.6,
-            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Steuersenkungen): Stark steigender Konsum treibt die Preise nach oben (+1,1% Inflation, -4% Zustimmung).", effects: { infl: 1.1, app: -4 } }
-        },
-        {
-            label: "Fokus auf Schuldenabbau legen",
-            effectText: "-6% Zustimmung, -4 Wirtschaft, -4 Gesundheit, +5% Kongress, -0,9% Inflation, -$0,5 Bio. Schulden",
-            rippleLabel: "Folgewirkung: Vertrauen der Anleihemärkte (+4 Wirtschaft, -0,4% Inflation)",
-            ripplePositive: true,
-            app: -6, econ: -4, health: -4, cong: 5, infl: -0.9, debt: -0.5, popGrowth: 1.2,
-            delayed: { delay: 4, msg: "FOLGEWIRKUNG (Schuldenabbau): Niedrigere Zinskosten stabilisieren den Markt (+4 Wirtschaft, -0,4% Inflation).", effects: { econ: 4, infl: -0.4 } }
-        }
-    ]},
-    { year: 2, title: "Jahr 2: Gesundheitswesen & Bevölkerungswohl", desc: "Steigende Gesundheitskosten belasten Arbeitnehmerfamilien und Kliniken.", options: [
-        {
-            label: "Öffentliche Gesundheitszuschüsse ausbauen",
-            effectText: "+9% Zustimmung, -3 Wirtschaft, +12 Gesundheit, -5% Kongress, +0,6% Inflation, +$1,5 Bio. Schulden, +2,2 Mio. Einw.",
-            rippleLabel: "Folgewirkung: Gesündere Erwerbsbevölkerung (+3 Wirtschaft, +2% Zustimmung)",
-            ripplePositive: true,
-            app: 9, econ: -3, health: 12, cong: -5, infl: 0.6, debt: 1.5, popGrowth: 2.2,
-            delayed: { delay: 4, msg: "FOLGEWIRKUNG (Gesundheitsausbau): Weniger Klinikpleiten entlasten Haushalte (+3 Wirtschaft, +2% Zustimmung).", effects: { econ: 3, app: 2 } }
-        },
-        {
-            label: "Versicherungsmärkte deregulieren",
-            effectText: "-2% Zustimmung, +6 Wirtschaft, -7 Gesundheit, +4% Kongress, +$0,2 Bio. Schulden",
-            rippleLabel: "Folgewirkung: Empörung über abgelehnte Leistungen (-5% Zustimmung, -4 Gesundheit)",
-            ripplePositive: false,
-            app: -2, econ: 6, health: -7, cong: 4, debt: 0.2, popGrowth: 1.4,
-            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Deregulierung): Berichte über verweigerte Behandlungen sorgen für Unmut (-5% Zustimmung, -4 Gesundheit).", effects: { app: -5, health: -4 } }
-        },
-        {
-            label: "Höchstpreise für Medikamente festlegen",
-            effectText: "+6% Zustimmung, +1 Wirtschaft, +5 Gesundheit, +2% Kongress, -0,3% Inflation, +$0,4 Bio. Schulden",
-            rippleLabel: "Folgewirkung: Dämpfender Effekt auf Pharma-Forschung (-3 Wirtschaft)",
-            ripplePositive: false,
-            app: 6, econ: 1, health: 5, cong: 2, infl: -0.3, debt: 0.4, popGrowth: 1.7,
-            delayed: { delay: 4, msg: "FOLGEWIRKUNG (Preisdeckel): Einige Pharmafirmen verlagern klinische Studien ins Ausland (-3 Wirtschaft).", effects: { econ: -3 } }
-        }
-    ]},
-    { year: 3, title: "Jahr 3: Energie- & Welthandelskrise", desc: "Globale Lieferketten sind angespannt und Energiepreise schwanken stark.", options: [
-        {
-            label: "In heimische Grün- & Kernenergie investieren",
-            effectText: "+5% Zustimmung, +5 Wirtschaft, +10 Infrastruktur, +8 Ökosystem, -3% Kongress, +$1,4 Bio. Schulden",
-            rippleLabel: "Folgewirkung: Sauberere Luft & sinkende Strompreise (-0,6% Inflation, +3 Ökosystem)",
-            ripplePositive: true,
-            app: 5, econ: 5, infra: 10, eco: 8, cong: -3, debt: 1.4, popGrowth: 1.6,
-            delayed: { delay: 4, msg: "FOLGEWIRKUNG (Sauberes Stromnetz): Neue Anlagen gehen ans Netz und senken Stromkosten (-0,6% Inflation, +3 Ökosystem).", effects: { infl: -0.6, eco: 3 } }
-        },
-        {
-            label: "Heimische Öl- und Gasförderung maximieren",
-            effectText: "+3% Zustimmung, +9 Wirtschaft, -5 Gesundheit, -9 Ökosystem, +4% Kongress, -0,5% Inflation, +$0,3 Bio. Schulden",
-            rippleLabel: "Folgewirkung: Umwelt- und Luftbelastung (-4% Zustimmung, -5 Ökosystem)",
-            ripplePositive: false,
-            app: 3, econ: 9, health: -5, eco: -9, cong: 4, infl: -0.5, debt: 0.3, popGrowth: 1.5,
-            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Förderboom): Methanlecks und Lebensraumzerstörung lösen Proteste aus (-4% Zustimmung, -5 Ökosystem).", effects: { app: -4, eco: -5 } }
-        },
-        {
-            label: "Strenge Schutzzölle verhängen",
-            effectText: "-4% Zustimmung, -5 Wirtschaft, +4 Sicherheit, +2% Kongress, +1,1% Inflation, -$0,3 Bio. Schulden",
-            rippleLabel: "Folgewirkung: Gegenzölle auf Agrarexporte (-4 Wirtschaft, -3% Zustimmung)",
-            ripplePositive: false,
-            app: -4, econ: -5, sec: 4, cong: 2, infl: 1.1, debt: -0.3, popGrowth: 1.1,
-            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Schutzzölle): Handelspartner belegen US-Exporte mit Gegenzöllen (-4 Wirtschaft, -3% Zustimmung).", effects: { econ: -4, app: -3 } }
-        }
-    ]},
-    { year: 4, title: "Jahr 4: Zuwanderung & Arbeitsmarkt", desc: "Unternehmen melden Fachkräftemangel, während Grenzstaaten Maßnahmen fordern.", options: [
-        {
-            label: "Arbeits- und Familienvisa ausweiten",
-            effectText: "+2% Zustimmung, +8 Wirtschaft, -5 Sicherheit, -4% Kongress, -0,4% Inflation, +3,2 Mio. Einw.",
-            rippleLabel: "Folgewirkung: Wohnungsmarkt-Engpässe in Städten (-4% Zustimmung, -4 Infrastruktur)",
-            ripplePositive: false,
-            app: 2, econ: 8, sec: -5, cong: -4, infl: -0.4, debt: 0.5, popGrowth: 3.2,
-            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Visa-Ausweitung): Rasches Wachstum belastet Schulen und Nahverkehr (-4% Zustimmung, -4 Infrastruktur).", effects: { app: -4, infra: -4 } }
-        },
-        {
-            label: "Grenzschutz-Mittel stark erhöhen",
-            effectText: "+5% Zustimmung, +1 Wirtschaft, +10 Sicherheit, -3 Ökosystem, +4% Kongress, +$0,8 Bio. Schulden",
-            rippleLabel: "Folgewirkung: Saisonale Arbeitskräfteknappheit (-3 Wirtschaft, +0,4% Inflation)",
-            ripplePositive: false,
-            app: 5, econ: 1, sec: 10, eco: -3, cong: 4, debt: 0.8, popGrowth: 1.0,
-            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Grenzschärfung): Fehlende Saisonkräfte verteuern Lebensmittel (-3 Wirtschaft, +0,4% Inflation).", effects: { econ: -3, infl: 0.4 } }
-        },
-        {
-            label: "Überparteilichen Kompromiss schmieden",
-            effectText: "+7% Zustimmung, +6 Wirtschaft, +5 Sicherheit, +6% Kongress, +$0,9 Bio. Schulden, +2,1 Mio. Einw.",
-            rippleLabel: "Folgewirkung: Stetiges Arbeitskräftewachstum (+2 Wirtschaft, +2% Kongress)",
-            ripplePositive: true,
-            app: 7, econ: 6, sec: 5, cong: 6, debt: 0.9, popGrowth: 2.1,
-            delayed: { delay: 4, msg: "FOLGEWIRKUNG (Kompromissreform): Geordnete Verfahren mildern Engpässe (+2 Wirtschaft, +2% Kongress).", effects: { econ: 2, cong: 2 } }
-        }
-    ]},
-    { year: 5, title: "Jahr 5 (2. Amtszeit): Künstliche Intelligenz & Automatisierung", desc: "Schnelle KI-Einführung steigert die Produktivität, verändert aber Berufsbilder.", options: [
-        {
-            label: "Nationale Umschulungs- & Tech-Programme starten",
-            effectText: "+7% Zustimmung, +6 Wirtschaft, +4 Sicherheit, -2% Kongress, +$1,1 Bio. Schulden",
-            rippleLabel: "Folgewirkung: Gut qualifizierte Fachkräfte (+4 Wirtschaft)",
-            ripplePositive: true,
-            app: 7, econ: 6, sec: 4, cong: -2, debt: 1.1, popGrowth: 1.7,
-            delayed: { delay: 4, msg: "FOLGEWIRKUNG (KI-Umschulung): Beschäftigte wechseln erfolgreich in moderne Tech-Berufe (+4 Wirtschaft).", effects: { econ: 4 } }
-        },
-        {
-            label: "Leichte Regulierung für schnelles Wachstum",
-            effectText: "-3% Zustimmung, +14 Wirtschaft, -6 Sicherheit, -4 Ökosystem, +5% Kongress, +$0,1 Bio. Schulden",
-            rippleLabel: "Folgewirkung: Strombedarf von Rechenzentren & Stellenabbau (-6% Zustimmung, -4 Ökosystem)",
-            ripplePositive: false,
-            app: -3, econ: 14, sec: -6, eco: -4, cong: 5, debt: 0.1, popGrowth: 1.5,
-            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Ungebremste KI): Hoher Wasser-/Stromverbrauch und Entlassungen sorgen für Unmut (-6% Zustimmung, -4 Ökosystem).", effects: { app: -6, eco: -4 } }
-        },
-        {
-            label: "Automatisierungssteuer für Bürgerdividende",
-            effectText: "+10% Zustimmung, -6 Wirtschaft, -6% Kongress, +0,9% Inflation, +$1,6 Bio. Schulden",
-            rippleLabel: "Folgewirkung: Kapitalabfluss & Preisdruck (-4 Wirtschaft, +0,5% Inflation)",
-            ripplePositive: false,
-            app: 10, econ: -6, cong: -6, infl: 0.9, debt: 1.6, popGrowth: 2.0,
-            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Automatisierungssteuer): Einige Tech-Labore wandern ab und Auszahlungen heizen Preise an (-4 Wirtschaft, +0,5% Inflation).", effects: { econ: -4, infl: 0.5 } }
-        }
-    ]},
-    { year: 6, title: "Jahr 6 (2. Amtszeit): Wohnraum- & Mietkrise", desc: "Immobilienpreise und Mieten haben in vielen Großstädten Rekordstände erreicht.", options: [
-        {
-            label: "Bundesweite Zuschüsse für Erstkäufer",
-            effectText: "+8% Zustimmung, +2 Wirtschaft, -3% Kongress, +0,8% Inflation, +$1,3 Bio. Schulden, +2,0 Mio. Einw.",
-            rippleLabel: "Folgewirkung: Steigende Preise bei knappem Angebot (-4% Zustimmung, +0,6% Inflation)",
-            ripplePositive: false,
-            app: 8, econ: 2, cong: -3, infl: 0.8, debt: 1.3, popGrowth: 2.0,
-            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Kaufzuschüsse): Mehr Kaufkraft trifft auf wenig Wohnraum und treibt Mieten weiter hoch (-4% Zustimmung, +0,6% Inflation).", effects: { app: -4, infl: 0.6 } }
-        },
-        {
-            label: "Bundesstaaten für Baurechts- und Flächenreformen belohnen",
-            effectText: "+4% Zustimmung, +8 Wirtschaft, +6 Infrastruktur, +2 Ökosystem, +4% Kongress, -0,4% Inflation, +$0,3 Bio. Schulden",
-            rippleLabel: "Folgewirkung: Mehr Wohnungen dämpfen Mieten (-0,5% Inflation, +3% Zustimmung)",
-            ripplePositive: true,
-            app: 4, econ: 8, infra: 6, eco: 2, cong: 4, infl: -0.4, debt: 0.3, popGrowth: 1.8,
-            delayed: { delay: 4, msg: "FOLGEWIRKUNG (Baurechtsreform): Neue Wohnungen an Bahnlinien entspannen den Mietmarkt (-0,5% Inflation, +3% Zustimmung).", effects: { infl: -0.5, app: 3 } }
-        },
-        {
-            label: "Wohnungsmarkt den freien Kräften überlassen",
-            effectText: "-7% Zustimmung, +3 Wirtschaft, -4 Gesundheit, +2% Kongress, $0 Bio. Schulden",
-            rippleLabel: "Folgewirkung: Zunehmende Wohnungslosigkeit (-5% Zustimmung, -4 Gesundheit)",
-            ripplePositive: false,
-            app: -7, econ: 3, health: -4, cong: 2, debt: 0.0, popGrowth: 1.2,
-            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Untätigkeit am Wohnungsmarkt): Soziale Spannungen in Ballungsräumen wachsen (-5% Zustimmung, -4 Gesundheit).", effects: { app: -5, health: -4 } }
-        }
-    ]},
-    { year: 7, title: "Jahr 7 (2. Amtszeit): Altersvorsorge & Krankenversicherung", desc: "Eine alternde Gesellschaft stellt die langfristige Finanzierung der Sozialsysteme vor Herausforderungen.", options: [
-        {
-            label: "Beiträge für Spitzenverdiener erhöhen",
-            effectText: "+5% Zustimmung, -4 Wirtschaft, +4 Gesundheit, -4% Kongress, -$0,8 Bio. Schulden",
-            rippleLabel: "Folgewirkung: Systemfinanzierung gestärkt (+3% Zustimmung)",
-            ripplePositive: true,
-            app: 5, econ: -4, health: 4, cong: -4, debt: -0.8, popGrowth: 1.5,
-            delayed: { delay: 4, msg: "FOLGEWIRKUNG (Beitragsanpassung): Langfristige Finanzierung der Alters- und Gesundheitskassen verbessert (+3% Zustimmung).", effects: { app: 3 } }
-        },
-        {
-            label: "Eintrittsalter schrittweise anheben",
-            effectText: "-9% Zustimmung, +5 Wirtschaft, -5 Gesundheit, +3% Kongress, -$1,2 Bio. Schulden",
-            rippleLabel: "Folgewirkung: Proteste älterer Wähler (-4% Zustimmung, -3% Kongress)",
-            ripplePositive: false,
-            app: -9, econ: 5, health: -5, cong: 3, debt: -1.2, popGrowth: 1.3,
-            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Altersgrenze): Demonstrationen von Seniorenverbänden setzen die Regierung unter Druck (-4% Zustimmung, -3% Kongress).", effects: { app: -4, cong: -3 } }
-        },
-        {
-            label: "Leistungen über Kredite sichern",
-            effectText: "+7% Zustimmung, +1 Wirtschaft, +2 Gesundheit, +2% Kongress, +0,7% Inflation, +$2,4 Bio. Schulden",
-            rippleLabel: "Folgewirkung: Schlechterer Schuldenausblick (-4 Wirtschaft, +0,5% Inflation)",
-            ripplePositive: false,
-            app: 7, econ: 1, health: 2, cong: 2, infl: 0.7, debt: 2.4, popGrowth: 1.7,
-            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Kreditfinanzierung): Ratingagenturen mahnen höhere Verschuldung an (-4 Wirtschaft, +0,5% Inflation).", effects: { econ: -4, infl: 0.5 } }
-        }
-    ]},
-    { year: 8, title: "Jahr 8 (2. Amtszeit): Raumfahrt, Wissenschaft & Vermächtnis", desc: "Dein letztes Amtsjahr: Wähle ein historisches Zukunftsprojekt.", options: [
-        {
-            label: "Mondbasis & Tiefraum-Programm starten",
-            effectText: "+9% Zustimmung, +7 Wirtschaft, +6 Sicherheit, +4% Kongress, +$1,2 Bio. Schulden",
-            rippleLabel: "Folgewirkung: Technologie-Impulse aus der Raumfahrt (+3 Wirtschaft, +3% Zustimmung)",
-            ripplePositive: true,
-            app: 9, econ: 7, sec: 6, cong: 4, debt: 1.2, popGrowth: 1.8,
-            delayed: { delay: 2, msg: "FOLGEWIRKUNG (Mondbasis): Erfolgreiche Missionen begeistern die Öffentlichkeit (+3 Wirtschaft, +3% Zustimmung).", effects: { app: 3, econ: 3 } }
-        },
-        {
-            label: "Historische Schuldenbremse beschließen",
-            effectText: "+4% Zustimmung, -2 Wirtschaft, -4 Infrastruktur, +6% Kongress, -0,8% Inflation, -$2,0 Bio. Schulden",
-            rippleLabel: "Folgewirkung: Zinsentlastung für Investitionen (+4 Wirtschaft)",
-            ripplePositive: true,
-            app: 4, econ: -2, infra: -4, cong: 6, infl: -0.8, debt: -2.0, popGrowth: 1.4,
-            delayed: { delay: 2, msg: "FOLGEWIRKUNG (Schuldenbremse): Sinkende Renditen erleichtern Investitionen (+4 Wirtschaft).", effects: { econ: 4 } }
-        },
-        {
-            label: "Sauberes Wasser, Renaturierung & modernes Stromnetz",
-            effectText: "+8% Zustimmung, +6 Wirtschaft, +8 Gesundheit, +10 Infrastruktur, +12 Ökosystem, +3% Kongress, +$1,4 Bio. Schulden, +1,9 Mio. Einw.",
-            rippleLabel: "Folgewirkung: Robuste Natur & ausfallsichere Netze (+3% Zustimmung, +4 Ökosystem)",
-            ripplePositive: true,
-            app: 8, econ: 6, health: 8, infra: 10, eco: 12, cong: 3, debt: 1.4, popGrowth: 1.9,
-            delayed: { delay: 2, msg: "FOLGEWIRKUNG (Grünes Netz & Renaturierung): Renaturierte Flüsse und moderne Netze trotzen Extremwetter (+3% Zustimmung, +4 Ökosystem).", effects: { app: 3, eco: 4 } }
-        }
-    ]}
+    {
+        year: 1,
+        title: "Jahr 1: Großes Infrastruktur- & Arbeitsplatzgesetz",
+        desc: "Soll das Infrastruktur- und Arbeitsplatzpaket für Straßen, Brücken und Bauprojekte verabschiedet werden?",
+        options: [
+            {
+                verdict: "JA",
+                label: "Ja – Infrastrukturgesetz beschließen",
+                effectText: "+8% Zustimmung, +8 Wirtschaft, +10 Infrastruktur, -3 Ökosystem, -4% Kongress, +0,8% Inflation, +$1,8 Bio. Schulden",
+                rippleLabel: "Folgewirkung: Bau-Boom (+4 Wirtschaft, -3% Zustimmung durch Baustellenstaus)",
+                ripplePositive: true,
+                app: 8, econ: 8, infra: 10, eco: -3, cong: -4, infl: 0.8, debt: 1.8, popGrowth: 1.8,
+                delayed: { delay: 4, msg: "FOLGEWIRKUNG (Infrastrukturgesetz): Fertige Verkehrsprojekte steigern die Produktivität (+4 Wirtschaft), doch Pendler klagen über Staus (-3% Zustimmung).", effects: { econ: 4, app: -3 } }
+            },
+            {
+                verdict: "NEIN",
+                label: "Nein – Gesetz ablehnen & Haushalt schonen",
+                effectText: "-4% Zustimmung, -3 Wirtschaft, -4 Infrastruktur, +3% Kongress, -0,3% Inflation, -$0,4 Bio. Schulden",
+                rippleLabel: "Folgewirkung: Verzögerte Sanierungen bremsen den Güterverkehr (-2 Wirtschaft)",
+                ripplePositive: false,
+                app: -4, econ: -3, infra: -4, cong: 3, infl: -0.3, debt: -0.4, popGrowth: 1.2,
+                delayed: { delay: 3, msg: "FOLGEWIRKUNG (Abgelehntes Infrastrukturgesetz): Aufgeschobene Sanierungen bremsen die Logistik (-2 Wirtschaft).", effects: { econ: -2 } }
+            }
+        ]
+    },
+    {
+        year: 2,
+        title: "Jahr 2: Ausbau öffentlicher Gesundheitszuschüsse",
+        desc: "Sollen die Zuschüsse für Krankenhäuser und erschwingliche Krankenversicherungen ausgeweitet werden?",
+        options: [
+            {
+                verdict: "JA",
+                label: "Ja – Gesundheitszuschüsse ausbauen",
+                effectText: "+9% Zustimmung, -3 Wirtschaft, +12 Gesundheit, -5% Kongress, +0,6% Inflation, +$1,5 Bio. Schulden, +2,2 Mio. Einw.",
+                rippleLabel: "Folgewirkung: Gesündere Erwerbsbevölkerung (+3 Wirtschaft, +2% Zustimmung)",
+                ripplePositive: true,
+                app: 9, econ: -3, health: 12, cong: -5, infl: 0.6, debt: 1.5, popGrowth: 2.2,
+                delayed: { delay: 4, msg: "FOLGEWIRKUNG (Gesundheitsausbau): Weniger Klinikpleiten entlasten Haushalte (+3 Wirtschaft, +2% Zustimmung).", effects: { econ: 3, app: 2 } }
+            },
+            {
+                verdict: "NEIN",
+                label: "Nein – Ausweitung ablehnen",
+                effectText: "-5% Zustimmung, +3 Wirtschaft, -6 Gesundheit, +4% Kongress, -$0,2 Bio. Schulden",
+                rippleLabel: "Folgewirkung: Höhere Belastung der Notaufnahmen (-4 Gesundheit, -3% Zustimmung)",
+                ripplePositive: false,
+                app: -5, econ: 3, health: -6, cong: 4, debt: -0.2, popGrowth: 1.3,
+                delayed: { delay: 3, msg: "FOLGEWIRKUNG (Keine Gesundheitszuschüsse): Überlastete Kliniken sorgen für Unmut (-4 Gesundheit, -3% Zustimmung).", effects: { health: -4, app: -3 } }
+            }
+        ]
+    },
+    {
+        year: 3,
+        title: "Jahr 3: Nationale Grün- & Kernenergie-Offensive",
+        desc: "Soll ein großes Investitionsprogramm für sauberen Strom, Speicher und moderne Netze gestartet werden?",
+        options: [
+            {
+                verdict: "JA",
+                label: "Ja – Grün- & Kernenergie-Offensive starten",
+                effectText: "+5% Zustimmung, +5 Wirtschaft, +10 Infrastruktur, +8 Ökosystem, -3% Kongress, +$1,4 Bio. Schulden",
+                rippleLabel: "Folgewirkung: Sauberere Luft & sinkende Strompreise (-0,6% Inflation, +3 Ökosystem)",
+                ripplePositive: true,
+                app: 5, econ: 5, infra: 10, eco: 8, cong: -3, debt: 1.4, popGrowth: 1.6,
+                delayed: { delay: 4, msg: "FOLGEWIRKUNG (Sauberes Stromnetz): Neue Anlagen gehen ans Netz und senken Stromkosten (-0,6% Inflation, +3 Ökosystem).", effects: { infl: -0.6, eco: 3 } }
+            },
+            {
+                verdict: "NEIN",
+                label: "Nein – Programm ablehnen",
+                effectText: "-3% Zustimmung, +3 Wirtschaft, -4 Infrastruktur, -6 Ökosystem, +3% Kongress, -$0,3 Bio. Schulden",
+                rippleLabel: "Folgewirkung: Stärkere Abhängigkeit von fossilen Brennstoffen (-4 Ökosystem, +0,3% Inflation)",
+                ripplePositive: false,
+                app: -3, econ: 3, infra: -4, eco: -6, cong: 3, infl: 0.3, debt: -0.3, popGrowth: 1.4,
+                delayed: { delay: 3, msg: "FOLGEWIRKUNG (Ohne Energie-Offensive): Fossile Preisschwankungen belasten Umwelt und Preise (-4 Ökosystem, +0,3% Inflation).", effects: { eco: -4, infl: 0.3 } }
+            }
+        ]
+    },
+    {
+        year: 4,
+        title: "Jahr 4: Überparteiliche Arbeitsmarkt- & Visareform",
+        desc: "Soll der überparteiliche Kompromiss für gezielte Fachkräftevisa und Grenzmodernisierung angenommen werden?",
+        options: [
+            {
+                verdict: "JA",
+                label: "Ja – Kompromissreform annehmen",
+                effectText: "+7% Zustimmung, +6 Wirtschaft, +5 Sicherheit, +6% Kongress, +$0,9 Bio. Schulden, +2,1 Mio. Einw.",
+                rippleLabel: "Folgewirkung: Stetiges Arbeitskräftewachstum (+2 Wirtschaft, +2% Kongress)",
+                ripplePositive: true,
+                app: 7, econ: 6, sec: 5, cong: 6, debt: 0.9, popGrowth: 2.1,
+                delayed: { delay: 4, msg: "FOLGEWIRKUNG (Kompromissreform): Geordnete Verfahren mildern Engpässe (+2 Wirtschaft, +2% Kongress).", effects: { econ: 2, cong: 2 } }
+            },
+            {
+                verdict: "NEIN",
+                label: "Nein – Kompromiss ablehnen",
+                effectText: "-5% Zustimmung, -3 Wirtschaft, -3 Sicherheit, -4% Kongress",
+                rippleLabel: "Folgewirkung: Anhaltender Fachkräftemangel (+0,4% Inflation)",
+                ripplePositive: false,
+                app: -5, econ: -3, sec: -3, cong: -4, infl: 0.4, popGrowth: 1.1,
+                delayed: { delay: 3, msg: "FOLGEWIRKUNG (Abgelehnte Reform): Unbesetzte Stellen treiben Lohn- und Dienstleistungskosten (+0,4% Inflation).", effects: { infl: 0.4 } }
+            }
+        ]
+    },
+    {
+        year: 5,
+        title: "Jahr 5 (2. Amtszeit): Nationales KI-Umschulungsprogramm",
+        desc: "Soll der Bund ein milliardenschweres Umschulungs- und Tech-Zukunftsprogramm für Arbeitnehmer finanzieren?",
+        options: [
+            {
+                verdict: "JA",
+                label: "Ja – KI-Umschulungsprogramm starten",
+                effectText: "+7% Zustimmung, +6 Wirtschaft, +4 Sicherheit, -2% Kongress, +$1,1 Bio. Schulden",
+                rippleLabel: "Folgewirkung: Gut qualifizierte Fachkräfte (+4 Wirtschaft)",
+                ripplePositive: true,
+                app: 7, econ: 6, sec: 4, cong: -2, debt: 1.1, popGrowth: 1.7,
+                delayed: { delay: 4, msg: "FOLGEWIRKUNG (KI-Umschulung): Beschäftigte wechseln erfolgreich in moderne Tech-Berufe (+4 Wirtschaft).", effects: { econ: 4 } }
+            },
+            {
+                verdict: "NEIN",
+                label: "Nein – Programm ablehnen",
+                effectText: "-4% Zustimmung, +2 Wirtschaft, -3 Sicherheit, +3% Kongress, -$0,2 Bio. Schulden",
+                rippleLabel: "Folgewirkung: Strukturelle Anpassungsprobleme bei Beschäftigten (-4% Zustimmung)",
+                ripplePositive: false,
+                app: -4, econ: 2, sec: -3, cong: 3, debt: -0.2, popGrowth: 1.4,
+                delayed: { delay: 3, msg: "FOLGEWIRKUNG (Ohne KI-Umschulung): Viele Beschäftigte fühlen sich abgehängt (-4% Zustimmung).", effects: { app: -4 } }
+            }
+        ]
+    },
+    {
+        year: 6,
+        title: "Jahr 6 (2. Amtszeit): Bundesförderung für Wohnungsbau & Baurecht",
+        desc: "Sollen Kommunen mit schnellen Baurechtsreformen gezielt Wohnungsbau-Fördermittel erhalten?",
+        options: [
+            {
+                verdict: "JA",
+                label: "Ja – Wohnungsbau-Förderung beschließen",
+                effectText: "+4% Zustimmung, +8 Wirtschaft, +6 Infrastruktur, +2 Ökosystem, +4% Kongress, -0,4% Inflation, +$0,3 Bio. Schulden",
+                rippleLabel: "Folgewirkung: Mehr Wohnungen dämpfen Mieten (-0,5% Inflation, +3% Zustimmung)",
+                ripplePositive: true,
+                app: 4, econ: 8, infra: 6, eco: 2, cong: 4, infl: -0.4, debt: 0.3, popGrowth: 1.8,
+                delayed: { delay: 4, msg: "FOLGEWIRKUNG (Baurechtsreform): Neue Wohnungen an Bahnlinien entspannen den Mietmarkt (-0,5% Inflation, +3% Zustimmung).", effects: { infl: -0.5, app: 3 } }
+            },
+            {
+                verdict: "NEIN",
+                label: "Nein – Förderung ablehnen",
+                effectText: "-5% Zustimmung, -2 Wirtschaft, -3 Infrastruktur, -2% Kongress, +0,5% Inflation",
+                rippleLabel: "Folgewirkung: Steigende Mieten belasten Haushalte (+0,4% Inflation, -3% Zustimmung)",
+                ripplePositive: false,
+                app: -5, econ: -2, infra: -3, cong: -2, infl: 0.5, popGrowth: 1.3,
+                delayed: { delay: 3, msg: "FOLGEWIRKUNG (Wohnungsmangel): Knapper Wohnraum verteuert das Leben in Städten (+0,4% Inflation, -3% Zustimmung).", effects: { infl: 0.4, app: -3 } }
+            }
+        ]
+    },
+    {
+        year: 7,
+        title: "Jahr 7 (2. Amtszeit): Höhere Beiträge für Spitzenverdiener zur Altersvorsorge",
+        desc: "Sollen Spitzenverdiener stärker zur langfristigen Finanzierung der Alters- und Gesundheitskassen beitragen?",
+        options: [
+            {
+                verdict: "JA",
+                label: "Ja – Beitragserhöhung für Spitzenverdiener",
+                effectText: "+5% Zustimmung, -4 Wirtschaft, +4 Gesundheit, -4% Kongress, -$0,8 Bio. Schulden",
+                rippleLabel: "Folgewirkung: Systemfinanzierung gestärkt (+3% Zustimmung)",
+                ripplePositive: true,
+                app: 5, econ: -4, health: 4, cong: -4, debt: -0.8, popGrowth: 1.5,
+                delayed: { delay: 4, msg: "FOLGEWIRKUNG (Beitragsanpassung): Langfristige Finanzierung der Alters- und Gesundheitskassen verbessert (+3% Zustimmung).", effects: { app: 3 } }
+            },
+            {
+                verdict: "NEIN",
+                label: "Nein – Beitragserhöhung ablehnen",
+                effectText: "-5% Zustimmung, +3 Wirtschaft, -4 Gesundheit, +4% Kongress, +$0,6 Bio. Schulden",
+                rippleLabel: "Folgewirkung: Langfristige Finanzierungslücke bei Sozialkassen (-4 Gesundheit)",
+                ripplePositive: false,
+                app: -5, econ: 3, health: -4, cong: 4, debt: 0.6, popGrowth: 1.3,
+                delayed: { delay: 3, msg: "FOLGEWIRKUNG (Keine Beitragserhöhung): Engpässe bei Pflege und Vorsorge sorgen für Kritik (-4 Gesundheit).", effects: { health: -4 } }
+            }
+        ]
+    },
+    {
+        year: 8,
+        title: "Jahr 8 (2. Amtszeit): Sauberes Wasser, Renaturierung & modernes Stromnetz",
+        desc: "Soll zum Abschluss der Amtszeit das große Zukunftsprogramm für sauberes Wasser, Renaturierung und Stromnetze starten?",
+        options: [
+            {
+                verdict: "JA",
+                label: "Ja – Zukunftsprogramm beschließen",
+                effectText: "+8% Zustimmung, +6 Wirtschaft, +8 Gesundheit, +10 Infrastruktur, +12 Ökosystem, +3% Kongress, +$1,4 Bio. Schulden, +1,9 Mio. Einw.",
+                rippleLabel: "Folgewirkung: Robuste Natur & ausfallsichere Netze (+3% Zustimmung, +4 Ökosystem)",
+                ripplePositive: true,
+                app: 8, econ: 6, health: 8, infra: 10, eco: 12, cong: 3, debt: 1.4, popGrowth: 1.9,
+                delayed: { delay: 2, msg: "FOLGEWIRKUNG (Grünes Netz & Renaturierung): Renaturierte Flüsse und moderne Netze trotzen Extremwetter (+3% Zustimmung, +4 Ökosystem).", effects: { app: 3, eco: 4 } }
+            },
+            {
+                verdict: "NEIN",
+                label: "Nein – Programm ablehnen",
+                effectText: "-4% Zustimmung, -2 Wirtschaft, -5 Infrastruktur, -6 Ökosystem, +3% Kongress, -$0,5 Bio. Schulden",
+                rippleLabel: "Folgewirkung: Ausbleibende Modernisierung bei Netzen & Gewässern (-4 Ökosystem)",
+                ripplePositive: false,
+                app: -4, econ: -2, infra: -5, eco: -6, cong: 3, debt: -0.5, popGrowth: 1.4,
+                delayed: { delay: 2, msg: "FOLGEWIRKUNG (Abgelehntes Zukunftsprogramm): Alte Leitungen und ungeschützte Gewässer bleiben ein Risiko (-4 Ökosystem).", effects: { eco: -4 } }
+            }
+        ]
+    }
 ];
 
 const ECOSYSTEM_EVENTS = [
     {
         title: "Waldbrände & Waldschutz im Westen",
-        desc: "Hitzewellen und trockenes Unterholz bedrohen Millionen Hektar Wald und nahegelegene Gemeinden.",
+        desc: "Soll ein bundesweites Programm für Waldbrandvorsorge, Pflege und Aufforstung gestartet werden?",
         options: [
             {
-                label: "Kontrollierte Pflege & Aufforstungs-Korps finanzieren",
+                verdict: "JA",
+                label: "Ja – Waldbrandvorsorge & Aufforstung starten",
                 effectText: "+3% Zustimmung, +8 Ökosystem, +3 Gesundheit, -1 Wirtschaft, +$0,2 Bio. Schulden",
                 rippleLabel: "Folgewirkung: Gesunde Einzugsgebiete & Erholung (+4 Ökosystem)",
                 ripplePositive: true,
@@ -1160,21 +1165,23 @@ const ECOSYSTEM_EVENTS = [
                 delayed: { delay: 3, msg: "UMWELT-FOLGEWIRKUNG (Aufforstung): Gestärkte Wälder schützen vor Erosion und fördern Naturtourismus (+4 Ökosystem).", effects: { eco: 4 } }
             },
             {
-                label: "Brandgefährdete Wälder für Holzeinschlag öffnen",
-                effectText: "-3% Zustimmung, -8 Ökosystem, +3 Wirtschaft, +2% Kongress",
-                rippleLabel: "Folgewirkung: Bodenerosion & Flussbelastung (-5 Ökosystem, -2 Gesundheit)",
+                verdict: "NEIN",
+                label: "Nein – Programm ablehnen",
+                effectText: "-3% Zustimmung, -8 Ökosystem, -2 Gesundheit, +2% Kongress",
+                rippleLabel: "Folgewirkung: Höheres Brand- und Rauchrisiko in Sommermonaten (-5 Ökosystem, -2 Gesundheit)",
                 ripplePositive: false,
-                app: -3, eco: -8, econ: 3, cong: 2,
-                delayed: { delay: 3, msg: "UMWELT-FOLGEWIRKUNG (Kahlschlag): Starkregen spült Sedimente in Flüsse (-5 Ökosystem, -2 Gesundheit).", effects: { eco: -5, health: -2 } }
+                app: -3, eco: -8, health: -2, cong: 2,
+                delayed: { delay: 3, msg: "UMWELT-FOLGEWIRKUNG (Fehlende Vorsorge): Starke Rauchentwicklung belastet Regionen (-5 Ökosystem, -2 Gesundheit).", effects: { eco: -5, health: -2 } }
             }
         ]
     },
     {
-        title: "Rückgang der Bestäuber & Pestizidregeln",
-        desc: "Forschende warnen vor starkem Rückgang wilder Bienen und Schmetterlinge in Agrarregionen.",
+        title: "Schutz wilder Bestäuber & Pestizidgrenzwerte",
+        desc: "Sollen schädliche Pestizide begrenzt und Blühstreifen auf Ackerflächen gefördert werden?",
         options: [
             {
-                label: "Schädliche Pestizide begrenzen & Blühstreifen fördern",
+                verdict: "JA",
+                label: "Ja – Bestäuberschutz & Blühstreifen beschließen",
                 effectText: "+3% Zustimmung, +9 Ökosystem, -2 Wirtschaft, -2% Kongress, +0,2% Inflation",
                 rippleLabel: "Folgewirkung: Mehr Bestäuber stützen Ernten (+3 Wirtschaft, +3 Ökosystem)",
                 ripplePositive: true,
@@ -1182,7 +1189,8 @@ const ECOSYSTEM_EVENTS = [
                 delayed: { delay: 4, msg: "UMWELT-FOLGEWIRKUNG (Bestäuber-Erholung): Mehr Wildbienen verbessern Obst- und Ackererträge (+3 Wirtschaft, +3 Ökosystem).", effects: { econ: 3, eco: 3 } }
             },
             {
-                label: "Bestehende Regeln für schnelle Ertragssicherung halten",
+                verdict: "NEIN",
+                label: "Nein – Neue Grenzwerte ablehnen",
                 effectText: "-2% Zustimmung, -9 Ökosystem, +2 Wirtschaft, +2% Kongress",
                 rippleLabel: "Folgewirkung: Teurere Bestäubung für Obstbauern (-3 Wirtschaft, -3 Ökosystem)",
                 ripplePositive: false,
@@ -1192,11 +1200,12 @@ const ECOSYSTEM_EVENTS = [
         ]
     },
     {
-        title: "Nährstoffeintrag & sauerstoffarme Küstenzonen",
-        desc: "Überdüngung aus Flüssen führt zu sauerstoffarmen Zonen an der Küste und belastet die Fischerei.",
+        title: "Feuchtgebiete & Schutz vor sauerstoffarmen Küstenzonen",
+        desc: "Sollen Düngegrenzwerte und die Renaturierung von Feuchtgebieten zum Schutz der Küsten beschlossen werden?",
         options: [
             {
-                label: "Düngegrenzwerte durchsetzen & Feuchtgebiete renaturieren",
+                verdict: "JA",
+                label: "Ja – Küsten- & Feuchtgebietsschutz beschließen",
                 effectText: "+2% Zustimmung, +8 Ökosystem, +3 Gesundheit, -2 Wirtschaft, +$0,1 Bio. Schulden",
                 rippleLabel: "Folgewirkung: Erholung der Fischbestände (+3 Wirtschaft, +3 Ökosystem)",
                 ripplePositive: true,
@@ -1204,7 +1213,8 @@ const ECOSYSTEM_EVENTS = [
                 delayed: { delay: 4, msg: "UMWELT-FOLGEWIRKUNG (Feuchtgebiete): Natürliche Filter verkleinern die Problemzone und stärken die Fischerei (+3 Wirtschaft, +3 Ökosystem).", effects: { econ: 3, eco: 3 } }
             },
             {
-                label: "Auf freiwillige Branchenleitlinien setzen",
+                verdict: "NEIN",
+                label: "Nein – Maßnahmen ablehnen",
                 effectText: "-2% Zustimmung, -7 Ökosystem, +1 Wirtschaft, +2% Kongress",
                 rippleLabel: "Folgewirkung: Algenblüten beeinträchtigen Küsten (-3% Zustimmung, -3 Gesundheit)",
                 ripplePositive: false,
@@ -1214,11 +1224,12 @@ const ECOSYSTEM_EVENTS = [
         ]
     },
     {
-        title: "Küstenschutz durch Salzwiesen & Riffe",
-        desc: "Wärmeres Meerwasser und Küstenbebauung schwächen natürliche Schutzbarrieren bei Sturmfluten.",
+        title: "Natürlicher Küstenschutz durch Salzwiesen & Riffe",
+        desc: "Sollen Salzwiesen und Meeresschutzgebiete als natürlicher Sturmflutschutz ausgebaut werden?",
         options: [
             {
-                label: "Natürlichen Küstenschutz & Meeresschutzgebiete ausbauen",
+                verdict: "JA",
+                label: "Ja – Natürlichen Küstenschutz ausbauen",
                 effectText: "+3% Zustimmung, +9 Ökosystem, +4 Infrastruktur, -1 Wirtschaft, +$0,2 Bio. Schulden",
                 rippleLabel: "Folgewirkung: Besserer Sturmflutschutz spart Schäden (+3 Infrastruktur, +2 Wirtschaft)",
                 ripplePositive: true,
@@ -1226,21 +1237,23 @@ const ECOSYSTEM_EVENTS = [
                 delayed: { delay: 3, msg: "UMWELT-FOLGEWIRKUNG (Salzwiesen): Intakte Küstenzonen dämpfen Sturmfluten (+3 Infrastruktur, +2 Wirtschaft).", effects: { infra: 3, econ: 2 } }
             },
             {
-                label: "Weitere Küstenbebauung & Hafenbaggerungen genehmigen",
-                effectText: "-2% Zustimmung, -8 Ökosystem, +4 Wirtschaft, -2 Infrastruktur",
+                verdict: "NEIN",
+                label: "Nein – Ausbau ablehnen",
+                effectText: "-2% Zustimmung, -8 Ökosystem, +3 Wirtschaft, -2 Infrastruktur",
                 rippleLabel: "Folgewirkung: Stärkere Küstenerosion bei Hochwasser (-4 Infrastruktur, -3% Zustimmung)",
                 ripplePositive: false,
-                app: -2, eco: -8, econ: 4, infra: -2,
+                app: -2, eco: -8, econ: 3, infra: -2,
                 delayed: { delay: 3, msg: "UMWELT-FOLGEWIRKUNG (Küstenerosion): Sturmfluten beschädigen küstennahe Straßen (-4 Infrastruktur, -3% Zustimmung).", effects: { infra: -4, app: -3 } }
             }
         ]
     },
     {
-        title: "Sinkende Stauseen & Grundwasserreserven",
-        desc: "Wichtige Stauseen und Grundwasserleiter im Südwesten sind stark gesunken.",
+        title: "Wassersparprogramm für Stauseen & Grundwasser",
+        desc: "Soll ein Bundesprogramm für wassersparende Bewässerung und Wasseraufbereitung im Südwesten starten?",
         options: [
             {
-                label: "Wassersparende Bewässerung & Aufbereitung fördern",
+                verdict: "JA",
+                label: "Ja – Wassersparprogramm starten",
                 effectText: "+2% Zustimmung, +8 Ökosystem, +4 Infrastruktur, -2 Wirtschaft, -2% Kongress",
                 rippleLabel: "Folgewirkung: Stabilere Wasserstände (+4 Ökosystem, +2 Gesundheit)",
                 ripplePositive: true,
@@ -1248,7 +1261,8 @@ const ECOSYSTEM_EVENTS = [
                 delayed: { delay: 3, msg: "UMWELT-FOLGEWIRKUNG (Wassersparen): Stauseen und Grundwasser stabilisieren sich allmählich (+4 Ökosystem, +2 Gesundheit).", effects: { eco: 4, health: 2 } }
             },
             {
-                label: "Historische Wasserrechte ohne Kürzungen belassen",
+                verdict: "NEIN",
+                label: "Nein – Programm ablehnen",
                 effectText: "-1% Zustimmung, -8 Ökosystem, +2 Wirtschaft, +2% Kongress",
                 rippleLabel: "Folgewirkung: Trockene Ufer & Stromengpässe (-4 Wirtschaft, -3 Gesundheit)",
                 ripplePositive: false,
@@ -1260,66 +1274,126 @@ const ECOSYSTEM_EVENTS = [
 ];
 
 const YEARLY_GOVERNANCE_POOL = [
-    { title: "Kostenprüfung bei Verteidigungsaufträgen", desc: "Rechnungsprüfer melden Budgetüberschreitungen bei Beschaffungsprojekten.", options: [
-        { label: "Strenge Kostendeckel durchsetzen", effectText: "+2% Zustimmung, -1 Wirtschaft, -3 Sicherheit, +2% Kongress, -$0,1 Bio. Schulden", app: 2, econ: -1, sec: -3, cong: 2, debt: -0.1 },
-        { label: "Beschleunigte Mittel freigeben", effectText: "-1% Zustimmung, +2 Wirtschaft, +5 Sicherheit, -1% Kongress, +$0,2 Bio. Schulden", app: -1, econ: 2, sec: 5, cong: -1, debt: 0.2 }
-    ]},
-    { title: "Dürrehilfe für den Agrargürtel", desc: "Landwirte im Mittleren Westen melden Ernteeinbußen nach anhaltender Trockenheit.", options: [
-        { label: "Soforthilfe für Betriebe beschließen", effectText: "+3% Zustimmung, +1 Wirtschaft, -0,2% Inflation, +$0,1 Bio. Schulden", app: 3, econ: 1, infl: -0.2, debt: 0.1 },
-        { label: "Nur zinsgünstige Kredite anbieten", effectText: "-2% Zustimmung, -1 Wirtschaft, +0,3% Inflation, +1% Kongress", app: -2, econ: -1, infl: 0.3, cong: 1 }
-    ]},
-    { title: "Exportkontrollen für Halbleiter", desc: "Verbündete fragen an, ob Regeln für Hochtechnologie-Chips verschärft werden sollen.", options: [
-        { label: "Exportregeln verschärfen", effectText: "+1% Zustimmung, -2 Wirtschaft, +5 Sicherheit, +2% Kongress", app: 1, econ: -2, sec: 5, cong: 2 },
-        { label: "Aktuelle Genehmigungspraxis beibehalten", effectText: "0% Zustimmung, +3 Wirtschaft, -4 Sicherheit, -1% Kongress", app: 0, econ: 3, sec: -4, cong: -1 }
-    ]},
-    { title: "Nationalparks & Flächennutzung", desc: "Naturschutzverbände und Rohstoffunternehmen streiten über Flächenvergaben.", options: [
-        { label: "Schutzgebiete ausweiten", effectText: "+3% Zustimmung, -1 Wirtschaft, +3 Gesundheit, +6 Ökosystem, -2% Kongress", app: 3, econ: -1, health: 3, eco: 6, cong: -2 },
-        { label: "Ausgewählte Flächen für Förderung freigeben", effectText: "-2% Zustimmung, +3 Wirtschaft, -3 Gesundheit, -6 Ökosystem, +2% Kongress", app: -2, econ: 3, health: -3, eco: -6, cong: 2 }
-    ]},
-    { title: "Gehaltsanpassung im öffentlichen Dienst", desc: "Gewerkschaften fordern einen Ausgleich für gestiegene Lebenshaltungskosten.", options: [
-        { label: "Vollen Teuerungsausgleich gewähren", effectText: "+2% Zustimmung, +1 Wirtschaft, +2 Sicherheit, -1% Kongress, +0,2% Inflation, +$0,1 Bio. Schulden", app: 2, econ: 1, sec: 2, cong: -1, infl: 0.2, debt: 0.1 },
-        { label: "Grundgehälter einfrieren", effectText: "-3% Zustimmung, 0 Wirtschaft, -3 Sicherheit, +2% Kongress, -0,1% Inflation", app: -3, econ: 0, sec: -3, cong: 2, infl: -0.1 }
-    ]},
-    { title: "Modernisierung von Häfen & Schienennetz", desc: "Engpässe in Häfen und Güterverkehr verzögern Lieferungen.", options: [
-        { label: "Förderprogramm für Häfen & Schiene starten", effectText: "+1% Zustimmung, +3 Wirtschaft, +5 Infrastruktur, -0,2% Inflation, +$0,1 Bio. Schulden", app: 1, econ: 3, infra: 5, infl: -0.2, debt: 0.1 },
-        { label: "Fristen für private Betreiber vorziehen", effectText: "-1% Zustimmung, +1 Wirtschaft, -2 Infrastruktur, +1% Kongress", app: -1, econ: 1, infra: -2, cong: 1 }
-    ]},
-    { title: "Studien- & Berufsbildungsförderung", desc: "Hochschulen und Ausbildungsträger bitten um Anpassung von Fördermitteln.", options: [
-        { label: "Berufsausbildung & Stipendien stärken", effectText: "+3% Zustimmung, +2 Wirtschaft, -1% Kongress, +$0,1 Bio. Schulden", app: 3, econ: 2, cong: -1, debt: 0.1 },
-        { label: "Kreditvergabe strenger prüfen", effectText: "-2% Zustimmung, -1 Wirtschaft, +2% Kongress, -0,1% Inflation", app: -2, econ: -1, cong: 2, infl: -0.1 }
-    ]},
-    { title: "Katastrophen- & Unwetterschutz", desc: "Katastrophenschutzbehörden beantragen Vorbereitungen vor der Unwettersaison.", options: [
-        { label: "Einsatzteams vorab stationieren", effectText: "+2% Zustimmung, +4 Infrastruktur, +2 Gesundheit, +3 Ökosystem, +$0,1 Bio. Schulden", app: 2, infra: 4, health: 2, eco: 3, debt: 0.1 },
-        { label: "Auf akute Lagemeldungen warten", effectText: "-2% Zustimmung, -3 Infrastruktur, -2 Gesundheit, -3 Ökosystem", app: -2, infra: -3, health: -2, eco: -3 }
-    ]},
-    { title: "Kreditregeln für kleine Unternehmen", desc: "Aufsichtsbehörden erbitten Leitlinien zu Eigenkapitalregeln für Regionalbanken.", options: [
-        { label: "Regeln für Regionalbanken lockern", effectText: "+2% Zustimmung, +3 Wirtschaft, +2% Kongress, +0,2% Inflation", app: 2, econ: 3, cong: 2, infl: 0.2 },
-        { label: "Strenge Kapitalpuffer beibehalten", effectText: "-1% Zustimmung, -1 Wirtschaft, -1% Kongress, -0,2% Inflation", app: -1, econ: -1, cong: -1, infl: -0.2 }
-    ]},
-    { title: "Medizinische Notfallreserven", desc: "Gesundheitsbehörden schlagen vor, Lieferverträge für Schutz- und Arzneimittel zu erneuern.", options: [
-        { label: "Nationale Reserve modernisieren", effectText: "+2% Zustimmung, +5 Gesundheit, +2 Sicherheit, +$0,1 Bio. Schulden", app: 2, health: 5, sec: 2, debt: 0.1 },
-        { label: "Reserve-Ausgaben reduzieren", effectText: "-2% Zustimmung, +1 Wirtschaft, -5 Gesundheit, -1% Kongress", app: -2, econ: 1, health: -5, cong: -1 }
-    ]},
-    { title: "Funkfrequenzen & Satelliten", desc: "Telekommunikationsanbieter und Wetterdienste streiten über Frequenzbänder.", options: [
-        { label: "Frequenzen für Mobilfunk versteigern", effectText: "+1% Zustimmung, +3 Wirtschaft, +3 Infrastruktur, -$0,1 Bio. Schulden", app: 1, econ: 3, infra: 3, debt: -0.1 },
-        { label: "Frequenzen für Klima & Sicherheit reservieren", effectText: "+1% Zustimmung, +4 Sicherheit, +3 Ökosystem", app: 1, sec: 4, eco: 3 }
-    ]},
-    { title: "Transparenz & Ethikregeln im Kabinett", desc: "Beobachter fordern strengere Offenlegungspflichten für Regierungsmitglieder.", options: [
-        { label: "Strengere Offenlegungspflichten erlassen", effectText: "+3% Zustimmung, -2% Kongress", app: 3, cong: -2 },
-        { label: "Bestehende Regeln beibehalten", effectText: "-3% Zustimmung, +2% Kongress", app: -3, cong: 2 }
-    ]},
-    { title: "Erneuerung alter Wasserleitungen", desc: "Kommunen beantragen Zuschüsse für den Austausch veralteter Trinkwasserleitungen.", options: [
-        { label: "Förderrunde für Trinkwasser starten", effectText: "+3% Zustimmung, +5 Gesundheit, +4 Infrastruktur, +4 Ökosystem, +$0,1 Bio. Schulden", app: 3, health: 5, infra: 4, eco: 4, debt: 0.1 },
-        { label: "Nur Städte mit höchstem Risiko fördern", effectText: "-1% Zustimmung, -2 Gesundheit, -2 Infrastruktur, +1% Kongress", app: -1, health: -2, infra: -2, cong: 1 }
-    ]},
-    { title: "Flug- & Fernstraßensicherheit", desc: "Verkehrsbehörden bitten um Mittel zur Modernisierung der Flugsicherung.", options: [
-        { label: "Modernisierungsplan finanzieren", effectText: "+2% Zustimmung, +2 Wirtschaft, +5 Infrastruktur, +$0,1 Bio. Schulden", app: 2, econ: 2, infra: 5, debt: 0.1 },
-        { label: "Auf den nächsten Haushalt verschieben", effectText: "-2% Zustimmung, -1 Wirtschaft, -4 Infrastruktur", app: -2, econ: -1, infra: -4 }
-    ]},
-    { title: "Sicherheit von Auslandsvertretungen", desc: "Das Außenministerium beantragt Mittel für Sicherheitsupgrades im Ausland.", options: [
-        { label: "Volle Sicherheitsupgrades genehmigen", effectText: "+1% Zustimmung, +5 Sicherheit, +2% Kongress, +$0,1 Bio. Schulden", app: 1, sec: 5, cong: 2, debt: 0.1 },
-        { label: "Bestehende Mittel umschichten", effectText: "-1% Zustimmung, -4 Sicherheit, -1% Kongress", app: -1, sec: -4, cong: -1 }
-    ]}
+    {
+        title: "Strenge Kostendeckel bei Verteidigungsaufträgen",
+        desc: "Sollen verbindliche Kostendeckel für neue Verteidigungs- und Beschaffungsaufträge eingeführt werden?",
+        options: [
+            { verdict: "JA", label: "Ja – Kostendeckel einführen", effectText: "+2% Zustimmung, -1 Wirtschaft, -3 Sicherheit, +2% Kongress, -$0,1 Bio. Schulden", app: 2, econ: -1, sec: -3, cong: 2, debt: -0.1 },
+            { verdict: "NEIN", label: "Nein – Ohne Kostendeckel fortfahren", effectText: "-1% Zustimmung, +2 Wirtschaft, +5 Sicherheit, -1% Kongress, +$0,2 Bio. Schulden", app: -1, econ: 2, sec: 5, cong: -1, debt: 0.2 }
+        ]
+    },
+    {
+        title: "Soforthilfe für dürregeplagte Landwirtschaftsbetriebe",
+        desc: "Soll ein Soforthilfefonds für Betriebe im trockenen Agrargürtel freigegeben werden?",
+        options: [
+            { verdict: "JA", label: "Ja – Soforthilfe freigeben", effectText: "+3% Zustimmung, +1 Wirtschaft, -0,2% Inflation, +$0,1 Bio. Schulden", app: 3, econ: 1, infl: -0.2, debt: 0.1 },
+            { verdict: "NEIN", label: "Nein – Keine Soforthilfe zahlen", effectText: "-2% Zustimmung, -1 Wirtschaft, +0,3% Inflation, +1% Kongress", app: -2, econ: -1, infl: 0.3, cong: 1 }
+        ]
+    },
+    {
+        title: "Verschärfte Exportkontrollen für Hochtechnologie-Chips",
+        desc: "Sollen die Exportregeln für sensible Halbleiter und Fertigungstechnik verschärft werden?",
+        options: [
+            { verdict: "JA", label: "Ja – Exportregeln verschärfen", effectText: "+1% Zustimmung, -2 Wirtschaft, +5 Sicherheit, +2% Kongress", app: 1, econ: -2, sec: 5, cong: 2 },
+            { verdict: "NEIN", label: "Nein – Bestehende Regeln beibehalten", effectText: "0% Zustimmung, +3 Wirtschaft, -4 Sicherheit, -1% Kongress", app: 0, econ: 3, sec: -4, cong: -1 }
+        ]
+    },
+    {
+        title: "Ausweitung von Nationalparks & Schutzflächen",
+        desc: "Sollen weitere Bundesflächen als Nationalpark und Naturschutzgebiet dauerhaft geschützt werden?",
+        options: [
+            { verdict: "JA", label: "Ja – Schutzgebiete ausweiten", effectText: "+3% Zustimmung, -1 Wirtschaft, +3 Gesundheit, +6 Ökosystem, -2% Kongress", app: 3, econ: -1, health: 3, eco: 6, cong: -2 },
+            { verdict: "NEIN", label: "Nein – Keine neuen Schutzgebiete", effectText: "-2% Zustimmung, +3 Wirtschaft, -3 Gesundheit, -6 Ökosystem, +2% Kongress", app: -2, econ: 3, health: -3, eco: -6, cong: 2 }
+        ]
+    },
+    {
+        title: "Teuerungsausgleich für Beschäftigte im öffentlichen Dienst",
+        desc: "Soll der volle Teuerungsausgleich für Bundesangestellte und Einsatzkräfte gewährt werden?",
+        options: [
+            { verdict: "JA", label: "Ja – Teuerungsausgleich gewähren", effectText: "+2% Zustimmung, +1 Wirtschaft, +2 Sicherheit, -1% Kongress, +0,2% Inflation, +$0,1 Bio. Schulden", app: 2, econ: 1, sec: 2, cong: -1, infl: 0.2, debt: 0.1 },
+            { verdict: "NEIN", label: "Nein – Grundgehälter einfrieren", effectText: "-3% Zustimmung, 0 Wirtschaft, -3 Sicherheit, +2% Kongress, -0,1% Inflation", app: -3, econ: 0, sec: -3, cong: 2, infl: -0.1 }
+        ]
+    },
+    {
+        title: "Förderprogramm für Häfen & Schienennetz",
+        desc: "Sollen Bundesmittel für den Ausbau von Häfen und Güterbahnstrecken bewilligt werden?",
+        options: [
+            { verdict: "JA", label: "Ja – Häfen & Schiene fördern", effectText: "+1% Zustimmung, +3 Wirtschaft, +5 Infrastruktur, -0,2% Inflation, +$0,1 Bio. Schulden", app: 1, econ: 3, infra: 5, infl: -0.2, debt: 0.1 },
+            { verdict: "NEIN", label: "Nein – Förderprogramm ablehnen", effectText: "-1% Zustimmung, +1 Wirtschaft, -2 Infrastruktur, +1% Kongress", app: -1, econ: 1, infra: -2, cong: 1 }
+        ]
+    },
+    {
+        title: "Ausbau von Berufsbildung & Stipendien",
+        desc: "Sollen Mittel für duale Ausbildung, Handwerk und Stipendien erhöht werden?",
+        options: [
+            { verdict: "JA", label: "Ja – Berufsbildung stärken", effectText: "+3% Zustimmung, +2 Wirtschaft, -1% Kongress, +$0,1 Bio. Schulden", app: 3, econ: 2, cong: -1, debt: 0.1 },
+            { verdict: "NEIN", label: "Nein – Aufstockung ablehnen", effectText: "-2% Zustimmung, -1 Wirtschaft, +2% Kongress, -0,1% Inflation", app: -2, econ: -1, cong: 2, infl: -0.1 }
+        ]
+    },
+    {
+        title: "Vorab-Stationierung von Katastrophenschutz-Teams",
+        desc: "Sollen Einsatz- und Hilfsteams vor Beginn der Unwettersaison in Risikogebieten stationiert werden?",
+        options: [
+            { verdict: "JA", label: "Ja – Einsatzteams stationieren", effectText: "+2% Zustimmung, +4 Infrastruktur, +2 Gesundheit, +3 Ökosystem, +$0,1 Bio. Schulden", app: 2, infra: 4, health: 2, eco: 3, debt: 0.1 },
+            { verdict: "NEIN", label: "Nein – Auf akute Meldungen warten", effectText: "-2% Zustimmung, -3 Infrastruktur, -2 Gesundheit, -3 Ökosystem", app: -2, infra: -3, health: -2, eco: -3 }
+        ]
+    },
+    {
+        title: "Lockerung der Kapitalregeln für Regionalbanken",
+        desc: "Sollen bestimmte Eigenkapitalauflagen für kleinere Regionalbanken gelockert werden?",
+        options: [
+            { verdict: "JA", label: "Ja – Regeln für Regionalbanken lockern", effectText: "+2% Zustimmung, +3 Wirtschaft, +2% Kongress, +0,2% Inflation", app: 2, econ: 3, cong: 2, infl: 0.2 },
+            { verdict: "NEIN", label: "Nein – Strenge Puffer beibehalten", effectText: "-1% Zustimmung, -1 Wirtschaft, -1% Kongress, -0,2% Inflation", app: -1, econ: -1, cong: -1, infl: -0.2 }
+        ]
+    },
+    {
+        title: "Modernisierung der nationalen Medizin- & Schutzreserve",
+        desc: "Sollen Verträge für Medikamente, Impfstoffe und Schutzausrüstung erneuert und aufgestockt werden?",
+        options: [
+            { verdict: "JA", label: "Ja – Reserve modernisieren", effectText: "+2% Zustimmung, +5 Gesundheit, +2 Sicherheit, +$0,1 Bio. Schulden", app: 2, health: 5, sec: 2, debt: 0.1 },
+            { verdict: "NEIN", label: "Nein – Reserve-Ausgaben kürzen", effectText: "-2% Zustimmung, +1 Wirtschaft, -5 Gesundheit, -1% Kongress", app: -2, econ: 1, health: -5, cong: -1 }
+        ]
+    },
+    {
+        title: "Versteigerung von Funkfrequenzen für Mobilfunk",
+        desc: "Sollen freie Frequenzbänder primär für den Ausbau des Mobilfunknetzes versteigert werden?",
+        options: [
+            { verdict: "JA", label: "Ja – Frequenzen versteigern", effectText: "+1% Zustimmung, +3 Wirtschaft, +3 Infrastruktur, -$0,1 Bio. Schulden", app: 1, econ: 3, infra: 3, debt: -0.1 },
+            { verdict: "NEIN", label: "Nein – Für Klima & Sicherheit reservieren", effectText: "+1% Zustimmung, +4 Sicherheit, +3 Ökosystem", app: 1, sec: 4, eco: 3 }
+        ]
+    },
+    {
+        title: "Strengere Offenlegungspflichten für Kabinettsmitglieder",
+        desc: "Sollen strengere Transparenz- und Vermögensregeln für hohe Regierungsbeamte erlassen werden?",
+        options: [
+            { verdict: "JA", label: "Ja – Strengere Regeln erlassen", effectText: "+3% Zustimmung, -2% Kongress", app: 3, cong: -2 },
+            { verdict: "NEIN", label: "Nein – Bestehende Regeln belassen", effectText: "-3% Zustimmung, +2% Kongress", app: -3, cong: 2 }
+        ]
+    },
+    {
+        title: "Austausch veralteter Trinkwasserleitungen",
+        desc: "Soll ein Bundesprogramm zum Austausch blei- und korrosionsbelasteter Wasserleitungen starten?",
+        options: [
+            { verdict: "JA", label: "Ja – Trinkwasserprogramm starten", effectText: "+3% Zustimmung, +5 Gesundheit, +4 Infrastruktur, +4 Ökosystem, +$0,1 Bio. Schulden", app: 3, health: 5, infra: 4, eco: 4, debt: 0.1 },
+            { verdict: "NEIN", label: "Nein – Programm ablehnen", effectText: "-1% Zustimmung, -2 Gesundheit, -2 Infrastruktur, +1% Kongress", app: -1, health: -2, infra: -2, cong: 1 }
+        ]
+    },
+    {
+        title: "Modernisierung der Flugsicherung & Fernstraßen",
+        desc: "Sollen Mittel für moderne Radartechnik und Verkehrssicherheit an Hauptstrecken freigegeben werden?",
+        options: [
+            { verdict: "JA", label: "Ja – Modernisierung finanzieren", effectText: "+2% Zustimmung, +2 Wirtschaft, +5 Infrastruktur, +$0,1 Bio. Schulden", app: 2, econ: 2, infra: 5, debt: 0.1 },
+            { verdict: "NEIN", label: "Nein – Auf später verschieben", effectText: "-2% Zustimmung, -1 Wirtschaft, -4 Infrastruktur", app: -2, econ: -1, infra: -4 }
+        ]
+    },
+    {
+        title: "Sicherheits-Upgrades für Auslandsvertretungen",
+        desc: "Sollen zusätzliche Sicherheitsmaßnahmen für Botschaften und Konsulate im Ausland beschlossen werden?",
+        options: [
+            { verdict: "JA", label: "Ja – Sicherheits-Upgrades genehmigen", effectText: "+1% Zustimmung, +5 Sicherheit, +2% Kongress, +$0,1 Bio. Schulden", app: 1, sec: 5, cong: 2, debt: 0.1 },
+            { verdict: "NEIN", label: "Nein – Bestehende Mittel umschichten", effectText: "-1% Zustimmung, -4 Sicherheit, -1% Kongress", app: -1, sec: -4, cong: -1 }
+        ]
+    }
 ];
 
 const CRISIS_EVENTS = [
@@ -1752,7 +1826,7 @@ function startPresidency() {
     presYear = termNumber === 1 ? 1 : 5;
     prepareYear(presYear);
     document.getElementById("game-title").textContent = `Das Oval Office (${termNumber}. Amtszeit)`;
-    document.getElementById("game-subtitle").textContent = "Klicke auf die Gegenstände auf dem Resolute Desk, um dein Land zu regieren.";
+    document.getElementById("game-subtitle").textContent = "Klicke auf die Gegenstände auf dem Resolute Desk – auf dem Papierstapel triffst du Ja/Nein-Entscheidungen.";
     document.getElementById("campaign-stats").style.display = "none";
     document.getElementById("presidency-stats").style.display = "flex";
     document.getElementById("mini-chart-strip").style.display = "flex";
@@ -1882,7 +1956,7 @@ function updateDeskVisualState() {
         const activeCount = Object.values(activeWarPrograms).filter(Boolean).length;
         phoneBadge.style.background = activeCount > 0 ? "#16a34a" : "#2563eb";
         phoneBadge.textContent = activeCount > 0 ? `${activeCount} AKTIV` : "HOTLINE";
-        hintText.textContent = `Klicke auf 📊 Volksglück (Balkendiagramm), 📄 Papierstapel (${Math.min(yearDecisionCount + 1, DECISIONS_PER_YEAR)}/20) oder ☎️ Telefon`;
+        hintText.textContent = `Klicke auf 📊 Volksglück, 📄 Papierstapel (${Math.min(yearDecisionCount + 1, DECISIONS_PER_YEAR)}/20 Ja/Nein) oder ☎️ Telefon`;
     }
 }
 
@@ -2057,7 +2131,7 @@ function renderPresidency() {
     updatePresStatsBar();
     setExecButtonsDisabled(execActionUsedThisYear);
     const currentEvent = currentYearDecisions[yearDecisionCount];
-    document.getElementById("decision-badge").textContent = `Jahr ${presYear} — Entscheidung ${yearDecisionCount + 1} von ${DECISIONS_PER_YEAR}`;
+    document.getElementById("decision-badge").textContent = `Jahr ${presYear} — Entscheidung ${yearDecisionCount + 1} von ${DECISIONS_PER_YEAR} (Ja / Nein)`;
 
     const catBadge = document.getElementById("category-badge");
     if (currentEvent.category === "ecosystem") {
@@ -2071,27 +2145,24 @@ function renderPresidency() {
     document.getElementById("event-desc").textContent = currentEvent.desc;
     const choicesDiv = document.getElementById("policy-choices");
     choicesDiv.innerHTML = "";
-    currentEvent.options.forEach((opt, idx) => {
-        let cardClass = "card gov";
-        let btnText = "Entscheidung unterzeichnen";
-        let btnColor = "#0284c7";
 
-        if (currentEvent.category === "major") {
-            cardClass = "card gold";
-            btnText = "Gesetz unterzeichnen";
-            btnColor = "#0f172a";
-        } else if (currentEvent.category === "ecosystem") {
-            cardClass = "card eco";
-            btnText = "Umweltpolitik erlassen";
-            btnColor = "#16a34a";
+    currentEvent.options.forEach((opt, idx) => {
+        const isYes = opt.verdict === "JA";
+        const cardClass = isYes ? "card yes-card" : "card no-card";
+        const btnText = isYes ? "✓ JA — Beschließen" : "✕ NEIN — Ablehnen";
+        const btnColor = isYes ? "#16a34a" : "#dc2626";
+
+        const topWrap = el("div");
+        topWrap.appendChild(el("span", isYes ? "ANTWORT: JA" : "ANTWORT: NEIN", isYes ? "verdict-pill verdict-yes" : "verdict-pill verdict-no"));
+        topWrap.appendChild(el("h3", opt.label));
+        topWrap.appendChild(el("p", opt.effectText));
+        if (opt.rippleLabel) {
+            topWrap.appendChild(el("div", opt.rippleLabel, opt.ripplePositive ? "ripple-tag positive" : "ripple-tag"));
         }
 
         const card = el("div", undefined, cardClass);
-        card.appendChild(el("h3", opt.label));
-        card.appendChild(el("p", opt.effectText));
-        if (opt.rippleLabel) {
-            card.appendChild(el("div", opt.rippleLabel, opt.ripplePositive ? "ripple-tag positive" : "ripple-tag"));
-        }
+        card.appendChild(topWrap);
+
         const btn = el("button", btnText);
         btn.style.background = btnColor;
         btn.onclick = () => makeDecision(idx);
@@ -2139,12 +2210,12 @@ function makeDecision(optionIndex) {
     const currentEvent = currentYearDecisions[yearDecisionCount];
     const choice = currentEvent.options[optionIndex];
 
-    if (congress < 35 && currentEvent.category === "major" && Math.random() < 0.45) {
+    if (congress < 35 && currentEvent.category === "major" && choice.verdict === "JA" && Math.random() < 0.45) {
         applyEffects({ app: -4, econ: -1, cong: 2, popGrowth: 0.2 });
-        addLog(`Jahr ${presYear} (Entsch. ${yearDecisionCount + 1}/20) BLOCKADE: Der Kongress hat '${choice.label}' gestoppt! (-4% Zustimmung, -1 Wirtschaft).`);
+        addLog(`Jahr ${presYear} (Entsch. ${yearDecisionCount + 1}/20) BLOCKADE: Der Kongress hat dein JA zu '${currentEvent.title}' gestoppt! (-4% Zustimmung, -1 Wirtschaft).`);
     } else {
         applyEffects(choice);
-        addLog(`Jahr ${presYear} (Entsch. ${yearDecisionCount + 1}/20): '${choice.label}' beschlossen. Volksglück: ${getPeopleHappiness()}% | Zustimmung: ${approval}% | Wirtschaft: ${economy}.`);
+        addLog(`Jahr ${presYear} (Entsch. ${yearDecisionCount + 1}/20) [${choice.verdict}]: '${choice.label}'. Volksglück: ${getPeopleHappiness()}% | Zustimmung: ${approval}% | Wirtschaft: ${economy}.`);
         if (choice.delayed) {
             rippleQueue.push({
                 turnsLeft: choice.delayed.delay,
