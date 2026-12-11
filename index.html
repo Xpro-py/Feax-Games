@@ -6,111 +6,234 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>US Presidential Election & Governance Simulator</title>
     <style>
+        * { box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: #f4f6f9;
             color: #1f2937;
-            max-width: 1120px;
+            max-width: 1180px;
             margin: 0 auto;
-            padding: 20px;
+            padding: 16px;
             min-height: 100vh;
-            transition: background 0.6s ease;
+            transition: background 0.5s ease;
         }
 
-        /* Oval Office Atmospheric Background when in office */
-        body.oval-office-bg {
-            background-color: #1c1917;
-            background-image:
-                radial-gradient(circle at 50% 18%, rgba(254, 243, 199, 0.22) 0%, rgba(28, 25, 23, 0.88) 65%, rgba(12, 10, 9, 0.96) 100%),
-                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900'%3E%3Cdefs%3E%3ClinearGradient id='wall' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23e7dec8'/%3E%3Cstop offset='100%25' stop-color='%23cbbba0'/%3E%3C/linearGradient%3E%3ClinearGradient id='curtain' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%23b45309'/%3E%3Cstop offset='50%25' stop-color='%23d97706'/%3E%3Cstop offset='100%25' stop-color='%2392400e'/%3E%3C/linearGradient%3E%3ClinearGradient id='garden' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23bae6fd'/%3E%3Cstop offset='65%25' stop-color='%2386efac'/%3E%3Cstop offset='100%25' stop-color='%23166534'/%3E%3C/linearGradient%3E%3ClinearGradient id='desk' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2378350f'/%3E%3Cstop offset='100%25' stop-color='%23451a03'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1600' height='900' fill='url(%23wall)'/%3E%3C!-- Wainscoting --%3E%3Crect x='0' y='640' width='1600' height='260' fill='%23d6ccb8' stroke='%23a89f91' stroke-width='4'/%3E%3C!-- Three Arched Rose Garden Windows --%3E%3Cg stroke='%23f8fafc' stroke-width='10'%3E%3Cpath d='M430,560 L430,240 A110,110 0 0,1 650,240 L650,560 Z' fill='url(%23garden)'/%3E%3Cpath d='M690,560 L690,210 A110,110 0 0,1 910,210 L910,560 Z' fill='url(%23garden)'/%3E%3Cpath d='M950,560 L950,240 A110,110 0 0,1 1170,240 L1170,560 Z' fill='url(%23garden)'/%3E%3C/g%3E%3C!-- Window Panes --%3E%3Cg stroke='%23ffffff' stroke-width='4' opacity='0.85'%3E%3Cline x1='540' y1='130' x2='540' y2='560'/%3E%3Cline x1='430' y1='320' x2='650' y2='320'/%3E%3Cline x1='430' y1='440' x2='650' y2='440'/%3E%3Cline x1='800' y1='100' x2='800' y2='560'/%3E%3Cline x1='690' y1='300' x2='910' y2='300'/%3E%3Cline x1='690' y1='430' x2='910' y2='430'/%3E%3Cline x1='1060' y1='130' x2='1060' y2='560'/%3E%3Cline x1='950' y1='320' x2='1170' y2='320'/%3E%3Cline x1='950' y1='440' x2='1170' y2='440'/%3E%3C/g%3E%3C!-- Gold Drapes --%3E%3Cpath d='M405,120 Q445,340 415,580 L455,580 Q470,340 445,120 Z' fill='url(%23curtain)'/%3E%3Cpath d='M635,120 Q610,340 625,580 L665,580 Q655,340 675,120 Z' fill='url(%23curtain)'/%3E%3Cpath d='M665,100 Q705,330 675,580 L715,580 Q730,330 705,100 Z' fill='url(%23curtain)'/%3E%3Cpath d='M895,100 Q870,330 885,580 L925,580 Q915,330 935,100 Z' fill='url(%23curtain)'/%3E%3Cpath d='M925,120 Q965,340 935,580 L975,580 Q990,340 965,120 Z' fill='url(%23curtain)'/%3E%3Cpath d='M1155,120 Q1130,340 1145,580 L1185,580 Q1175,340 1195,120 Z' fill='url(%23curtain)'/%3E%3C!-- US Flag (Left) --%3E%3Crect x='330' y='180' width='10' height='450' fill='%23eab308'/%3E%3Cpath d='M340,195 C375,215 390,260 375,360 L340,360 Z' fill='%23b91c1c'/%3E%3Cpath d='M340,195 C365,205 375,235 365,270 L340,270 Z' fill='%231e3a8a'/%3E%3C!-- Presidential Flag (Right) --%3E%3Crect x='1260' y='180' width='10' height='450' fill='%23eab308'/%3E%3Cpath d='M1260,195 C1225,215 1210,260 1225,360 L1260,360 Z' fill='%231e3a8a'/%3E%3Ccircle cx='1242' cy='275' r='16' fill='%23facc15' opacity='0.85'/%3E%3C!-- Blue Oval Rug --%3E%3Cellipse cx='800' cy='830' rx='540' ry='110' fill='%231e3a8a' stroke='%23eab308' stroke-width='8'/%3E%3C!-- Resolute Desk --%3E%3Crect x='540' y='615' width='520' height='155' rx='10' fill='url(%23desk)' stroke='%23290f02' stroke-width='4'/%3E%3Crect x='565' y='635' width='130' height='115' fill='none' stroke='%2392400e' stroke-width='4'/%3E%3Crect x='735' y='635' width='130' height='115' fill='none' stroke='%2392400e' stroke-width='4'/%3E%3Crect x='905' y='635' width='130' height='115' fill='none' stroke='%2392400e' stroke-width='4'/%3E%3Ccircle cx='800' cy='692' r='34' fill='%23b45309' stroke='%23facc15' stroke-width='3'/%3E%3C/svg%3E");
-            background-size: cover;
-            background-position: center top;
-            background-attachment: fixed;
-        }
-
-        body.oval-office-bg header {
-            background: rgba(15, 23, 42, 0.85);
+        body.oval-office-mode {
+            background-color: #0c0a09;
             color: #f8fafc;
-            padding: 14px 20px;
+        }
+
+        header { text-align: center; margin-bottom: 14px; }
+        body.oval-office-mode header {
+            background: rgba(15, 23, 42, 0.9);
+            padding: 10px 16px;
             border-radius: 10px;
             border: 1px solid rgba(250, 204, 21, 0.35);
-            backdrop-filter: blur(6px);
+        }
+        header h1 { margin: 0 0 4px 0; font-size: 1.5rem; }
+        header p { margin: 0; font-size: 0.9rem; opacity: 0.9; }
+
+        .stats-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            gap: 8px;
+            background: #1e293b;
+            color: white;
+            padding: 11px 14px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-weight: bold;
+            font-size: 0.86rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
         }
 
-        header { text-align: center; margin-bottom: 20px; }
-        .stats-bar { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 10px; background: #1e293b; color: white; padding: 14px; border-radius: 8px; margin-bottom: 16px; font-weight: bold; font-size: 0.9rem; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-bottom: 20px; }
-        .card { background: white; padding: 14px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); border-left: 6px solid #9ca3af; }
+        .card { background: white; color: #1f2937; padding: 14px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); border-left: 6px solid #9ca3af; }
         .card.blue { border-left-color: #2563eb; }
         .card.red { border-left-color: #dc2626; }
         .card.gold { border-left-color: #d97706; }
         .card.gov { border-left-color: #0284c7; }
         .card.eco { border-left-color: #16a34a; background: #f0fdf4; }
         .card.crisis { border-left-color: #7c3aed; background: #faf5ff; }
-        .card h3 { margin: 0 0 6px 0; font-size: 1.05rem; }
-        .card p { margin: 4px 0; font-size: 0.86rem; color: #4b5563; }
-        .ripple-tag { display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 4px; background: #fef2f2; color: #991b1b; font-size: 0.78rem; font-weight: bold; }
+        .card h3 { margin: 0 0 6px 0; font-size: 1.02rem; }
+        .card p { margin: 4px 0; font-size: 0.85rem; color: #4b5563; }
+
+        .ripple-tag { display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 4px; background: #fef2f2; color: #991b1b; font-size: 0.77rem; font-weight: bold; }
         .ripple-tag.positive { background: #ecfdf5; color: #065f46; }
+
         button { background: #2563eb; color: white; border: none; padding: 9px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 8px; }
         button:hover { background: #1d4ed8; }
         button:disabled { background: #9ca3af; cursor: not-allowed; }
-        .controls { text-align: center; margin-bottom: 20px; }
+        .controls { text-align: center; margin-bottom: 16px; }
         .controls button { width: auto; padding: 10px 18px; margin: 4px; }
 
-        .exec-actions { background: #e2e8f0; padding: 14px; border-radius: 8px; margin-bottom: 14px; text-align: center; }
-        .exec-actions h3 { margin: 0 0 8px 0; font-size: 1rem; color: #0f172a; }
-        .exec-actions button { width: auto; padding: 8px 14px; margin: 4px; font-size: 0.85rem; }
+        .warning-banner { background: #fee2e2; border: 1px solid #ef4444; color: #991b1b; padding: 9px 14px; border-radius: 6px; margin-bottom: 12px; font-size: 0.85rem; font-weight: bold; display: none; }
 
-        /* Passive War Support Panel */
-        .war-support-panel {
-            background: #eff6ff;
-            border: 1px solid #93c5fd;
-            padding: 14px;
-            border-radius: 8px;
-            margin-bottom: 18px;
+        /* INTERACTIVE OVAL OFFICE ROOM SCENE */
+        #oval-office-scene {
+            display: none;
+            position: relative;
+            width: 100%;
+            height: 560px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 3px solid #78350f;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+            user-select: none;
         }
-        .war-support-panel h3 {
-            margin: 0 0 4px 0;
-            font-size: 1rem;
-            color: #1e3a8a;
+
+        #oval-office-scene svg.room-art {
+            width: 100%;
+            height: 100%;
+            display: block;
         }
-        .war-support-panel p.sub {
-            margin: 0 0 10px 0;
-            font-size: 0.83rem;
-            color: #334155;
-        }
-        .war-toggles {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
-            gap: 10px;
-        }
-        .war-toggle-card {
-            background: white;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            padding: 10px;
+
+        /* Clickable Desk Hotspots */
+        .desk-hotspot {
+            position: absolute;
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
+            align-items: center;
+            text-align: center;
         }
-        .war-toggle-card.active {
-            border: 2px solid #2563eb;
-            background: #dbeafe;
-        }
-        .war-toggle-card strong { font-size: 0.9rem; color: #0f172a; }
-        .war-toggle-card span { font-size: 0.78rem; color: #475569; margin: 4px 0; }
-        .war-toggle-card button {
-            margin-top: 6px;
-            padding: 6px 10px;
-            font-size: 0.8rem;
+        .desk-hotspot:hover {
+            transform: translateY(-6px) scale(1.04);
+            filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.85));
         }
 
-        .progress-note { display: inline-block; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: bold; margin-bottom: 8px; }
-        .eco-badge { display: inline-block; background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: bold; margin-bottom: 8px; margin-left: 6px; }
-        .warning-banner { background: #fee2e2; border: 1px solid #ef4444; color: #991b1b; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 0.88rem; font-weight: bold; display: none; }
-        #log, #results, #presidency-panel, #crisis-panel { background: rgba(255, 255, 255, 0.96); padding: 20px; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,0.18); margin-top: 15px; }
-        #results, #presidency-panel, #crisis-panel { display: none; border: 2px solid #1e293b; }
-        #crisis-panel { border-color: #7c3aed; background: rgba(250, 245, 255, 0.97); }
+        .hotspot-label {
+            margin-top: 4px;
+            background: rgba(15, 23, 42, 0.92);
+            color: #f8fafc;
+            border: 1px solid #facc15;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: bold;
+            white-space: nowrap;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.45);
+        }
+
+        .hotspot-badge {
+            position: absolute;
+            top: -8px;
+            right: -6px;
+            background: #dc2626;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 2px 7px;
+            border-radius: 999px;
+            border: 2px solid white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+        }
+
+        @keyframes phoneRing {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-10deg) scale(1.08); }
+            40% { transform: rotate(10deg) scale(1.08); }
+            60% { transform: rotate(-8deg) scale(1.08); }
+            80% { transform: rotate(8deg) scale(1.08); }
+        }
+        .phone-ringing {
+            animation: phoneRing 0.7s infinite;
+            filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.95));
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.4)); }
+            50% { filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.95)); }
+        }
+        .papers-ready {
+            animation: pulseGlow 1.8s infinite;
+        }
+
+        /* Desk Object Positions */
+        #hotspot-papers { left: 26%; bottom: 13%; width: 150px; }
+        #hotspot-exec   { left: 44%; bottom: 11%; width: 130px; }
+        #hotspot-phone  { left: 60%; bottom: 14%; width: 130px; }
+        #hotspot-log    { left: 74%; bottom: 10%; width: 115px; }
+
+        .desk-hint-bar {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.86);
+            color: #fef3c7;
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: bold;
+            border: 1px solid rgba(250, 204, 21, 0.4);
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        /* MODAL OVERLAYS FOR DESK ITEMS */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 13, 22, 0.78);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-backdrop.open { display: flex; }
+
+        .modal-box {
+            background: #ffffff;
+            color: #1f2937;
+            width: 100%;
+            max-width: 860px;
+            max-height: 88vh;
+            overflow-y: auto;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            border: 3px solid #1e293b;
+            position: relative;
+        }
+        .modal-box.crisis-border { border-color: #dc2626; background: #fef2f2; }
+        .modal-box.phone-border { border-color: #1d4ed8; background: #eff6ff; }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+        .modal-header h2 { margin: 0; font-size: 1.25rem; }
+        .close-modal-btn {
+            width: auto;
+            margin: 0;
+            background: #475569;
+            padding: 6px 12px;
+            font-size: 0.82rem;
+        }
+        .close-modal-btn:hover { background: #334155; }
+
+        .progress-note { display: inline-block; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: bold; margin-bottom: 8px; }
+        .eco-badge { display: inline-block; background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: bold; margin-bottom: 8px; margin-left: 6px; }
+
+        .war-toggles { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 10px; }
+        .war-toggle-card { background: white; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+        .war-toggle-card.active { border: 2px solid #2563eb; background: #dbeafe; }
+        .war-toggle-card strong { font-size: 0.9rem; color: #0f172a; }
+        .war-toggle-card span { font-size: 0.78rem; color: #475569; margin: 4px 0; }
+
+        .exec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+
+        #results { display: none; background: white; color: #1f2937; padding: 22px; border-radius: 10px; border: 2px solid #1e293b; margin-top: 15px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+        #campaign-log { background: white; color: #1f2937; padding: 16px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); margin-top: 15px; }
         .win { color: #16a34a; font-weight: bold; font-size: 1.2rem; }
         .loss { color: #dc2626; font-weight: bold; font-size: 1.2rem; }
     </style>
@@ -145,6 +268,8 @@
     <div>Pop: <span id="us-pop">335.0</span>M</div>
 </div>
 
+<div class="warning-banner" id="systemic-warning"></div>
+
 <div class="controls">
     <button id="fundraise-btn" style="background:#0d9488;" onclick="fundraise()">Host Fundraiser (+$35M)</button>
     <button id="debate-btn" style="background:#7c3aed;" onclick="holdDebate()">National Debate (Risk/Reward)</button>
@@ -155,40 +280,252 @@
 
 <div class="grid" id="state-grid"></div>
 
-<div id="crisis-panel">
-    <h2 id="crisis-title">Breaking National Crisis</h2>
-    <p id="crisis-desc">An urgent situation requires immediate executive action.</p>
-    <div class="grid" id="crisis-choices"></div>
+<!-- INTERACTIVE OVAL OFFICE VIEW -->
+<div id="oval-office-scene">
+    <div class="desk-hint-bar" id="desk-hint-text">Klicke auf den Papierstapel für Entscheidungen oder auf das Telefon für Krisen & Kriegshilfe</div>
+
+    <!-- Oval Office Room & Resolute Desk SVG -->
+    <svg class="room-art" viewBox="0 0 1600 820" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ebe3d2"/>
+                <stop offset="100%" stop-color="#cbbba0"/>
+            </linearGradient>
+            <linearGradient id="drapeGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#92400e"/>
+                <stop offset="50%" stop-color="#d97706"/>
+                <stop offset="100%" stop-color="#78350f"/>
+            </linearGradient>
+            <linearGradient id="gardenGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#bae6fd"/>
+                <stop offset="60%" stop-color="#86efac"/>
+                <stop offset="100%" stop-color="#15803d"/>
+            </linearGradient>
+            <linearGradient id="deskTopGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#9a3412"/>
+                <stop offset="100%" stop-color="#5c2109"/>
+            </linearGradient>
+            <linearGradient id="deskFrontGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#78350f"/>
+                <stop offset="100%" stop-color="#3f1705"/>
+            </linearGradient>
+        </defs>
+
+        <!-- Curved Oval Wall -->
+        <rect width="1600" height="820" fill="url(#wallGrad)"/>
+        <!-- Crown Molding & Wainscoting -->
+        <rect x="0" y="520" width="1600" height="220" fill="#d6ccb8" stroke="#a89f91" stroke-width="4"/>
+        <!-- Blue Oval Carpet -->
+        <ellipse cx="800" cy="760" rx="760" ry="130" fill="#1e3a8a" stroke="#eab308" stroke-width="10"/>
+
+        <!-- Three Arched Windows Looking Into the Rose Garden -->
+        <g stroke="#f8fafc" stroke-width="10">
+            <path d="M430,490 L430,190 A110,110 0 0,1 650,190 L650,490 Z" fill="url(#gardenGrad)"/>
+            <path d="M690,490 L690,160 A110,110 0 0,1 910,160 L910,490 Z" fill="url(#gardenGrad)"/>
+            <path d="M950,490 L950,190 A110,110 0 0,1 1170,190 L1170,490 Z" fill="url(#gardenGrad)"/>
+        </g>
+        <!-- Window Mullions -->
+        <g stroke="#ffffff" stroke-width="4" opacity="0.9">
+            <line x1="540" y1="80" x2="540" y2="490"/>
+            <line x1="430" y1="260" x2="650" y2="260"/>
+            <line x1="430" y1="375" x2="650" y2="375"/>
+            <line x1="800" y1="50" x2="800" y2="490"/>
+            <line x1="690" y1="240" x2="910" y2="240"/>
+            <line x1="690" y1="365" x2="910" y2="365"/>
+            <line x1="1060" y1="80" x2="1060" y2="490"/>
+            <line x1="950" y1="260" x2="1170" y2="260"/>
+            <line x1="950" y1="375" x2="1170" y2="375"/>
+        </g>
+
+        <!-- Golden Curtains -->
+        <path d="M405,80 Q445,280 415,505 L455,505 Q470,280 445,80 Z" fill="url(#drapeGrad)"/>
+        <path d="M635,80 Q610,280 625,505 L665,505 Q655,280 675,80 Z" fill="url(#drapeGrad)"/>
+        <path d="M665,60 Q705,270 675,505 L715,505 Q730,270 705,60 Z" fill="url(#drapeGrad)"/>
+        <path d="M895,60 Q870,270 885,505 L925,505 Q915,270 935,60 Z" fill="url(#drapeGrad)"/>
+        <path d="M925,80 Q965,280 935,505 L975,505 Q990,280 965,80 Z" fill="url(#drapeGrad)"/>
+        <path d="M1155,80 Q1130,280 1145,505 L1185,505 Q1175,280 1195,80 Z" fill="url(#drapeGrad)"/>
+
+        <!-- Left: US Flag -->
+        <rect x="310" y="130" width="12" height="420" fill="#eab308"/>
+        <circle cx="316" cy="122" r="10" fill="#facc15"/>
+        <path d="M322,145 C365,170 385,230 365,355 L322,355 Z" fill="#b91c1c"/>
+        <path d="M322,175 C355,195 370,235 358,280 L322,280 Z" fill="#f8fafc" opacity="0.85"/>
+        <path d="M322,145 C350,158 360,190 350,235 L322,235 Z" fill="#1e3a8a"/>
+
+        <!-- Right: Presidential Flag -->
+        <rect x="1278" y="130" width="12" height="420" fill="#eab308"/>
+        <circle cx="1284" cy="122" r="10" fill="#facc15"/>
+        <path d="M1278,145 C1235,170 1215,230 1235,355 L1278,355 Z" fill="#1e3a8a"/>
+        <circle cx="1256" cy="240" r="20" fill="#facc15" opacity="0.9"/>
+
+        <!-- Side Lamps & Busts -->
+        <rect x="210" y="450" width="60" height="100" rx="6" fill="#5c2109"/>
+        <ellipse cx="240" cy="410" rx="28" ry="22" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+        <rect x="1330" y="450" width="60" height="100" rx="6" fill="#5c2109"/>
+        <ellipse cx="1360" cy="410" rx="28" ry="22" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+
+        <!-- RESOLUTE DESK (Foreground Interactive Surface) -->
+        <!-- Desk Top Perspective Surface -->
+        <polygon points="340,565 1260,565 1340,655 260,655" fill="url(#deskTopGrad)" stroke="#290f02" stroke-width="4"/>
+        <!-- Desk Front Carved Panels -->
+        <rect x="260" y="655" width="1080" height="165" rx="8" fill="url(#deskFrontGrad)" stroke="#290f02" stroke-width="4"/>
+        <rect x="310" y="675" width="260" height="125" fill="none" stroke="#b45309" stroke-width="4"/>
+        <rect x="650" y="675" width="300" height="125" fill="none" stroke="#b45309" stroke-width="4"/>
+        <rect x="1030" y="675" width="260" height="125" fill="none" stroke="#b45309" stroke-width="4"/>
+        <!-- Presidential Seal Carving on Center Panel -->
+        <circle cx="800" cy="738" r="44" fill="#92400e" stroke="#facc15" stroke-width="4"/>
+        <circle cx="800" cy="738" r="28" fill="none" stroke="#fef08a" stroke-width="2" stroke-dasharray="5,4"/>
+    </svg>
+
+    <!-- CLICKABLE DESK ITEM 1: STACK OF PAPERS (Decisions) -->
+    <div class="desk-hotspot papers-ready" id="hotspot-papers" onclick="openDecisionsModal()" title="Papierstapel anklicken für Entscheidungen">
+        <span class="hotspot-badge" id="papers-badge">1/20</span>
+        <svg width="118" height="78" viewBox="0 0 120 80">
+            <!-- Bottom Sheets -->
+            <polygon points="15,58 95,48 112,66 28,76" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+            <polygon points="12,50 92,40 109,58 25,68" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+            <!-- Top Presidential Document -->
+            <polygon points="10,42 90,32 107,50 23,60" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+            <!-- Lines & Gold Seal -->
+            <line x1="28" y1="45" x2="78" y2="39" stroke="#64748b" stroke-width="2.5"/>
+            <line x1="32" y1="51" x2="82" y2="45" stroke="#64748b" stroke-width="2.5"/>
+            <circle cx="85" cy="49" r="6" fill="#eab308" stroke="#92400e" stroke-width="1.5"/>
+        </svg>
+        <div class="hotspot-label">📄 Papierstapel (Entscheidungen)</div>
+    </div>
+
+    <!-- CLICKABLE DESK ITEM 2: EXECUTIVE FOLDER & PEN -->
+    <div class="desk-hotspot" id="hotspot-exec" onclick="openExecModal()" title="Exekutivbefehle & Ansprachen">
+        <svg width="96" height="74" viewBox="0 0 100 75">
+            <!-- Leather Presidential Folder -->
+            <polygon points="14,38 78,34 88,62 20,66" fill="#1e3a8a" stroke="#facc15" stroke-width="2.5"/>
+            <circle cx="51" cy="50" r="10" fill="#facc15"/>
+            <!-- Gold Pen -->
+            <line x1="74" y1="24" x2="90" y2="56" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
+            <line x1="74" y1="24" x2="71" y2="18" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <div class="hotspot-label">🖋️ Exekutivmappe</div>
+    </div>
+
+    <!-- CLICKABLE DESK ITEM 3: RED TELEPHONE (Crises & War Support) -->
+    <div class="desk-hotspot" id="hotspot-phone" onclick="openPhoneModal()" title="Telefon anklicken für Krisen & Kriegshilfe">
+        <span class="hotspot-badge" id="phone-badge" style="background:#2563eb;">HOTLINE</span>
+        <svg width="106" height="78" viewBox="0 0 110 80">
+            <!-- Phone Base -->
+            <path d="M22,42 L88,42 L96,68 L14,68 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5"/>
+            <!-- Dial / Buttons -->
+            <circle cx="55" cy="55" r="10" fill="#fef2f2" stroke="#991b1b" stroke-width="2"/>
+            <!-- Handset -->
+            <path d="M16,32 C25,18 85,18 94,32 L88,42 C78,34 32,34 22,42 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5"/>
+        </svg>
+        <div class="hotspot-label" id="phone-label">☎️ Rotes Telefon (Krieg/Krise)</div>
+    </div>
+
+    <!-- CLICKABLE DESK ITEM 4: LOGBOOK / DOSSIER -->
+    <div class="desk-hotspot" id="hotspot-log" onclick="openLogModal()" title="Regierungsprotokoll öffnen">
+        <svg width="86" height="72" viewBox="0 0 90 75">
+            <polygon points="16,34 72,38 66,68 10,64" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/>
+            <rect x="34" y="29" width="22" height="8" rx="2" fill="#475569"/>
+            <line x1="22" y1="44" x2="58" y2="46" stroke="#78350f" stroke-width="2"/>
+            <line x1="20" y1="52" x2="56" y2="54" stroke="#78350f" stroke-width="2"/>
+        </svg>
+        <div class="hotspot-label">📋 Protokoll</div>
+    </div>
 </div>
 
-<div id="presidency-panel">
-    <div class="warning-banner" id="systemic-warning"></div>
-
-    <div class="exec-actions">
-        <h3>Executive Powers (1 Optional Action Per Year)</h3>
-        <button id="exec-eo-btn" style="background:#0284c7;" onclick="useExecutiveAction('eo')">Sign Executive Order (+4% App, +2 Econ, -4% Cong, +0.4% Infl, +$0.4T Debt)</button>
-        <button id="exec-speech-btn" style="background:#0d9488;" onclick="useExecutiveAction('speech')">Address the Nation (+6% App, -1 Econ, +2% Cong)</button>
-        <button id="exec-summit-btn" style="background:#4f46e5;" onclick="useExecutiveAction('summit')">Host Foreign Summit (+5 Econ, +4 Sec, -2% App, +$0.2T Debt)</button>
-        <button id="exec-eco-btn" style="background:#16a34a;" onclick="useExecutiveAction('eco')">National Conservation Proclamation (+6 Eco, +2 Health, -2 Econ)</button>
+<!-- MODAL 1: PAPER STACK (DECISIONS) -->
+<div class="modal-backdrop" id="decisions-modal" onclick="closeModalOnBackdrop(event, 'decisions-modal')">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div>
+                <span class="progress-note" id="decision-badge">Jahr 1 — Entscheidung 1 von 20</span>
+                <span class="eco-badge" id="category-badge" style="display:none;">Ökosystem-Ereignis</span>
+                <h2 id="event-title">Policy Decision</h2>
+            </div>
+            <button class="close-modal-btn" onclick="closeModal('decisions-modal')">Zurück zum Schreibtisch ✕</button>
+        </div>
+        <p id="event-desc" style="margin-top:0; color:#374151;">Deine Berater warten auf deine Unterschrift.</p>
+        <div class="grid" id="policy-choices"></div>
     </div>
+</div>
 
-    <div class="war-support-panel">
-        <h3>Passive Foreign War Support (Active Per Decision)</h3>
-        <p class="sub">An allied democracy is defending its territory. Toggle passive support programs on or off at any time—effects apply automatically after every decision (without any US troop deployment).</p>
-        <div class="war-toggles" id="war-support-grid"></div>
-    </div>
+<!-- MODAL 2: RED TELEPHONE (CRISIS OR PASSIVE WAR SUPPORT) -->
+<div class="modal-backdrop" id="phone-modal" onclick="closeModalOnBackdrop(event, 'phone-modal')">
+    <div class="modal-box phone-border" id="phone-modal-box">
+        <div class="modal-header">
+            <h2 id="phone-modal-title">☎️ Rotes Telefon — Krisenstab & Auslandsunterstützung</h2>
+            <button class="close-modal-btn" id="close-phone-btn" onclick="closeModal('phone-modal')">Hörer auflegen ✕</button>
+        </div>
 
-    <div>
-        <span class="progress-note" id="decision-badge">Decision 1 of 20 This Year</span>
-        <span class="eco-badge" id="category-badge" style="display:none;">Ecosystem Event</span>
+        <!-- Active Crisis Section (shown when a crisis is ringing) -->
+        <div id="crisis-section" style="display:none;">
+            <div style="background:#fee2e2; border-left:5px solid #dc2626; padding:10px 14px; border-radius:6px; margin-bottom:12px;">
+                <strong style="color:#991b1b;">🚨 DRINGENDER NOTRUF IM OVAL OFFICE:</strong>
+                <h3 id="crisis-title" style="margin:6px 0 4px 0;">Breaking National Crisis</h3>
+                <p id="crisis-desc" style="margin:0; font-size:0.9rem;">An urgent situation requires immediate executive action.</p>
+            </div>
+            <div class="grid" id="crisis-choices"></div>
+            <hr style="margin:16px 0; border:none; border-top:1px solid #cbd5e1;">
+        </div>
+
+        <!-- Passive War Support Section -->
+        <div>
+            <h3 style="margin:0 0 4px 0; color:#1e3a8a;">🛡️ Passive Kriegsunterstützung (Laufend pro Entscheidung)</h3>
+            <p style="margin:0 0 10px 0; font-size:0.86rem; color:#334155;">
+                Eine verbündete Demokratie verteidigt ihr Staatsgebiet (Aktuelle Frontlage: <strong id="modal-ally-war">50%</strong>).
+                Aktiviere oder pausiere passive Hilfsprogramme – sie wirken automatisch nach jeder deiner Entscheidungen (ohne US-Kampftruppen):
+            </p>
+            <div class="war-toggles" id="war-support-grid"></div>
+        </div>
     </div>
-    <h2 id="event-title">Policy Decision</h2>
-    <p id="event-desc">Your advisors are awaiting your signature on major legislation.</p>
-    <div class="grid" id="policy-choices"></div>
+</div>
+
+<!-- MODAL 3: EXECUTIVE FOLDER (1 ACTION PER YEAR) -->
+<div class="modal-backdrop" id="exec-modal" onclick="closeModalOnBackdrop(event, 'exec-modal')">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2>🖋️ Exekutivgewalt des Präsidenten (1 Option pro Jahr)</h2>
+            <button class="close-modal-btn" onclick="closeModal('exec-modal')">Schließen ✕</button>
+        </div>
+        <p style="margin-top:0; font-size:0.88rem; color:#4b5563;">Nutze einmal pro Amtsjahr deine direkten präsidialen Befugnisse ohne Zustimmung des Kongresses:</p>
+        <div class="exec-grid">
+            <div class="card gov">
+                <h3>Executive Order</h3>
+                <p>+4% Approval, +2 Economy, -4% Congress, +0.4% Inflation, +$0.4T Debt</p>
+                <button id="exec-eo-btn" style="background:#0284c7;" onclick="useExecutiveAction('eo')">Unterzeichnen</button>
+            </div>
+            <div class="card gov">
+                <h3>Ansprache an die Nation</h3>
+                <p>+6% Approval, -1 Economy, +2% Congress</p>
+                <button id="exec-speech-btn" style="background:#0d9488;" onclick="useExecutiveAction('speech')">Rede halten</button>
+            </div>
+            <div class="card gov">
+                <h3>Auslandsgipfel</h3>
+                <p>+5 Economy, +4 Security, +4% Ally Front, -2% Approval, +$0.2T Debt</p>
+                <button id="exec-summit-btn" style="background:#4f46e5;" onclick="useExecutiveAction('summit')">Gipfel abhalten</button>
+            </div>
+            <div class="card eco">
+                <h3>Naturschutz-Proklamation</h3>
+                <p>+6 Ecosystem, +2 Health, -2 Economy</p>
+                <button id="exec-eco-btn" style="background:#16a34a;" onclick="useExecutiveAction('eco')">Proklamieren</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 4: ACTIVITY LOG -->
+<div class="modal-backdrop" id="log-modal" onclick="closeModalOnBackdrop(event, 'log-modal')">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2>📋 Regierungsprotokoll & Verzögerte Konsequenzen</h2>
+            <button class="close-modal-btn" onclick="closeModal('log-modal')">Schließen ✕</button>
+        </div>
+        <ul id="log-list-oval" style="padding-left:20px; font-size:0.88rem; line-height:1.5;"></ul>
+    </div>
 </div>
 
 <div id="results"></div>
-<div id="log"><strong>Activity Log & Ripple Consequences:</strong><ul id="log-list"></ul></div>
+<div id="campaign-log"><strong>Activity Log:</strong><ul id="log-list"></ul></div>
 
 <script>
 const DECISIONS_PER_YEAR = 20;
@@ -215,26 +552,26 @@ const INITIAL_STATES = [
 const WAR_SUPPORT_PROGRAMS = [
     {
         id: "financial",
-        name: "Financial & Budget Aid",
-        desc: "Per decision: +2% Ally Front, +1 Sec, +$0.15T Debt, +0.05% Infl",
+        name: "Finanz- & Haushaltshilfe",
+        desc: "Pro Entscheidung: +2% Ally Front, +1 Security, +$0.15T Debt, +0.05% Infl",
         effects: { allyWar: 2, sec: 1, debt: 0.15, infl: 0.05 }
     },
     {
         id: "weapons",
-        name: "Weapons & Ammunition Supply",
-        desc: "Per decision: +3% Ally Front, +1 Econ, +1 Sec, -1% App, +$0.20T Debt",
+        name: "Waffen- & Munitionslieferungen",
+        desc: "Pro Entscheidung: +3% Ally Front, +1 Economy, +1 Security, -1% App, +$0.20T Debt",
         effects: { allyWar: 3, econ: 1, sec: 1, app: -1, debt: 0.20 }
     },
     {
         id: "intel",
-        name: "Satellite & Intelligence Sharing",
-        desc: "Per decision: +2% Ally Front, +2 Sec, -1% Cong",
+        name: "Satelliten- & Geheimdienstaufklärung",
+        desc: "Pro Entscheidung: +2% Ally Front, +2 Security, -1% Congress",
         effects: { allyWar: 2, sec: 2, cong: -1 }
     },
     {
         id: "humanitarian",
-        name: "Humanitarian & Medical Relief",
-        desc: "Per decision: +1% Ally Front, +1% App, +1 Health, +$0.10T Debt",
+        name: "Humanitäre & Medizinische Hilfe",
+        desc: "Pro Entscheidung: +1% Ally Front, +1% Approval, +1 Health, +$0.10T Debt",
         effects: { allyWar: 1, app: 1, health: 1, debt: 0.10 }
     }
 ];
@@ -647,6 +984,10 @@ const CRISIS_EVENTS = [
         { label: "Deploy Cyber Command & Emergency Subsidies", effectText: "+6% App, +3 Econ, +7 Sec, +4 Infra, +3% Cong, +$0.6T Debt", app: 6, econ: 3, sec: 7, infra: 4, cong: 3, debt: 0.6, popGrowth: 0 },
         { label: "Impose Strict Sanctions & Travel Bans", effectText: "+2% App, -4 Econ, -4 Sec, -4 Infra, +1% Cong, +$0.1T Debt", app: 2, econ: -4, sec: -4, infra: -4, cong: 1, debt: 0.1, popGrowth: 0 }
     ]},
+    { title: "Allied Air Defense Emergency", desc: "Your ally's air defense interceptors are running dangerously low during a winter offensive.", options: [
+        { label: "Air-Lift Emergency Patriot Batteries", effectText: "+12% Ally Front, +4 Sec, +2% App, -2% Cong, +$0.5T Debt", allyWar: 12, sec: 4, app: 2, cong: -2, debt: 0.5 },
+        { label: "Urge Diplomatic Ceasefire Talks Instead", effectText: "-10% Ally Front, -3 Sec, -2% App, +3% Cong", allyWar: -10, sec: -3, app: -2, cong: 3 }
+    ]},
     { title: "Supreme Court Justice Retires", desc: "A seat opens on the highest court. Who will you nominate?", options: [
         { label: "Nominate a Bold Ideological Judge", effectText: "+6% App, -8% Cong", app: 6, econ: 0, cong: -8, debt: 0, popGrowth: 0 },
         { label: "Nominate a Consensus Moderate Judge", effectText: "-2% App, +7% Cong", app: -2, econ: 0, cong: 7, debt: 0, popGrowth: 0 }
@@ -654,10 +995,6 @@ const CRISIS_EVENTS = [
     { title: "Federal Government Shutdown Looms", desc: "Congress is deadlocked on the federal spending bill at midnight.", options: [
         { label: "Concede to Opposition Spending Cuts", effectText: "-4% App, -1 Econ, -3 Infra, -3 Eco, +6% Cong, -$0.4T Debt", app: -4, econ: -1, infra: -3, eco: -3, cong: 6, debt: -0.4, popGrowth: 0 },
         { label: "Hold Firm & Veto Stopgap Bills", effectText: "+3% App, -5 Econ, -3 Sec, -6% Cong", app: 3, econ: -5, sec: -3, cong: -6, debt: 0, popGrowth: 0 }
-    ]},
-    { title: "New Respiratory Virus Outbreak", desc: "Hospitals report a surge in severe viral cases across major travel hubs.", options: [
-        { label: "Fund Rapid Testing & Hospital Surge Aid", effectText: "+4% App, -2 Econ, +8 Health, +$0.5T Debt", app: 4, econ: -2, health: 8, debt: 0.5, popGrowth: 0 },
-        { label: "Keep Restrictions Minimal to Protect GDP", effectText: "-5% App, +3 Econ, -9 Health, -0.3M Pop", app: -5, econ: 3, health: -9, popGrowth: -0.3 }
     ]}
 ];
 
@@ -670,6 +1007,7 @@ let activeWarPrograms = { financial: false, weapons: false, intel: false, humani
 let execActionUsedThisYear = false;
 let yearDecisionCount = 0;
 let currentYearDecisions = [];
+let activeCrisisIdx = null;
 let pendingCrisisAfterDecision = false;
 let rippleQueue = [];
 
@@ -680,8 +1018,25 @@ function el(tag, text, className) {
     return node;
 }
 
+function openModal(id) {
+    document.getElementById(id).classList.add("open");
+}
+
+function closeModal(id) {
+    if (id === "phone-modal" && activeCrisisIdx !== null) {
+        return; // Must answer the ringing crisis phone call first
+    }
+    document.getElementById(id).classList.remove("open");
+}
+
+function closeModalOnBackdrop(event, id) {
+    if (event.target.id === id) {
+        closeModal(id);
+    }
+}
+
 function resetGame() {
-    document.body.classList.remove("oval-office-bg");
+    document.body.classList.remove("oval-office-mode");
     states = JSON.parse(JSON.stringify(INITIAL_STATES));
     week = 1; budget = 150; debateUsed = false; termNumber = 1; presYear = 1;
     usPop = 335.0; approval = 52; economy = 60; congress = 55; debt = 34.0;
@@ -691,24 +1046,27 @@ function resetGame() {
     execActionUsedThisYear = false;
     yearDecisionCount = 0;
     currentYearDecisions = [];
+    activeCrisisIdx = null;
     pendingCrisisAfterDecision = false;
     rippleQueue = [];
     setupCampaignUI("Phase 1: US Presidential Campaign", "Win 203+ Electoral Votes across 16 key states. Larger populations cost more ad spend to shift!");
     document.getElementById("log-list").innerHTML = "";
+    document.getElementById("log-list-oval").innerHTML = "";
     renderCampaign();
 }
 
 function setupCampaignUI(title, subtitle) {
-    document.body.classList.remove("oval-office-bg");
+    document.body.classList.remove("oval-office-mode");
     document.getElementById("game-title").textContent = title;
     document.getElementById("game-subtitle").textContent = subtitle;
     document.getElementById("camp-term").textContent = termNumber === 1 ? "1st" : "2nd";
     document.getElementById("campaign-stats").style.display = "flex";
     document.getElementById("presidency-stats").style.display = "none";
     document.getElementById("state-grid").style.display = "grid";
-    document.getElementById("presidency-panel").style.display = "none";
-    document.getElementById("crisis-panel").style.display = "none";
+    document.getElementById("oval-office-scene").style.display = "none";
+    document.getElementById("campaign-log").style.display = "block";
     document.getElementById("results").style.display = "none";
+    document.getElementById("systemic-warning").style.display = "none";
     document.getElementById("fundraise-btn").style.display = "inline-block";
     document.getElementById("debate-btn").style.display = "inline-block";
     document.getElementById("debate-btn").disabled = false;
@@ -719,6 +1077,7 @@ function setupCampaignUI(title, subtitle) {
 
 function addLog(text) {
     document.getElementById("log-list").prepend(el("li", text));
+    document.getElementById("log-list-oval").prepend(el("li", text));
 }
 
 function renderCampaign() {
@@ -864,27 +1223,93 @@ function buildYearDecisions(year) {
 }
 
 function startPresidency() {
-    document.body.classList.add("oval-office-bg");
+    document.body.classList.add("oval-office-mode");
     presYear = termNumber === 1 ? 1 : 5;
     prepareYear(presYear);
     document.getElementById("game-title").textContent = "The Oval Office (Term " + termNumber + ")";
-    document.getElementById("game-subtitle").textContent = "Balance legislation, passive foreign war aid, ecosystem health, and national crises.";
+    document.getElementById("game-subtitle").textContent = "Klicke auf die Gegenstände auf dem Resolute Desk, um dein Land zu regieren.";
     document.getElementById("campaign-stats").style.display = "none";
     document.getElementById("presidency-stats").style.display = "flex";
     document.getElementById("state-grid").style.display = "none";
+    document.getElementById("campaign-log").style.display = "none";
     document.getElementById("results").style.display = "none";
     document.getElementById("enter-office-btn").style.display = "none";
-    document.getElementById("presidency-panel").style.display = "block";
+    document.getElementById("oval-office-scene").style.display = "block";
     addLog("Inauguration Day (Term " + termNumber + "): Entered the Oval Office with " + approval + "% approval, " + congress + "% Congress, & " + ecosystem + "/100 Ecosystem health.");
-    renderWarSupportPanel();
+    updateDeskVisualState();
     renderPresidency();
 }
 
 function prepareYear(year) {
     execActionUsedThisYear = false;
     yearDecisionCount = 0;
+    activeCrisisIdx = null;
     pendingCrisisAfterDecision = false;
     currentYearDecisions = buildYearDecisions(year);
+}
+
+function updateDeskVisualState() {
+    const papersHotspot = document.getElementById("hotspot-papers");
+    const phoneHotspot = document.getElementById("hotspot-phone");
+    const papersBadge = document.getElementById("papers-badge");
+    const phoneBadge = document.getElementById("phone-badge");
+    const hintText = document.getElementById("desk-hint-text");
+
+    papersBadge.textContent = Math.min(yearDecisionCount + 1, DECISIONS_PER_YEAR) + "/" + DECISIONS_PER_YEAR;
+    document.getElementById("modal-ally-war").textContent = allyWar + "%";
+
+    if (activeCrisisIdx !== null) {
+        phoneHotspot.classList.add("phone-ringing");
+        papersHotspot.classList.remove("papers-ready");
+        phoneBadge.style.background = "#dc2626";
+        phoneBadge.textContent = "🚨 KLINGELT!";
+        hintText.textContent = "🚨 DAS ROTE TELEFON KLINGELT! Klicke auf das Telefon, um die Krise zu lösen!";
+    } else {
+        phoneHotspot.classList.remove("phone-ringing");
+        papersHotspot.classList.add("papers-ready");
+        const activeCount = Object.values(activeWarPrograms).filter(Boolean).length;
+        phoneBadge.style.background = activeCount > 0 ? "#16a34a" : "#2563eb";
+        phoneBadge.textContent = activeCount > 0 ? activeCount + " AKTIV" : "HOTLINE";
+        hintText.textContent = "Klicke auf den Papierstapel für Entscheidungen (" + (yearDecisionCount + 1) + "/20) oder auf das Telefon für Kriegshilfe";
+    }
+}
+
+function openDecisionsModal() {
+    if (activeCrisisIdx !== null) {
+        openPhoneModal();
+        return;
+    }
+    renderPresidency();
+    openModal("decisions-modal");
+}
+
+function openPhoneModal() {
+    renderWarSupportPanel();
+    const crisisSection = document.getElementById("crisis-section");
+    const closeBtn = document.getElementById("close-phone-btn");
+    const box = document.getElementById("phone-modal-box");
+
+    if (activeCrisisIdx !== null) {
+        crisisSection.style.display = "block";
+        closeBtn.style.display = "none";
+        box.classList.remove("phone-border");
+        box.classList.add("crisis-border");
+    } else {
+        crisisSection.style.display = "none";
+        closeBtn.style.display = "inline-block";
+        box.classList.remove("crisis-border");
+        box.classList.add("phone-border");
+    }
+    openModal("phone-modal");
+}
+
+function openExecModal() {
+    setExecButtonsDisabled(execActionUsedThisYear);
+    openModal("exec-modal");
+}
+
+function openLogModal() {
+    openModal("log-modal");
 }
 
 function toggleWarProgram(id) {
@@ -892,17 +1317,19 @@ function toggleWarProgram(id) {
     const prog = WAR_SUPPORT_PROGRAMS.find(p => p.id === id);
     addLog("WAR POLICY UPDATE: " + (activeWarPrograms[id] ? "Activated" : "Paused") + " '" + prog.name + "'.");
     renderWarSupportPanel();
+    updateDeskVisualState();
 }
 
 function renderWarSupportPanel() {
+    document.getElementById("modal-ally-war").textContent = allyWar + "%";
     const grid = document.getElementById("war-support-grid");
     grid.innerHTML = "";
     WAR_SUPPORT_PROGRAMS.forEach(prog => {
         const isOn = activeWarPrograms[prog.id];
         const card = el("div", undefined, "war-toggle-card" + (isOn ? " active" : ""));
-        card.appendChild(el("strong", prog.name + (isOn ? " [ACTIVE]" : "")));
+        card.appendChild(el("strong", prog.name + (isOn ? " [AKTIV]" : "")));
         card.appendChild(el("span", prog.desc));
-        const btn = el("button", isOn ? "Pause Program" : "Activate Passive Aid");
+        const btn = el("button", isOn ? "Hilfe pausieren" : "Passive Hilfe aktivieren");
         btn.style.background = isOn ? "#dc2626" : "#2563eb";
         btn.onclick = () => toggleWarProgram(prog.id);
         card.appendChild(btn);
@@ -911,7 +1338,6 @@ function renderWarSupportPanel() {
 }
 
 function applyPassiveWarEffects() {
-    // Natural enemy pressure on the allied front each decision (-2% unless supported)
     let frontDelta = -2;
     let activeNames = [];
 
@@ -919,7 +1345,7 @@ function applyPassiveWarEffects() {
         if (activeWarPrograms[prog.id]) {
             activeNames.push(prog.name);
             applyEffects(prog.effects);
-            frontDelta = 0; // effects.allyWar already added inside applyEffects
+            frontDelta = 0;
         }
     });
 
@@ -951,13 +1377,14 @@ function updatePresStatsBar() {
     document.getElementById("ally-war").textContent = allyWar;
     document.getElementById("debt").textContent = debt.toFixed(1);
     updateSystemicWarnings();
+    updateDeskVisualState();
 }
 
 function updateSystemicWarnings() {
     const warnings = [];
     if (inflation > 6.0) warnings.push("High Inflation (" + inflation.toFixed(1) + "%) is eroding Approval & Economy!");
     if (ecosystem < 35) warnings.push("Ecosystem Collapse (" + ecosystem + "/100) is harming Public Health & Agriculture!");
-    if (allyWar < 30) warnings.push("Allied Warfront Critical (" + allyWar + "%) — consider activating passive aid!");
+    if (allyWar < 30) warnings.push("Allied Warfront Critical (" + allyWar + "%) — klicke auf das Telefon!");
     if (security < 35) warnings.push("Low National Security (" + security + "/100) risks intelligence leaks!");
     if (health < 35) warnings.push("Low Public Health (" + health + "/100) is hurting workforce growth!");
     if (infra < 35) warnings.push("Crumbling Infrastructure (" + infra + "/100) is dragging down GDP!");
@@ -998,6 +1425,8 @@ function useExecutiveAction(type) {
         addLog("Year " + presYear + " Conservation Proclamation: Designated federal habitat corridors (+6 Ecosystem, +2 Health, -2 Economy).");
     }
 
+    closeModal("exec-modal");
+
     if (approval <= 20) {
         endPresidency("IMPEACHED & REMOVED: Your public approval collapsed below 20%.", false);
     }
@@ -1006,9 +1435,8 @@ function useExecutiveAction(type) {
 function renderPresidency() {
     updatePresStatsBar();
     setExecButtonsDisabled(execActionUsedThisYear);
-    renderWarSupportPanel();
     const currentEvent = currentYearDecisions[yearDecisionCount];
-    document.getElementById("decision-badge").textContent = "Year " + presYear + " — Decision " + (yearDecisionCount + 1) + " of " + DECISIONS_PER_YEAR;
+    document.getElementById("decision-badge").textContent = "Jahr " + presYear + " — Entscheidung " + (yearDecisionCount + 1) + " von " + DECISIONS_PER_YEAR;
 
     const catBadge = document.getElementById("category-badge");
     if (currentEvent.category === "ecosystem") {
@@ -1024,16 +1452,16 @@ function renderPresidency() {
     choicesDiv.innerHTML = "";
     currentEvent.options.forEach((opt, idx) => {
         let cardClass = "card gov";
-        let btnText = "Approve Decision";
+        let btnText = "Entscheidung unterzeichnen";
         let btnColor = "#0284c7";
 
         if (currentEvent.category === "major") {
             cardClass = "card gold";
-            btnText = "Send to Congress / Sign";
+            btnText = "Gesetz unterzeichnen";
             btnColor = "#0f172a";
         } else if (currentEvent.category === "ecosystem") {
             cardClass = "card eco";
-            btnText = "Enact Environmental Policy";
+            btnText = "Umweltpolitik erlassen";
             btnColor = "#16a34a";
         }
 
@@ -1108,6 +1536,8 @@ function makeDecision(optionIndex) {
     applyPassiveWarEffects();
     processDelayedAndSystemicConsequences();
 
+    closeModal("decisions-modal");
+
     if (approval <= 20) {
         endPresidency("IMPEACHED & REMOVED: Your public approval collapsed below 20%.", false);
         return;
@@ -1120,11 +1550,11 @@ function makeDecision(optionIndex) {
     yearDecisionCount++;
 
     if (yearDecisionCount < DECISIONS_PER_YEAR) {
-        if (Math.random() < 0.16) {
+        if (Math.random() < 0.18) {
             pendingCrisisAfterDecision = false;
             triggerCrisis();
         } else {
-            renderPresidency();
+            updatePresStatsBar();
         }
     } else {
         if (presYear === 2 || presYear === 6) {
@@ -1144,10 +1574,10 @@ function makeDecision(optionIndex) {
 }
 
 function triggerCrisis() {
-    document.getElementById("presidency-panel").style.display = "none";
     const crisisIdx = Math.floor(Math.random() * CRISIS_EVENTS.length);
+    activeCrisisIdx = crisisIdx;
     const crisis = CRISIS_EVENTS[crisisIdx];
-    document.getElementById("crisis-title").textContent = "Crisis: " + crisis.title;
+    document.getElementById("crisis-title").textContent = crisis.title;
     document.getElementById("crisis-desc").textContent = crisis.desc;
     const cDiv = document.getElementById("crisis-choices");
     cDiv.innerHTML = "";
@@ -1155,20 +1585,23 @@ function triggerCrisis() {
         const card = el("div", undefined, "card crisis");
         card.appendChild(el("h3", opt.label));
         card.appendChild(el("p", opt.effectText));
-        const btn = el("button", "Execute Order");
-        btn.style.background = "#7c3aed";
+        const btn = el("button", "Befehl ausführen");
+        btn.style.background = "#dc2626";
         btn.onclick = () => resolveCrisis(crisisIdx, optIdx);
         card.appendChild(btn);
         cDiv.appendChild(card);
     });
-    document.getElementById("crisis-panel").style.display = "block";
+    updateDeskVisualState();
 }
 
 function resolveCrisis(crisisIdx, optIdx) {
     const choice = CRISIS_EVENTS[crisisIdx].options[optIdx];
+    activeCrisisIdx = null;
     applyEffects(choice);
     addLog("Crisis Response: '" + choice.label + "'. App: " + approval + "% | Econ: " + economy + "/100 | Eco: " + ecosystem + "/100.");
-    document.getElementById("crisis-panel").style.display = "none";
+    closeModal("phone-modal");
+    updateDeskVisualState();
+
     if (approval <= 20) {
         endPresidency("IMPEACHED & REMOVED: Your crisis handling dropped approval below 20%.", false);
         return;
@@ -1181,8 +1614,7 @@ function resolveCrisis(crisisIdx, optIdx) {
         pendingCrisisAfterDecision = false;
         advancePresidentialYear();
     } else {
-        document.getElementById("presidency-panel").style.display = "block";
-        renderPresidency();
+        updatePresStatsBar();
     }
 }
 
@@ -1213,13 +1645,13 @@ function advancePresidentialYear() {
         endPresidency(summary, success);
     } else {
         prepareYear(presYear);
-        document.getElementById("presidency-panel").style.display = "block";
-        renderPresidency();
+        updatePresStatsBar();
     }
 }
 
 function promptReelection() {
-    document.getElementById("presidency-panel").style.display = "none";
+    document.getElementById("oval-office-scene").style.display = "none";
+    document.getElementById("campaign-log").style.display = "block";
     document.getElementById("pres-year").textContent = "4 (Term 1 Complete)";
     document.getElementById("decision-num").textContent = "20 / 20";
     const resultsDiv = document.getElementById("results");
@@ -1250,8 +1682,12 @@ function startReelection() {
 }
 
 function endPresidency(headline, isSuccess) {
-    document.getElementById("presidency-panel").style.display = "none";
-    document.getElementById("crisis-panel").style.display = "none";
+    closeModal("decisions-modal");
+    closeModal("phone-modal");
+    closeModal("exec-modal");
+    closeModal("log-modal");
+    document.getElementById("oval-office-scene").style.display = "none";
+    document.getElementById("campaign-log").style.display = "block";
     document.getElementById("pres-year").textContent = "Complete";
     updatePresStatsBar();
     const resultsDiv = document.getElementById("results");
