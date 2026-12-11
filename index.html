@@ -1,17 +1,16 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>US Presidential Election & Governance Simulator</title>
+    <title>US-Präsidentschaftswahl & Regierungs-Simulator</title>
     <style>
         * { box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: #f4f6f9;
             color: #1f2937;
-            max-width: 1180px;
+            max-width: 1220px;
             margin: 0 auto;
             padding: 16px;
             min-height: 100vh;
@@ -30,8 +29,8 @@
             border-radius: 10px;
             border: 1px solid rgba(250, 204, 21, 0.35);
         }
-        header h1 { margin: 0 0 4px 0; font-size: 1.5rem; }
-        header p { margin: 0; font-size: 0.9rem; opacity: 0.9; }
+        header h1 { margin: 0 0 4px 0; font-size: 1.55rem; }
+        header p { margin: 0; font-size: 0.92rem; opacity: 0.9; }
 
         .stats-bar {
             display: flex;
@@ -48,7 +47,7 @@
             box-shadow: 0 4px 12px rgba(0,0,0,0.25);
         }
 
-        /* Compact Live Happiness & Mini Bar Chart Strip in Presidency */
+        /* Kompakter Live-Glücks- & Balkendiagramm-Streifen im Oval Office */
         .mini-chart-strip {
             display: none;
             background: rgba(15, 23, 42, 0.92);
@@ -92,6 +91,160 @@
             transition: width 0.4s ease, background-color 0.4s ease;
         }
 
+        /* WAHLKAMPF USA-KARTE & SEITENLEISTE */
+        #campaign-workspace {
+            display: grid;
+            grid-template-columns: 1.65fr 1fr;
+            gap: 16px;
+            margin-bottom: 18px;
+            align-items: start;
+        }
+        @media (max-width: 920px) {
+            #campaign-workspace { grid-template-columns: 1fr; }
+        }
+
+        .map-panel {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 14px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+            border: 1px solid #e2e8f0;
+        }
+        .map-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .map-header-row h2 { margin: 0; font-size: 1.08rem; color: #0f172a; }
+        .map-legend {
+            display: flex;
+            gap: 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #334155;
+        }
+        .legend-dot {
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+
+        .us-map-svg {
+            width: 100%;
+            height: auto;
+            max-height: 450px;
+            background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+            border-radius: 10px;
+            border: 1px solid #bfdbfe;
+        }
+
+        .state-node-group {
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        .state-node-group:hover .state-bubble {
+            stroke-width: 3.5;
+            filter: brightness(1.06);
+        }
+        .state-node-group.selected .state-bubble {
+            stroke: #facc15;
+            stroke-width: 4;
+        }
+        .state-bubble {
+            stroke: #0f172a;
+            stroke-width: 2;
+            transition: fill 0.3s ease;
+        }
+        .state-code-txt {
+            font-size: 11px;
+            font-weight: 800;
+            fill: #ffffff;
+            text-anchor: middle;
+            pointer-events: none;
+        }
+        .state-ev-txt {
+            font-size: 9.5px;
+            font-weight: 700;
+            fill: #f8fafc;
+            text-anchor: middle;
+            pointer-events: none;
+        }
+
+        .state-inspector {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+            border: 1px solid #e2e8f0;
+        }
+        .state-inspector h2 { margin: 0 0 6px 0; font-size: 1.15rem; color: #0f172a; }
+        .state-meta-pill {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+        .lean-meter-track {
+            width: 100%;
+            height: 14px;
+            background: linear-gradient(90deg, #dc2626 0%, #94a3b8 50%, #2563eb 100%);
+            border-radius: 999px;
+            position: relative;
+            margin: 10px 0 6px 0;
+        }
+        .lean-marker {
+            position: absolute;
+            top: -3px;
+            width: 8px;
+            height: 20px;
+            background: #facc15;
+            border: 2px solid #0f172a;
+            border-radius: 4px;
+            transform: translateX(-50%);
+            transition: left 0.35s ease;
+        }
+        .lean-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #475569;
+            margin-bottom: 12px;
+        }
+
+        .state-chips-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+        }
+        .state-chip {
+            padding: 5px 9px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #1e293b;
+            cursor: pointer;
+            width: auto;
+            margin: 0;
+        }
+        .state-chip.active {
+            background: #0f172a;
+            color: #fde047;
+            border-color: #facc15;
+        }
+
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-bottom: 20px; }
         .card { background: white; color: #1f2937; padding: 14px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); border-left: 6px solid #9ca3af; }
         .card.blue { border-left-color: #2563eb; }
@@ -106,15 +259,21 @@
         .ripple-tag { display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 4px; background: #fef2f2; color: #991b1b; font-size: 0.77rem; font-weight: bold; }
         .ripple-tag.positive { background: #ecfdf5; color: #065f46; }
 
-        button { background: #2563eb; color: white; border: none; padding: 9px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 8px; }
+        button { background: #2563eb; color: white; border: none; padding: 9px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 8px; transition: background 0.15s ease; }
         button:hover { background: #1d4ed8; }
         button:disabled { background: #9ca3af; cursor: not-allowed; }
-        .controls { text-align: center; margin-bottom: 16px; }
-        .controls button { width: auto; padding: 10px 18px; margin: 4px; }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .controls button { width: auto; padding: 10px 14px; margin: 0; font-size: 0.86rem; }
 
         .warning-banner { background: #fee2e2; border: 1px solid #ef4444; color: #991b1b; padding: 9px 14px; border-radius: 6px; margin-bottom: 12px; font-size: 0.85rem; font-weight: bold; display: none; }
 
-        /* INTERACTIVE OVAL OFFICE ROOM SCENE */
+        /* INTERAKTIVES OVAL OFFICE */
         #oval-office-scene {
             display: none;
             position: relative;
@@ -133,7 +292,6 @@
             display: block;
         }
 
-        /* Clickable Desk Hotspots */
         .desk-hotspot {
             position: absolute;
             cursor: pointer;
@@ -195,7 +353,6 @@
             animation: pulseGlow 1.8s infinite;
         }
 
-        /* Desk Object Positions (5 items nicely spread on Resolute Desk) */
         #hotspot-stats  { left: 14%; bottom: 11%; width: 120px; }
         #hotspot-papers { left: 28%; bottom: 13%; width: 145px; }
         #hotspot-exec   { left: 45%; bottom: 11%; width: 125px; }
@@ -218,7 +375,7 @@
             white-space: nowrap;
         }
 
-        /* MODAL OVERLAYS FOR DESK ITEMS */
+        /* MODALS */
         .modal-backdrop {
             display: none;
             position: fixed;
@@ -266,7 +423,6 @@
         }
         .close-modal-btn:hover { background: #334155; }
 
-        /* FULL BAR CHART STYLES IN STATS MODAL */
         .happiness-banner {
             display: flex;
             align-items: center;
@@ -302,7 +458,7 @@
         }
         .bar-row {
             display: grid;
-            grid-template-columns: 185px 1fr 68px;
+            grid-template-columns: 195px 1fr 68px;
             align-items: center;
             gap: 12px;
             margin-bottom: 12px;
@@ -363,35 +519,35 @@
 <body>
 
 <header>
-    <h1 id="game-title">US Presidential Campaign</h1>
-    <p id="game-subtitle">Win 203+ Electoral Votes across 16 key states. Larger populations cost more ad spend to shift!</p>
+    <h1 id="game-title">US-Präsidentschaftswahlkampf</h1>
+    <p id="game-subtitle">Sichere dir mindestens 203 Wahlmännerstimmen in 16 Bundesstaaten. Bevölkerungsreiche Staaten erfordern mehr Wahlkampf-Budget!</p>
 </header>
 
 <div class="stats-bar" id="campaign-stats">
-    <div>Term: <span id="camp-term">1st</span> Run</div>
-    <div>Week: <span id="week">1</span> / 6</div>
-    <div>Budget: $<span id="budget">150</span>M</div>
-    <div>Projected EVs: <span id="proj-ev">0</span> / 404 (Need 203)</div>
+    <div>Amtszeit-Wahl: <span id="camp-term">1.</span> Kandidatur</div>
+    <div>Woche: <span id="week">1</span> / 6</div>
+    <div>Budget: $<span id="budget">150</span> Mio.</div>
+    <div>Prognostizierte Wahlmänner: <span id="proj-ev">0</span> / 404 (Benötigt: 203)</div>
 </div>
 
 <div class="stats-bar" id="presidency-stats" style="display:none; background: #0f172a;">
-    <div>Year: <span id="pres-year">1</span> / 8</div>
-    <div>Decision: <span id="decision-num">1</span> / 20</div>
+    <div>Jahr: <span id="pres-year">1</span> / 8</div>
+    <div>Entscheidung: <span id="decision-num">1</span> / 20</div>
     <div>😊 Volksglück: <span id="happiness-top">60</span>%</div>
-    <div>Approval: <span id="approval">52</span>%</div>
-    <div>Economy: <span id="economy">60</span>/100</div>
+    <div>Zustimmung: <span id="approval">52</span>%</div>
+    <div>Wirtschaft: <span id="economy">60</span>/100</div>
     <div>Inflation: <span id="inflation">3.0</span>%</div>
-    <div>Congress: <span id="congress">55</span>%</div>
-    <div>Security: <span id="security">65</span>/100</div>
-    <div>Health: <span id="health">65</span>/100</div>
-    <div>Infra: <span id="infra">60</span>/100</div>
-    <div>Ecosystem: <span id="ecosystem">60</span>/100</div>
-    <div>Ally Front: <span id="ally-war">50</span>%</div>
-    <div>Debt: $<span id="debt">34.0</span>T</div>
-    <div>Pop: <span id="us-pop">335.0</span>M</div>
+    <div>Kongress: <span id="congress">55</span>%</div>
+    <div>Sicherheit: <span id="security">65</span>/100</div>
+    <div>Gesundheit: <span id="health">65</span>/100</div>
+    <div>Infrastruktur: <span id="infra">60</span>/100</div>
+    <div>Ökosystem: <span id="ecosystem">60</span>/100</div>
+    <div>Alliierte Front: <span id="ally-war">50</span>%</div>
+    <div>Schulden: $<span id="debt">34.0</span> Bio.</div>
+    <div>Bevölkerung: <span id="us-pop">335.0</span> Mio.</div>
 </div>
 
-<!-- LIVE MINI HAPPINESS & BAR CHART STRIP -->
+<!-- LIVE MINI-GLÜCKS- & BALKENDIAGRAMM-STREIFEN -->
 <div class="mini-chart-strip" id="mini-chart-strip">
     <div class="happiness-highlight" style="cursor:pointer;" onclick="openStatsModal()" title="Klicken für großes Balkendiagramm">
         <div class="happiness-emoji" id="mini-happy-emoji">🙂</div>
@@ -405,21 +561,81 @@
 
 <div class="warning-banner" id="systemic-warning"></div>
 
+<!-- WAHLKAMPF-AKTIONEN -->
 <div class="controls">
-    <button id="fundraise-btn" style="background:#0d9488;" onclick="fundraise()">Host Fundraiser (+$35M)</button>
-    <button id="debate-btn" style="background:#7c3aed;" onclick="holdDebate()">National Debate (Risk/Reward)</button>
-    <button id="enter-office-btn" style="display:none; background:#16a34a;" onclick="startPresidency()">Take Oath of Office</button>
-    <button id="reelection-btn" style="display:none; background:#2563eb;" onclick="startReelection()">Run for Re-Election (Term 2)</button>
-    <button id="reset-btn" style="display:none; background:#16a34a;" onclick="resetGame()">New Game</button>
+    <button id="fundraise-btn" style="background:#0d9488;" onclick="fundraise()">Spendenabend veranstalten (+$35 Mio.)</button>
+    <button id="debate-btn" style="background:#7c3aed;" onclick="holdDebate()">TV-Duell bestreiten (Chance/Risiko)</button>
+    <button id="ads-btn" style="background:#2563eb;" onclick="runNationalAds()">Landesweite Werbespots (-$20 Mio.)</button>
+    <button id="grassroots-btn" style="background:#16a34a;" onclick="mobilizeGrassroots()">Freiwillige & Basisarbeit (-$15 Mio.)</button>
+    <button id="attack-btn" style="background:#dc2626;" onclick="launchAttackAd()">Gegenangriff / Enthüllung (-$20 Mio.)</button>
+    <button id="skip-btn" style="background:#475569;" onclick="skipWeek()">Woche ohne Aktion sparen ($0)</button>
+    <button id="enter-office-btn" style="display:none; background:#16a34a;" onclick="startPresidency()">Amtseid leisten & Oval Office betreten</button>
+    <button id="reelection-btn" style="display:none; background:#2563eb;" onclick="startReelection()">Für 2. Amtszeit kandidieren</button>
+    <button id="reset-btn" style="display:none; background:#16a34a;" onclick="resetGame()">Neues Spiel starten</button>
 </div>
 
-<div class="grid" id="state-grid"></div>
+<!-- INTERAKTIVE USA-KARTE + BUNDESSTAAT-INSPEKTOR -->
+<div id="campaign-workspace">
+    <div class="map-panel">
+        <div class="map-header-row">
+            <h2>🗺️ Interaktive USA-Wahlkarte (Klicke auf einen Bundesstaat)</h2>
+            <div class="map-legend">
+                <span><i class="legend-dot" style="background:#2563eb;"></i>Dein Vorsprung</span>
+                <span><i class="legend-dot" style="background:#94a3b8;"></i>Kopf-an-Kopf</span>
+                <span><i class="legend-dot" style="background:#dc2626;"></i>Gegner vorn</span>
+            </div>
+        </div>
 
-<!-- INTERACTIVE OVAL OFFICE VIEW -->
+        <svg class="us-map-svg" id="us-map-svg" viewBox="0 0 920 500" xmlns="http://www.w3.org/2000/svg">
+            <!-- Dezenter Umriss / Hintergrund der USA -->
+            <path d="M95,95 L765,95 L835,145 L845,255 L785,355 L695,380 L635,435 L565,415 L475,380 L365,375 L255,365 L135,345 L85,255 Z"
+                  fill="#ffffff" fill-opacity="0.55" stroke="#93c5fd" stroke-width="2" stroke-dasharray="6,5"/>
+            <!-- Region-Beschriftungen -->
+            <text x="195" y="130" font-size="13" font-weight="700" fill="#64748b" opacity="0.75">WESTEN</text>
+            <text x="455" y="130" font-size="13" font-weight="700" fill="#64748b" opacity="0.75">MITTLERER WESTEN</text>
+            <text x="545" y="345" font-size="13" font-weight="700" fill="#64748b" opacity="0.75">SÜDEN</text>
+            <text x="745" y="130" font-size="13" font-weight="700" fill="#64748b" opacity="0.75">OSTKÜSTE</text>
+
+            <!-- Verbindungslinien zwischen ausgewählten Swing States -->
+            <line x1="655" y1="185" x2="715" y2="195" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4,4"/>
+            <line x1="625" y1="225" x2="655" y2="185" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4,4"/>
+            <line x1="625" y1="225" x2="645" y2="285" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4,4"/>
+            <line x1="255" y1="305" x2="365" y2="315" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4,4"/>
+
+            <!-- Bundesstaat-Knoten werden dynamisch per JS eingefügt -->
+            <g id="map-states-layer"></g>
+        </svg>
+
+        <div class="state-chips-bar" id="state-quick-chips"></div>
+    </div>
+
+    <div class="state-inspector" id="state-inspector">
+        <h2 id="insp-name">Bundesstaat auswählen</h2>
+        <span class="state-meta-pill" id="insp-meta">Bevölkerung: – | Wahlmänner: –</span>
+        <p id="insp-status" style="margin:6px 0; font-weight:700; font-size:0.95rem;">Aktueller Trend: –</p>
+
+        <div class="lean-meter-track">
+            <div class="lean-marker" id="insp-marker" style="left: 50%;"></div>
+        </div>
+        <div class="lean-labels">
+            <span>Gegner vorn (-30%)</span>
+            <span>Unentschieden (0%)</span>
+            <span>Du vorn (+30%)</span>
+        </div>
+
+        <p id="insp-cost-info" style="font-size:0.84rem; color:#475569; margin:8px 0 12px 0;">
+            Wahlkampf vor Ort stärkt deine Umfragewerte in diesem Staat – große Bevölkerungen erfordern mehr Überzeugungsarbeit.
+        </p>
+
+        <button id="insp-rally-btn" onclick="campaignSelectedState()">Großkundgebung & Wahlkampf hier (-$25 Mio.)</button>
+        <button id="insp-blitz-btn" style="background:#0284c7;" onclick="blitzSelectedState()">Intensiv-Tour & TV-Spots hier (-$40 Mio., doppelter Effekt)</button>
+    </div>
+</div>
+
+<!-- INTERAKTIVES OVAL OFFICE -->
 <div id="oval-office-scene">
     <div class="desk-hint-bar" id="desk-hint-text">Klicke auf den Papierstapel für Entscheidungen, das Telefon für Krisen oder die Statistik-Tafel für das Balkendiagramm</div>
 
-    <!-- Oval Office Room & Resolute Desk SVG -->
     <svg class="room-art" viewBox="0 0 1600 820" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
         <defs>
             <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
@@ -446,20 +662,15 @@
             </linearGradient>
         </defs>
 
-        <!-- Curved Oval Wall -->
         <rect width="1600" height="820" fill="url(#wallGrad)"/>
-        <!-- Crown Molding & Wainscoting -->
         <rect x="0" y="520" width="1600" height="220" fill="#d6ccb8" stroke="#a89f91" stroke-width="4"/>
-        <!-- Blue Oval Carpet -->
         <ellipse cx="800" cy="760" rx="760" ry="130" fill="#1e3a8a" stroke="#eab308" stroke-width="10"/>
 
-        <!-- Three Arched Windows Looking Into the Rose Garden -->
         <g stroke="#f8fafc" stroke-width="10">
             <path d="M430,490 L430,190 A110,110 0 0,1 650,190 L650,490 Z" fill="url(#gardenGrad)"/>
             <path d="M690,490 L690,160 A110,110 0 0,1 910,160 L910,490 Z" fill="url(#gardenGrad)"/>
             <path d="M950,490 L950,190 A110,110 0 0,1 1170,190 L1170,490 Z" fill="url(#gardenGrad)"/>
         </g>
-        <!-- Window Mullions -->
         <g stroke="#ffffff" stroke-width="4" opacity="0.9">
             <line x1="540" y1="80" x2="540" y2="490"/>
             <line x1="430" y1="260" x2="650" y2="260"/>
@@ -472,7 +683,6 @@
             <line x1="950" y1="375" x2="1170" y2="375"/>
         </g>
 
-        <!-- Golden Curtains -->
         <path d="M405,80 Q445,280 415,505 L455,505 Q470,280 445,80 Z" fill="url(#drapeGrad)"/>
         <path d="M635,80 Q610,280 625,505 L665,505 Q655,280 675,80 Z" fill="url(#drapeGrad)"/>
         <path d="M665,60 Q705,270 675,505 L715,505 Q730,270 705,60 Z" fill="url(#drapeGrad)"/>
@@ -480,26 +690,22 @@
         <path d="M925,80 Q965,280 935,505 L975,505 Q990,280 965,80 Z" fill="url(#drapeGrad)"/>
         <path d="M1155,80 Q1130,280 1145,505 L1185,505 Q1175,280 1195,80 Z" fill="url(#drapeGrad)"/>
 
-        <!-- Left: US Flag -->
         <rect x="310" y="130" width="12" height="420" fill="#eab308"/>
         <circle cx="316" cy="122" r="10" fill="#facc15"/>
         <path d="M322,145 C365,170 385,230 365,355 L322,355 Z" fill="#b91c1c"/>
         <path d="M322,175 C355,195 370,235 358,280 L322,280 Z" fill="#f8fafc" opacity="0.85"/>
         <path d="M322,145 C350,158 360,190 350,235 L322,235 Z" fill="#1e3a8a"/>
 
-        <!-- Right: Presidential Flag -->
         <rect x="1278" y="130" width="12" height="420" fill="#eab308"/>
         <circle cx="1284" cy="122" r="10" fill="#facc15"/>
         <path d="M1278,145 C1235,170 1215,230 1235,355 L1278,355 Z" fill="#1e3a8a"/>
         <circle cx="1256" cy="240" r="20" fill="#facc15" opacity="0.9"/>
 
-        <!-- Side Lamps & Busts -->
         <rect x="210" y="450" width="60" height="100" rx="6" fill="#5c2109"/>
         <ellipse cx="240" cy="410" rx="28" ry="22" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
         <rect x="1330" y="450" width="60" height="100" rx="6" fill="#5c2109"/>
         <ellipse cx="1360" cy="410" rx="28" ry="22" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
 
-        <!-- RESOLUTE DESK (Foreground Interactive Surface) -->
         <polygon points="300,565 1300,565 1380,655 220,655" fill="url(#deskTopGrad)" stroke="#290f02" stroke-width="4"/>
         <rect x="220" y="655" width="1160" height="165" rx="8" fill="url(#deskFrontGrad)" stroke="#290f02" stroke-width="4"/>
         <rect x="275" y="675" width="280" height="125" fill="none" stroke="#b45309" stroke-width="4"/>
@@ -509,7 +715,6 @@
         <circle cx="800" cy="738" r="28" fill="none" stroke="#fef08a" stroke-width="2" stroke-dasharray="5,4"/>
     </svg>
 
-    <!-- CLICKABLE DESK ITEM 0: HAPPINESS & BAR CHART TABLET/BOARD -->
     <div class="desk-hotspot" id="hotspot-stats" onclick="openStatsModal()" title="Balkendiagramm & Volksglück öffnen">
         <span class="hotspot-badge" id="stats-badge" style="background:#16a34a;">60%</span>
         <svg width="96" height="74" viewBox="0 0 100 75">
@@ -522,7 +727,6 @@
         <div class="hotspot-label">📊 Volksglück & Diagramm</div>
     </div>
 
-    <!-- CLICKABLE DESK ITEM 1: STACK OF PAPERS (Decisions) -->
     <div class="desk-hotspot papers-ready" id="hotspot-papers" onclick="openDecisionsModal()" title="Papierstapel anklicken für Entscheidungen">
         <span class="hotspot-badge" id="papers-badge">1/20</span>
         <svg width="114" height="76" viewBox="0 0 120 80">
@@ -536,7 +740,6 @@
         <div class="hotspot-label">📄 Papierstapel</div>
     </div>
 
-    <!-- CLICKABLE DESK ITEM 2: EXECUTIVE FOLDER & PEN -->
     <div class="desk-hotspot" id="hotspot-exec" onclick="openExecModal()" title="Exekutivbefehle & Ansprachen">
         <svg width="94" height="72" viewBox="0 0 100 75">
             <polygon points="14,38 78,34 88,62 20,66" fill="#1e3a8a" stroke="#facc15" stroke-width="2.5"/>
@@ -547,7 +750,6 @@
         <div class="hotspot-label">🖋️ Exekutivmappe</div>
     </div>
 
-    <!-- CLICKABLE DESK ITEM 3: RED TELEPHONE (Crises & War Support) -->
     <div class="desk-hotspot" id="hotspot-phone" onclick="openPhoneModal()" title="Telefon anklicken für Krisen & Kriegshilfe">
         <span class="hotspot-badge" id="phone-badge" style="background:#2563eb;">HOTLINE</span>
         <svg width="104" height="76" viewBox="0 0 110 80">
@@ -558,7 +760,6 @@
         <div class="hotspot-label" id="phone-label">☎️ Rotes Telefon</div>
     </div>
 
-    <!-- CLICKABLE DESK ITEM 4: LOGBOOK / DOSSIER -->
     <div class="desk-hotspot" id="hotspot-log" onclick="openLogModal()" title="Regierungsprotokoll öffnen">
         <svg width="84" height="70" viewBox="0 0 90 75">
             <polygon points="16,34 72,38 66,68 10,64" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/>
@@ -570,7 +771,7 @@
     </div>
 </div>
 
-<!-- MODAL 0: VOLKSGLÜCK & BALKENDIAGRAMM (STATISTICS) -->
+<!-- MODAL 0: VOLKSGLÜCK & BALKENDIAGRAMM -->
 <div class="modal-backdrop" id="stats-modal" onclick="closeModalOnBackdrop(event, 'stats-modal')">
     <div class="modal-box">
         <div class="modal-header">
@@ -593,19 +794,18 @@
         </div>
 
         <div class="bar-chart-container" id="full-bar-chart"></div>
-
         <div class="macro-summary-grid" id="macro-summary-grid"></div>
     </div>
 </div>
 
-<!-- MODAL 1: PAPER STACK (DECISIONS) -->
+<!-- MODAL 1: PAPIERSTAPEL (ENTSCHEIDUNGEN) -->
 <div class="modal-backdrop" id="decisions-modal" onclick="closeModalOnBackdrop(event, 'decisions-modal')">
     <div class="modal-box">
         <div class="modal-header">
             <div>
                 <span class="progress-note" id="decision-badge">Jahr 1 — Entscheidung 1 von 20</span>
-                <span class="eco-badge" id="category-badge" style="display:none;">Ökosystem-Ereignis</span>
-                <h2 id="event-title">Policy Decision</h2>
+                <span class="eco-badge" id="category-badge" style="display:none;">Ökosystem & Umwelt</span>
+                <h2 id="event-title">Politische Entscheidung</h2>
             </div>
             <button class="close-modal-btn" onclick="closeModal('decisions-modal')">Zurück zum Schreibtisch ✕</button>
         </div>
@@ -614,7 +814,7 @@
     </div>
 </div>
 
-<!-- MODAL 2: RED TELEPHONE (CRISIS OR PASSIVE WAR SUPPORT) -->
+<!-- MODAL 2: ROTES TELEFON -->
 <div class="modal-backdrop" id="phone-modal" onclick="closeModalOnBackdrop(event, 'phone-modal')">
     <div class="modal-box phone-border" id="phone-modal-box">
         <div class="modal-header">
@@ -625,8 +825,8 @@
         <div id="crisis-section" style="display:none;">
             <div style="background:#fee2e2; border-left:5px solid #dc2626; padding:10px 14px; border-radius:6px; margin-bottom:12px;">
                 <strong style="color:#991b1b;">🚨 DRINGENDER NOTRUF IM OVAL OFFICE:</strong>
-                <h3 id="crisis-title" style="margin:6px 0 4px 0;">Breaking National Crisis</h3>
-                <p id="crisis-desc" style="margin:0; font-size:0.9rem;">An urgent situation requires immediate executive action.</p>
+                <h3 id="crisis-title" style="margin:6px 0 4px 0;">Nationale Krise</h3>
+                <p id="crisis-desc" style="margin:0; font-size:0.9rem;">Eine akute Lage erfordert sofortiges Handeln.</p>
             </div>
             <div class="grid" id="crisis-choices"></div>
             <hr style="margin:16px 0; border:none; border-top:1px solid #cbd5e1;">
@@ -643,7 +843,7 @@
     </div>
 </div>
 
-<!-- MODAL 3: EXECUTIVE FOLDER (1 ACTION PER YEAR) -->
+<!-- MODAL 3: EXEKUTIVMAPPE -->
 <div class="modal-backdrop" id="exec-modal" onclick="closeModalOnBackdrop(event, 'exec-modal')">
     <div class="modal-box">
         <div class="modal-header">
@@ -653,34 +853,34 @@
         <p style="margin-top:0; font-size:0.88rem; color:#4b5563;">Nutze einmal pro Amtsjahr deine direkten präsidialen Befugnisse ohne Zustimmung des Kongresses:</p>
         <div class="exec-grid">
             <div class="card gov">
-                <h3>Executive Order</h3>
-                <p>+4% Approval, +2 Economy, -4% Congress, +0.4% Inflation, +$0.4T Debt</p>
+                <h3>Präsidialerlass (Executive Order)</h3>
+                <p>+4% Zustimmung, +2 Wirtschaft, -4% Kongress, +0,4% Inflation, +$0,4 Bio. Schulden</p>
                 <button id="exec-eo-btn" style="background:#0284c7;" onclick="useExecutiveAction('eo')">Unterzeichnen</button>
             </div>
             <div class="card gov">
                 <h3>Ansprache an die Nation</h3>
-                <p>+6% Approval, -1 Economy, +2% Congress</p>
+                <p>+6% Zustimmung, -1 Wirtschaft, +2% Kongress</p>
                 <button id="exec-speech-btn" style="background:#0d9488;" onclick="useExecutiveAction('speech')">Rede halten</button>
             </div>
             <div class="card gov">
                 <h3>Auslandsgipfel</h3>
-                <p>+5 Economy, +4 Security, +4% Ally Front, -2% Approval, +$0.2T Debt</p>
+                <p>+5 Wirtschaft, +4 Sicherheit, +4% Alliierte Front, -2% Zustimmung, +$0,2 Bio. Schulden</p>
                 <button id="exec-summit-btn" style="background:#4f46e5;" onclick="useExecutiveAction('summit')">Gipfel abhalten</button>
             </div>
             <div class="card eco">
                 <h3>Naturschutz-Proklamation</h3>
-                <p>+6 Ecosystem, +2 Health, -2 Economy</p>
+                <p>+6 Ökosystem, +2 Gesundheit, -2 Wirtschaft</p>
                 <button id="exec-eco-btn" style="background:#16a34a;" onclick="useExecutiveAction('eco')">Proklamieren</button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- MODAL 4: ACTIVITY LOG -->
+<!-- MODAL 4: PROTOKOLL -->
 <div class="modal-backdrop" id="log-modal" onclick="closeModalOnBackdrop(event, 'log-modal')">
     <div class="modal-box">
         <div class="modal-header">
-            <h2>📋 Regierungsprotokoll & Verzögerte Konsequenzen</h2>
+            <h2>📋 Regierungs- & Wahlprotokoll + Folgeauswirkungen</h2>
             <button class="close-modal-btn" onclick="closeModal('log-modal')">Schließen ✕</button>
         </div>
         <ul id="log-list-oval" style="padding-left:20px; font-size:0.88rem; line-height:1.5;"></ul>
@@ -688,481 +888,481 @@
 </div>
 
 <div id="results"></div>
-<div id="campaign-log"><strong>Activity Log:</strong><ul id="log-list"></ul></div>
+<div id="campaign-log"><strong>Protokoll:</strong><ul id="log-list"></ul></div>
 
 <script>
 const DECISIONS_PER_YEAR = 20;
 
 const INITIAL_STATES = [
-    { name: "California", pop: 39.0, ev: 54, lean: 0.24 },
-    { name: "Texas", pop: 30.5, ev: 40, lean: -0.14 },
-    { name: "Florida", pop: 22.6, ev: 30, lean: -0.06 },
-    { name: "New York", pop: 19.6, ev: 28, lean: 0.20 },
-    { name: "Pennsylvania", pop: 13.0, ev: 19, lean: 0.00 },
-    { name: "Illinois", pop: 12.5, ev: 19, lean: 0.16 },
-    { name: "Ohio", pop: 11.8, ev: 17, lean: -0.08 },
-    { name: "Georgia", pop: 11.0, ev: 16, lean: 0.01 },
-    { name: "North Carolina", pop: 10.8, ev: 16, lean: -0.02 },
-    { name: "Michigan", pop: 10.0, ev: 15, lean: 0.02 },
-    { name: "New Jersey", pop: 9.3, ev: 14, lean: 0.14 },
-    { name: "Virginia", pop: 8.7, ev: 13, lean: 0.06 },
-    { name: "Washington", pop: 7.8, ev: 12, lean: 0.15 },
-    { name: "Arizona", pop: 7.4, ev: 11, lean: -0.01 },
-    { name: "Wisconsin", pop: 5.9, ev: 10, lean: 0.01 },
-    { name: "Nevada", pop: 3.2, ev: 6, lean: 0.00 }
+    { name: "Kalifornien", code: "CA", pop: 39.0, ev: 54, lean: 0.24, x: 145, y: 270 },
+    { name: "Texas", code: "TX", pop: 30.5, ev: 40, lean: -0.14, x: 435, y: 350 },
+    { name: "Florida", code: "FL", pop: 22.6, ev: 30, lean: -0.06, x: 675, y: 365 },
+    { name: "New York", code: "NY", pop: 19.6, ev: 28, lean: 0.20, x: 745, y: 165 },
+    { name: "Pennsylvania", code: "PA", pop: 13.0, ev: 19, lean: 0.00, x: 715, y: 205 },
+    { name: "Illinois", code: "IL", pop: 12.5, ev: 19, lean: 0.16, x: 565, y: 225 },
+    { name: "Ohio", code: "OH", pop: 11.8, ev: 17, lean: -0.08, x: 635, y: 225 },
+    { name: "Georgia", code: "GA", pop: 11.0, ev: 16, lean: 0.01, x: 650, y: 305 },
+    { name: "North Carolina", code: "NC", pop: 10.8, ev: 16, lean: -0.02, x: 705, y: 275 },
+    { name: "Michigan", code: "MI", pop: 10.0, ev: 15, lean: 0.02, x: 615, y: 175 },
+    { name: "New Jersey", code: "NJ", pop: 9.3, ev: 14, lean: 0.14, x: 785, y: 205 },
+    { name: "Virginia", code: "VA", pop: 8.7, ev: 13, lean: 0.06, x: 710, y: 242 },
+    { name: "Washington", code: "WA", pop: 7.8, ev: 12, lean: 0.15, x: 165, y: 145 },
+    { name: "Arizona", code: "AZ", pop: 7.4, ev: 11, lean: -0.01, x: 255, y: 315 },
+    { name: "Wisconsin", code: "WI", pop: 5.9, ev: 10, lean: 0.01, x: 545, y: 175 },
+    { name: "Nevada", code: "NV", pop: 3.2, ev: 6, lean: 0.00, x: 205, y: 220 }
 ];
 
 const WAR_SUPPORT_PROGRAMS = [
     {
         id: "financial",
         name: "Finanz- & Haushaltshilfe",
-        desc: "Pro Entscheidung: +2% Ally Front, +1 Security, +$0.15T Debt, +0.05% Infl",
+        desc: "Pro Entscheidung: +2% Alliierte Front, +1 Sicherheit, +$0,15 Bio. Schulden, +0,05% Inflation",
         effects: { allyWar: 2, sec: 1, debt: 0.15, infl: 0.05 }
     },
     {
         id: "weapons",
         name: "Waffen- & Munitionslieferungen",
-        desc: "Pro Entscheidung: +3% Ally Front, +1 Economy, +1 Security, -1% App, +$0.20T Debt",
+        desc: "Pro Entscheidung: +3% Alliierte Front, +1 Wirtschaft, +1 Sicherheit, -1% Zustimmung, +$0,20 Bio. Schulden",
         effects: { allyWar: 3, econ: 1, sec: 1, app: -1, debt: 0.20 }
     },
     {
         id: "intel",
         name: "Satelliten- & Geheimdienstaufklärung",
-        desc: "Pro Entscheidung: +2% Ally Front, +2 Security, -1% Congress",
+        desc: "Pro Entscheidung: +2% Alliierte Front, +2 Sicherheit, -1% Kongress",
         effects: { allyWar: 2, sec: 2, cong: -1 }
     },
     {
         id: "humanitarian",
         name: "Humanitäre & Medizinische Hilfe",
-        desc: "Pro Entscheidung: +1% Ally Front, +1% Approval, +1 Health, +$0.10T Debt",
+        desc: "Pro Entscheidung: +1% Alliierte Front, +1% Zustimmung, +1 Gesundheit, +$0,10 Bio. Schulden",
         effects: { allyWar: 1, app: 1, health: 1, debt: 0.10 }
     }
 ];
 
 const PRESIDENTIAL_EVENTS = [
-    { year: 1, title: "Year 1: Economic Stimulus & Tax Policy", desc: "Economists warn of slowing growth. Every fiscal choice carries long-term macroeconomic consequences.", options: [
+    { year: 1, title: "Jahr 1: Konjunkturpaket & Steuerpolitik", desc: "Ökonomen warnen vor nachlassendem Wachstum. Jede Haushaltsentscheidung hat langfristige Folgen.", options: [
         {
-            label: "Pass Infrastructure & Jobs Bill",
-            effectText: "+8% App, +8 Econ, +10 Infra, -3 Eco, -4% Cong, +0.8% Infl, +$1.8T Debt",
-            rippleLabel: "Delayed: Construction Boom (+4 Econ, -3% App from traffic delays)",
+            label: "Infrastruktur- & Arbeitsplatzgesetz verabschieden",
+            effectText: "+8% Zustimmung, +8 Wirtschaft, +10 Infrastruktur, -3 Ökosystem, -4% Kongress, +0,8% Inflation, +$1,8 Bio. Schulden",
+            rippleLabel: "Folgewirkung: Bau-Boom (+4 Wirtschaft, -3% Zustimmung durch Baustellenstaus)",
             ripplePositive: true,
             app: 8, econ: 8, infra: 10, eco: -3, cong: -4, infl: 0.8, debt: 1.8, popGrowth: 1.8,
-            delayed: { delay: 4, msg: "RIPPLE EFFECT (Infrastructure Bill): Completed transit projects boost productivity (+4 Economy), though commuters complained about roadwork (-3% Approval).", effects: { econ: 4, app: -3 } }
+            delayed: { delay: 4, msg: "FOLGEWIRKUNG (Infrastrukturgesetz): Fertige Verkehrsprojekte steigern die Produktivität (+4 Wirtschaft), doch Pendler klagen über Staus (-3% Zustimmung).", effects: { econ: 4, app: -3 } }
         },
         {
-            label: "Cut Taxes Across the Board",
-            effectText: "+4% App, +12 Econ, -4 Infra, +3% Cong, +1.2% Infl, +$2.2T Debt",
-            rippleLabel: "Delayed: Overheated Demand (+1.1% Inflation, -4% App)",
+            label: "Breite Steuersenkungen durchsetzen",
+            effectText: "+4% Zustimmung, +12 Wirtschaft, -4 Infrastruktur, +3% Kongress, +1,2% Inflation, +$2,2 Bio. Schulden",
+            rippleLabel: "Folgewirkung: Überhitzte Nachfrage (+1,1% Inflation, -4% Zustimmung)",
             ripplePositive: false,
             app: 4, econ: 12, infra: -4, cong: 3, infl: 1.2, debt: 2.2, popGrowth: 1.6,
-            delayed: { delay: 3, msg: "RIPPLE EFFECT (Tax Cuts): Surging consumer spending triggers a price spike (+1.1% Inflation, -4% Approval).", effects: { infl: 1.1, app: -4 } }
+            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Steuersenkungen): Stark steigender Konsum treibt die Preise nach oben (+1,1% Inflation, -4% Zustimmung).", effects: { infl: 1.1, app: -4 } }
         },
         {
-            label: "Focus on Deficit Reduction",
-            effectText: "-6% App, -4 Econ, -4 Health, +5% Cong, -0.9% Infl, -$0.5T Debt",
-            rippleLabel: "Delayed: Bond Market Confidence (+4 Econ, -0.4% Inflation)",
+            label: "Fokus auf Schuldenabbau legen",
+            effectText: "-6% Zustimmung, -4 Wirtschaft, -4 Gesundheit, +5% Kongress, -0,9% Inflation, -$0,5 Bio. Schulden",
+            rippleLabel: "Folgewirkung: Vertrauen der Anleihemärkte (+4 Wirtschaft, -0,4% Inflation)",
             ripplePositive: true,
             app: -6, econ: -4, health: -4, cong: 5, infl: -0.9, debt: -0.5, popGrowth: 1.2,
-            delayed: { delay: 4, msg: "RIPPLE EFFECT (Deficit Reduction): Lower borrowing costs stabilize interest rates (+4 Economy, -0.4% Inflation).", effects: { econ: 4, infl: -0.4 } }
+            delayed: { delay: 4, msg: "FOLGEWIRKUNG (Schuldenabbau): Niedrigere Zinskosten stabilisieren den Markt (+4 Wirtschaft, -0,4% Inflation).", effects: { econ: 4, infl: -0.4 } }
         }
     ]},
-    { year: 2, title: "Year 2: Healthcare & Population Welfare", desc: "Rising healthcare costs are squeezing working families and straining hospitals.", options: [
+    { year: 2, title: "Jahr 2: Gesundheitswesen & Bevölkerungswohl", desc: "Steigende Gesundheitskosten belasten Arbeitnehmerfamilien und Kliniken.", options: [
         {
-            label: "Expand Public Healthcare Subsidies",
-            effectText: "+9% App, -3 Econ, +12 Health, -5% Cong, +0.6% Infl, +$1.5T Debt, +2.2M Pop",
-            rippleLabel: "Delayed: Healthier Workforce (+3 Econ, +2% App)",
+            label: "Öffentliche Gesundheitszuschüsse ausbauen",
+            effectText: "+9% Zustimmung, -3 Wirtschaft, +12 Gesundheit, -5% Kongress, +0,6% Inflation, +$1,5 Bio. Schulden, +2,2 Mio. Einw.",
+            rippleLabel: "Folgewirkung: Gesündere Erwerbsbevölkerung (+3 Wirtschaft, +2% Zustimmung)",
             ripplePositive: true,
             app: 9, econ: -3, health: 12, cong: -5, infl: 0.6, debt: 1.5, popGrowth: 2.2,
-            delayed: { delay: 4, msg: "RIPPLE EFFECT (Healthcare Expansion): Lower hospital bankruptcies boost household spending (+3 Economy, +2% Approval).", effects: { econ: 3, app: 2 } }
+            delayed: { delay: 4, msg: "FOLGEWIRKUNG (Gesundheitsausbau): Weniger Klinikpleiten entlasten Haushalte (+3 Wirtschaft, +2% Zustimmung).", effects: { econ: 3, app: 2 } }
         },
         {
-            label: "Deregulate Insurance Markets",
-            effectText: "-2% App, +6 Econ, -7 Health, +4% Cong, +$0.2T Debt",
-            rippleLabel: "Delayed: Coverage Denials Backlash (-5% App, -4 Health)",
+            label: "Versicherungsmärkte deregulieren",
+            effectText: "-2% Zustimmung, +6 Wirtschaft, -7 Gesundheit, +4% Kongress, +$0,2 Bio. Schulden",
+            rippleLabel: "Folgewirkung: Empörung über abgelehnte Leistungen (-5% Zustimmung, -4 Gesundheit)",
             ripplePositive: false,
             app: -2, econ: 6, health: -7, cong: 4, debt: 0.2, popGrowth: 1.4,
-            delayed: { delay: 3, msg: "RIPPLE EFFECT (Insurance Deregulation): Viral stories of denied claims spark public outrage (-5% Approval, -4 Public Health).", effects: { app: -5, health: -4 } }
+            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Deregulierung): Berichte über verweigerte Behandlungen sorgen für Unmut (-5% Zustimmung, -4 Gesundheit).", effects: { app: -5, health: -4 } }
         },
         {
-            label: "Cap Prescription Drug Prices",
-            effectText: "+6% App, +1 Econ, +5 Health, +2% Cong, -0.3% Infl, +$0.4T Debt",
-            rippleLabel: "Delayed: Pharma R&D Slowdown (-3 Econ)",
+            label: "Höchstpreise für Medikamente festlegen",
+            effectText: "+6% Zustimmung, +1 Wirtschaft, +5 Gesundheit, +2% Kongress, -0,3% Inflation, +$0,4 Bio. Schulden",
+            rippleLabel: "Folgewirkung: Dämpfender Effekt auf Pharma-Forschung (-3 Wirtschaft)",
             ripplePositive: false,
             app: 6, econ: 1, health: 5, cong: 2, infl: -0.3, debt: 0.4, popGrowth: 1.7,
-            delayed: { delay: 4, msg: "RIPPLE EFFECT (Drug Price Caps): Biotech firms scale back domestic clinical trials (-3 Economy).", effects: { econ: -3 } }
+            delayed: { delay: 4, msg: "FOLGEWIRKUNG (Preisdeckel): Einige Pharmafirmen verlagern klinische Studien ins Ausland (-3 Wirtschaft).", effects: { econ: -3 } }
         }
     ]},
-    { year: 3, title: "Year 3: Energy & Global Trade Crisis", desc: "Global supply chains are strained and energy prices are spiking.", options: [
+    { year: 3, title: "Jahr 3: Energie- & Welthandelskrise", desc: "Globale Lieferketten sind angespannt und Energiepreise schwanken stark.", options: [
         {
-            label: "Invest in Domestic Green & Nuclear Energy",
-            effectText: "+5% App, +5 Econ, +10 Infra, +8 Eco, -3% Cong, +$1.4T Debt",
-            rippleLabel: "Delayed: Cleaner Air & Lower Power Bills (-0.6% Infl, +3 Eco)",
+            label: "In heimische Grün- & Kernenergie investieren",
+            effectText: "+5% Zustimmung, +5 Wirtschaft, +10 Infrastruktur, +8 Ökosystem, -3% Kongress, +$1,4 Bio. Schulden",
+            rippleLabel: "Folgewirkung: Sauberere Luft & sinkende Strompreise (-0,6% Inflation, +3 Ökosystem)",
             ripplePositive: true,
             app: 5, econ: 5, infra: 10, eco: 8, cong: -3, debt: 1.4, popGrowth: 1.6,
-            delayed: { delay: 4, msg: "RIPPLE EFFECT (Clean & Nuclear Grid): New reactors come online, dropping electricity costs and emissions (-0.6% Inflation, +3 Ecosystem).", effects: { infl: -0.6, eco: 3 } }
+            delayed: { delay: 4, msg: "FOLGEWIRKUNG (Sauberes Stromnetz): Neue Anlagen gehen ans Netz und senken Stromkosten (-0,6% Inflation, +3 Ökosystem).", effects: { infl: -0.6, eco: 3 } }
         },
         {
-            label: "Maximize Domestic Oil & Gas Drilling",
-            effectText: "+3% App, +9 Econ, -5 Health, -9 Eco, +4% Cong, -0.5% Infl, +$0.3T Debt",
-            rippleLabel: "Delayed: Smog & Ecosystem Damage (-4% App, -5 Eco)",
+            label: "Heimische Öl- und Gasförderung maximieren",
+            effectText: "+3% Zustimmung, +9 Wirtschaft, -5 Gesundheit, -9 Ökosystem, +4% Kongress, -0,5% Inflation, +$0,3 Bio. Schulden",
+            rippleLabel: "Folgewirkung: Umwelt- und Luftbelastung (-4% Zustimmung, -5 Ökosystem)",
             ripplePositive: false,
             app: 3, econ: 9, health: -5, eco: -9, cong: 4, infl: -0.5, debt: 0.3, popGrowth: 1.5,
-            delayed: { delay: 3, msg: "RIPPLE EFFECT (Drilling Expansion): Methane leaks and habitat fragmentation trigger protests (-4% Approval, -5 Ecosystem).", effects: { app: -4, eco: -5 } }
+            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Förderboom): Methanlecks und Lebensraumzerstörung lösen Proteste aus (-4% Zustimmung, -5 Ökosystem).", effects: { app: -4, eco: -5 } }
         },
         {
-            label: "Impose Strict Protective Tariffs",
-            effectText: "-4% App, -5 Econ, +4 Sec, +2% Cong, +1.1% Infl, -$0.3T Debt",
-            rippleLabel: "Delayed: Retaliatory Farm Tariffs (-4 Econ, -3% App)",
+            label: "Strenge Schutzzölle verhängen",
+            effectText: "-4% Zustimmung, -5 Wirtschaft, +4 Sicherheit, +2% Kongress, +1,1% Inflation, -$0,3 Bio. Schulden",
+            rippleLabel: "Folgewirkung: Gegenzölle auf Agrarexporte (-4 Wirtschaft, -3% Zustimmung)",
             ripplePositive: false,
             app: -4, econ: -5, sec: 4, cong: 2, infl: 1.1, debt: -0.3, popGrowth: 1.1,
-            delayed: { delay: 3, msg: "RIPPLE EFFECT (Trade Tariffs): Foreign nations slap retaliatory tariffs on US farmers (-4 Economy, -3% Approval).", effects: { econ: -4, app: -3 } }
+            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Schutzzölle): Handelspartner belegen US-Exporte mit Gegenzöllen (-4 Wirtschaft, -3% Zustimmung).", effects: { econ: -4, app: -3 } }
         }
     ]},
-    { year: 4, title: "Year 4: Immigration & Workforce Expansion", desc: "Industries report labor shortages while border states demand action.", options: [
+    { year: 4, title: "Jahr 4: Zuwanderung & Arbeitsmarkt", desc: "Unternehmen melden Fachkräftemangel, während Grenzstaaten Maßnahmen fordern.", options: [
         {
-            label: "Expand Skilled Worker & Family Visas",
-            effectText: "+2% App, +8 Econ, -5 Sec, -4% Cong, -0.4% Infl, +3.2M Pop",
-            rippleLabel: "Delayed: City Housing Strain (-4% App, -4 Infra)",
+            label: "Arbeits- und Familienvisa ausweiten",
+            effectText: "+2% Zustimmung, +8 Wirtschaft, -5 Sicherheit, -4% Kongress, -0,4% Inflation, +3,2 Mio. Einw.",
+            rippleLabel: "Folgewirkung: Wohnungsmarkt-Engpässe in Städten (-4% Zustimmung, -4 Infrastruktur)",
             ripplePositive: false,
             app: 2, econ: 8, sec: -5, cong: -4, infl: -0.4, debt: 0.5, popGrowth: 3.2,
-            delayed: { delay: 3, msg: "RIPPLE EFFECT (Visa Expansion): Rapid metro growth strains local schools and transit (-4% Approval, -4 Infrastructure).", effects: { app: -4, infra: -4 } }
+            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Visa-Ausweitung): Rasches Wachstum belastet Schulen und Nahverkehr (-4% Zustimmung, -4 Infrastruktur).", effects: { app: -4, infra: -4 } }
         },
         {
-            label: "Increase Border Security Funding",
-            effectText: "+5% App, +1 Econ, +10 Sec, -3 Eco, +4% Cong, +$0.8T Debt",
-            rippleLabel: "Delayed: Farm & Hospitality Labor Crunch (-3 Econ, +0.4% Infl)",
+            label: "Grenzschutz-Mittel stark erhöhen",
+            effectText: "+5% Zustimmung, +1 Wirtschaft, +10 Sicherheit, -3 Ökosystem, +4% Kongress, +$0,8 Bio. Schulden",
+            rippleLabel: "Folgewirkung: Saisonale Arbeitskräfteknappheit (-3 Wirtschaft, +0,4% Inflation)",
             ripplePositive: false,
             app: 5, econ: 1, sec: 10, eco: -3, cong: 4, debt: 0.8, popGrowth: 1.0,
-            delayed: { delay: 3, msg: "RIPPLE EFFECT (Strict Border Clampdown): Seasonal labor shortages push up food prices (-3 Economy, +0.4% Inflation).", effects: { econ: -3, infl: 0.4 } }
+            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Grenzschärfung): Fehlende Saisonkräfte verteuern Lebensmittel (-3 Wirtschaft, +0,4% Inflation).", effects: { econ: -3, infl: 0.4 } }
         },
         {
-            label: "Bipartisan Compromise Reform",
-            effectText: "+7% App, +6 Econ, +5 Sec, +6% Cong, +$0.9T Debt, +2.1M Pop",
-            rippleLabel: "Delayed: Steady Workforce Growth (+2 Econ, +2% Cong)",
+            label: "Überparteilichen Kompromiss schmieden",
+            effectText: "+7% Zustimmung, +6 Wirtschaft, +5 Sicherheit, +6% Kongress, +$0,9 Bio. Schulden, +2,1 Mio. Einw.",
+            rippleLabel: "Folgewirkung: Stetiges Arbeitskräftewachstum (+2 Wirtschaft, +2% Kongress)",
             ripplePositive: true,
             app: 7, econ: 6, sec: 5, cong: 6, debt: 0.9, popGrowth: 2.1,
-            delayed: { delay: 4, msg: "RIPPLE EFFECT (Bipartisan Reform): Smooth visa processing eases labor bottlenecks (+2 Economy, +2% Congress).", effects: { econ: 2, cong: 2 } }
+            delayed: { delay: 4, msg: "FOLGEWIRKUNG (Kompromissreform): Geordnete Verfahren mildern Engpässe (+2 Wirtschaft, +2% Kongress).", effects: { econ: 2, cong: 2 } }
         }
     ]},
-    { year: 5, title: "Year 5 (Term 2): Artificial Intelligence & Automation", desc: "Rapid AI adoption is boosting productivity while displacing workers.", options: [
+    { year: 5, title: "Jahr 5 (2. Amtszeit): Künstliche Intelligenz & Automatisierung", desc: "Schnelle KI-Einführung steigert die Produktivität, verändert aber Berufsbilder.", options: [
         {
-            label: "Fund National Retraining & Tech Grants",
-            effectText: "+7% App, +6 Econ, +4 Sec, -2% Cong, +$1.1T Debt",
-            rippleLabel: "Delayed: Skilled Tech Workforce (+4 Econ)",
+            label: "Nationale Umschulungs- & Tech-Programme starten",
+            effectText: "+7% Zustimmung, +6 Wirtschaft, +4 Sicherheit, -2% Kongress, +$1,1 Bio. Schulden",
+            rippleLabel: "Folgewirkung: Gut qualifizierte Fachkräfte (+4 Wirtschaft)",
             ripplePositive: true,
             app: 7, econ: 6, sec: 4, cong: -2, debt: 1.1, popGrowth: 1.7,
-            delayed: { delay: 4, msg: "RIPPLE EFFECT (AI Retraining): Displaced workers transition into high-paying tech roles (+4 Economy).", effects: { econ: 4 } }
+            delayed: { delay: 4, msg: "FOLGEWIRKUNG (KI-Umschulung): Beschäftigte wechseln erfolgreich in moderne Tech-Berufe (+4 Wirtschaft).", effects: { econ: 4 } }
         },
         {
-            label: "Light-Touch Innovation Deregulation",
-            effectText: "-3% App, +14 Econ, -6 Sec, -4 Eco, +5% Cong, +$0.1T Debt",
-            rippleLabel: "Delayed: Data Center Power Drain & Layoffs (-6% App, -4 Eco)",
+            label: "Leichte Regulierung für schnelles Wachstum",
+            effectText: "-3% Zustimmung, +14 Wirtschaft, -6 Sicherheit, -4 Ökosystem, +5% Kongress, +$0,1 Bio. Schulden",
+            rippleLabel: "Folgewirkung: Strombedarf von Rechenzentren & Stellenabbau (-6% Zustimmung, -4 Ökosystem)",
             ripplePositive: false,
             app: -3, econ: 14, sec: -6, eco: -4, cong: 5, debt: 0.1, popGrowth: 1.5,
-            delayed: { delay: 3, msg: "RIPPLE EFFECT (Unchecked AI): Massive server farms strain local water & power grids while layoffs mount (-6% Approval, -4 Ecosystem).", effects: { app: -6, eco: -4 } }
+            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Ungebremste KI): Hoher Wasser-/Stromverbrauch und Entlassungen sorgen für Unmut (-6% Zustimmung, -4 Ökosystem).", effects: { app: -6, eco: -4 } }
         },
         {
-            label: "Tax Automation to Fund Citizen Dividends",
-            effectText: "+10% App, -6 Econ, -6% Cong, +0.9% Infl, +$1.6T Debt",
-            rippleLabel: "Delayed: Tech Capital Flight (-4 Econ, +0.5% Infl)",
+            label: "Automatisierungssteuer für Bürgerdividende",
+            effectText: "+10% Zustimmung, -6 Wirtschaft, -6% Kongress, +0,9% Inflation, +$1,6 Bio. Schulden",
+            rippleLabel: "Folgewirkung: Kapitalabfluss & Preisdruck (-4 Wirtschaft, +0,5% Inflation)",
             ripplePositive: false,
             app: 10, econ: -6, cong: -6, infl: 0.9, debt: 1.6, popGrowth: 2.0,
-            delayed: { delay: 3, msg: "RIPPLE EFFECT (Automation Tax): Several AI labs relocate overseas while dividend checks push up prices (-4 Economy, +0.5% Inflation).", effects: { econ: -4, infl: 0.5 } }
+            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Automatisierungssteuer): Einige Tech-Labore wandern ab und Auszahlungen heizen Preise an (-4 Wirtschaft, +0,5% Inflation).", effects: { econ: -4, infl: 0.5 } }
         }
     ]},
-    { year: 6, title: "Year 6 (Term 2): Housing Affordability Crisis", desc: "Home prices and rents have reached record highs in major cities.", options: [
+    { year: 6, title: "Jahr 6 (2. Amtszeit): Wohnraum- & Mietkrise", desc: "Immobilienpreise und Mieten haben in vielen Großstädten Rekordstände erreicht.", options: [
         {
-            label: "Federal First-Time Buyer Subsidies",
-            effectText: "+8% App, +2 Econ, -3% Cong, +0.8% Infl, +$1.3T Debt, +2.0M Pop",
-            rippleLabel: "Delayed: Home Prices Bid Up Even Higher (-4% App, +0.6% Infl)",
+            label: "Bundesweite Zuschüsse für Erstkäufer",
+            effectText: "+8% Zustimmung, +2 Wirtschaft, -3% Kongress, +0,8% Inflation, +$1,3 Bio. Schulden, +2,0 Mio. Einw.",
+            rippleLabel: "Folgewirkung: Steigende Preise bei knappem Angebot (-4% Zustimmung, +0,6% Inflation)",
             ripplePositive: false,
             app: 8, econ: 2, cong: -3, infl: 0.8, debt: 1.3, popGrowth: 2.0,
-            delayed: { delay: 3, msg: "RIPPLE EFFECT (Buyer Subsidies): Extra cash chases limited housing supply, driving rents higher (-4% Approval, +0.6% Inflation).", effects: { app: -4, infl: 0.6 } }
+            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Kaufzuschüsse): Mehr Kaufkraft trifft auf wenig Wohnraum und treibt Mieten weiter hoch (-4% Zustimmung, +0,6% Inflation).", effects: { app: -4, infl: 0.6 } }
         },
         {
-            label: "Incentivize States to Cut Zoning Red Tape",
-            effectText: "+4% App, +8 Econ, +6 Infra, +2 Eco, +4% Cong, -0.4% Infl, +$0.3T Debt",
-            rippleLabel: "Delayed: Dense Infill Housing Cooling Rents (-0.5% Infl, +3% App)",
+            label: "Bundesstaaten für Baurechts- und Flächenreformen belohnen",
+            effectText: "+4% Zustimmung, +8 Wirtschaft, +6 Infrastruktur, +2 Ökosystem, +4% Kongress, -0,4% Inflation, +$0,3 Bio. Schulden",
+            rippleLabel: "Folgewirkung: Mehr Wohnungen dämpfen Mieten (-0,5% Inflation, +3% Zustimmung)",
             ripplePositive: true,
             app: 4, econ: 8, infra: 6, eco: 2, cong: 4, infl: -0.4, debt: 0.3, popGrowth: 1.8,
-            delayed: { delay: 4, msg: "RIPPLE EFFECT (Zoning Reform): Millions of new transit-oriented apartments cool rent inflation (-0.5% Inflation, +3% Approval).", effects: { infl: -0.5, app: 3 } }
+            delayed: { delay: 4, msg: "FOLGEWIRKUNG (Baurechtsreform): Neue Wohnungen an Bahnlinien entspannen den Mietmarkt (-0,5% Inflation, +3% Zustimmung).", effects: { infl: -0.5, app: 3 } }
         },
         {
-            label: "Leave Housing to Private Market Forces",
-            effectText: "-7% App, +3 Econ, -4 Health, +2% Cong, $0T Debt",
-            rippleLabel: "Delayed: Rising Homelessness Crisis (-5% App, -4 Health)",
+            label: "Wohnungsmarkt den freien Kräften überlassen",
+            effectText: "-7% Zustimmung, +3 Wirtschaft, -4 Gesundheit, +2% Kongress, $0 Bio. Schulden",
+            rippleLabel: "Folgewirkung: Zunehmende Wohnungslosigkeit (-5% Zustimmung, -4 Gesundheit)",
             ripplePositive: false,
             app: -7, econ: 3, health: -4, cong: 2, debt: 0.0, popGrowth: 1.2,
-            delayed: { delay: 3, msg: "RIPPLE EFFECT (Housing Inaction): Tent encampments expand in major metros (-5% Approval, -4 Public Health).", effects: { app: -5, health: -4 } }
+            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Untätigkeit am Wohnungsmarkt): Soziale Spannungen in Ballungsräumen wachsen (-5% Zustimmung, -4 Gesundheit).", effects: { app: -5, health: -4 } }
         }
     ]},
-    { year: 7, title: "Year 7 (Term 2): Social Security & Medicare Solvency", desc: "An aging population threatens entitlement program solvency.", options: [
+    { year: 7, title: "Jahr 7 (2. Amtszeit): Altersvorsorge & Krankenversicherung", desc: "Eine alternde Gesellschaft stellt die langfristige Finanzierung der Sozialsysteme vor Herausforderungen.", options: [
         {
-            label: "Raise Payroll Taxes on High Earners",
-            effectText: "+5% App, -4 Econ, +4 Health, -4% Cong, -$0.8T Debt",
-            rippleLabel: "Delayed: Program Solvency Secured (+3% App)",
+            label: "Beiträge für Spitzenverdiener erhöhen",
+            effectText: "+5% Zustimmung, -4 Wirtschaft, +4 Gesundheit, -4% Kongress, -$0,8 Bio. Schulden",
+            rippleLabel: "Folgewirkung: Systemfinanzierung gestärkt (+3% Zustimmung)",
             ripplePositive: true,
             app: 5, econ: -4, health: 4, cong: -4, debt: -0.8, popGrowth: 1.5,
-            delayed: { delay: 4, msg: "RIPPLE EFFECT (Entitlement Tax): Trustees confirm 40-year solvency for Medicare (+3% Approval).", effects: { app: 3 } }
+            delayed: { delay: 4, msg: "FOLGEWIRKUNG (Beitragsanpassung): Langfristige Finanzierung der Alters- und Gesundheitskassen verbessert (+3% Zustimmung).", effects: { app: 3 } }
         },
         {
-            label: "Gradually Raise Eligibility Age",
-            effectText: "-9% App, +5 Econ, -5 Health, +3% Cong, -$1.2T Debt",
-            rippleLabel: "Delayed: Senior Voter Protests (-4% App, -3% Cong)",
+            label: "Eintrittsalter schrittweise anheben",
+            effectText: "-9% Zustimmung, +5 Wirtschaft, -5 Gesundheit, +3% Kongress, -$1,2 Bio. Schulden",
+            rippleLabel: "Folgewirkung: Proteste älterer Wähler (-4% Zustimmung, -3% Kongress)",
             ripplePositive: false,
             app: -9, econ: 5, health: -5, cong: 3, debt: -1.2, popGrowth: 1.3,
-            delayed: { delay: 3, msg: "RIPPLE EFFECT (Eligibility Age Hike): Retiree advocacy groups organize nationwide rallies (-4% Approval, -3% Congress).", effects: { app: -4, cong: -3 } }
+            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Altersgrenze): Demonstrationen von Seniorenverbänden setzen die Regierung unter Druck (-4% Zustimmung, -3% Kongress).", effects: { app: -4, cong: -3 } }
         },
         {
-            label: "Borrow to Protect Current Benefits",
-            effectText: "+7% App, +1 Econ, +2 Health, +2% Cong, +0.7% Infl, +$2.4T Debt",
-            rippleLabel: "Delayed: Credit Rating Downgrade (-4 Econ, +0.5% Infl)",
+            label: "Leistungen über Kredite sichern",
+            effectText: "+7% Zustimmung, +1 Wirtschaft, +2 Gesundheit, +2% Kongress, +0,7% Inflation, +$2,4 Bio. Schulden",
+            rippleLabel: "Folgewirkung: Schlechterer Schuldenausblick (-4 Wirtschaft, +0,5% Inflation)",
             ripplePositive: false,
             app: 7, econ: 1, health: 2, cong: 2, infl: 0.7, debt: 2.4, popGrowth: 1.7,
-            delayed: { delay: 3, msg: "RIPPLE EFFECT (Entitlement Borrowing): Rating agencies downgrade US debt outlook (-4 Economy, +0.5% Inflation).", effects: { econ: -4, infl: 0.5 } }
+            delayed: { delay: 3, msg: "FOLGEWIRKUNG (Kreditfinanzierung): Ratingagenturen mahnen höhere Verschuldung an (-4 Wirtschaft, +0,5% Inflation).", effects: { econ: -4, infl: 0.5 } }
         }
     ]},
-    { year: 8, title: "Year 8 (Term 2): Space, Science & Legacy Initiative", desc: "Your final year in office: choose a signature achievement.", options: [
+    { year: 8, title: "Jahr 8 (2. Amtszeit): Raumfahrt, Wissenschaft & Vermächtnis", desc: "Dein letztes Amtsjahr: Wähle ein historisches Zukunftsprojekt.", options: [
         {
-            label: "Launch Lunar Base & Deep Space Program",
-            effectText: "+9% App, +7 Econ, +6 Sec, +4% Cong, +$1.2T Debt",
-            rippleLabel: "Delayed: Aerospace Tech Spin-Offs (+3 Econ, +3% App)",
+            label: "Mondbasis & Tiefraum-Programm starten",
+            effectText: "+9% Zustimmung, +7 Wirtschaft, +6 Sicherheit, +4% Kongress, +$1,2 Bio. Schulden",
+            rippleLabel: "Folgewirkung: Technologie-Impulse aus der Raumfahrt (+3 Wirtschaft, +3% Zustimmung)",
             ripplePositive: true,
             app: 9, econ: 7, sec: 6, cong: 4, debt: 1.2, popGrowth: 1.8,
-            delayed: { delay: 2, msg: "RIPPLE EFFECT (Lunar Base): Successful Artemis-class landing inspires the nation (+3% Approval, +3 Economy).", effects: { app: 3, econ: 3 } }
+            delayed: { delay: 2, msg: "FOLGEWIRKUNG (Mondbasis): Erfolgreiche Missionen begeistern die Öffentlichkeit (+3 Wirtschaft, +3% Zustimmung).", effects: { app: 3, econ: 3 } }
         },
         {
-            label: "Pass Historic Balanced Budget Amendment",
-            effectText: "+4% App, -2 Econ, -4 Infra, +6% Cong, -0.8% Infl, -$2.0T Debt",
-            rippleLabel: "Delayed: Fiscal Stability Dividend (+4 Econ)",
+            label: "Historische Schuldenbremse beschließen",
+            effectText: "+4% Zustimmung, -2 Wirtschaft, -4 Infrastruktur, +6% Kongress, -0,8% Inflation, -$2,0 Bio. Schulden",
+            rippleLabel: "Folgewirkung: Zinsentlastung für Investitionen (+4 Wirtschaft)",
             ripplePositive: true,
             app: 4, econ: -2, infra: -4, cong: 6, infl: -0.8, debt: -2.0, popGrowth: 1.4,
-            delayed: { delay: 2, msg: "RIPPLE EFFECT (Balanced Budget): Treasury yields plunge, sparking private investment (+4 Economy).", effects: { econ: 4 } }
+            delayed: { delay: 2, msg: "FOLGEWIRKUNG (Schuldenbremse): Sinkende Renditen erleichtern Investitionen (+4 Wirtschaft).", effects: { econ: 4 } }
         },
         {
-            label: "National Clean Water, Rewilding & Grid Modernization",
-            effectText: "+8% App, +6 Econ, +8 Health, +10 Infra, +12 Eco, +3% Cong, +$1.4T Debt, +1.9M Pop",
-            rippleLabel: "Delayed: Resilient Ecosystems & Zero Blackouts (+3% App, +4 Eco)",
+            label: "Sauberes Wasser, Renaturierung & modernes Stromnetz",
+            effectText: "+8% Zustimmung, +6 Wirtschaft, +8 Gesundheit, +10 Infrastruktur, +12 Ökosystem, +3% Kongress, +$1,4 Bio. Schulden, +1,9 Mio. Einw.",
+            rippleLabel: "Folgewirkung: Robuste Natur & ausfallsichere Netze (+3% Zustimmung, +4 Ökosystem)",
             ripplePositive: true,
             app: 8, econ: 6, health: 8, infra: 10, eco: 12, cong: 3, debt: 1.4, popGrowth: 1.9,
-            delayed: { delay: 2, msg: "RIPPLE EFFECT (Green Grid & Rewilding): Restored watersheds and smart grids survive extreme weather (+3% Approval, +4 Ecosystem).", effects: { app: 3, eco: 4 } }
+            delayed: { delay: 2, msg: "FOLGEWIRKUNG (Grünes Netz & Renaturierung): Renaturierte Flüsse und moderne Netze trotzen Extremwetter (+3% Zustimmung, +4 Ökosystem).", effects: { app: 3, eco: 4 } }
         }
     ]}
 ];
 
 const ECOSYSTEM_EVENTS = [
     {
-        title: "Western Megafire & Forest Management",
-        desc: "Record heatwaves and decades of dry brush threaten millions of acres of old-growth forest and nearby towns.",
+        title: "Waldbrände & Waldschutz im Westen",
+        desc: "Hitzewellen und trockenes Unterholz bedrohen Millionen Hektar Wald und nahegelegene Gemeinden.",
         options: [
             {
-                label: "Fund Controlled Burns & Reforestation Corps",
-                effectText: "+3% App, +8 Eco, +3 Health, -1 Econ, +$0.2T Debt",
-                rippleLabel: "Delayed: Healthy Watersheds & Timber Recovery (+4 Eco)",
+                label: "Kontrollierte Pflege & Aufforstungs-Korps finanzieren",
+                effectText: "+3% Zustimmung, +8 Ökosystem, +3 Gesundheit, -1 Wirtschaft, +$0,2 Bio. Schulden",
+                rippleLabel: "Folgewirkung: Gesunde Einzugsgebiete & Erholung (+4 Ökosystem)",
                 ripplePositive: true,
                 app: 3, eco: 8, health: 3, econ: -1, debt: 0.2,
-                delayed: { delay: 3, msg: "ECOSYSTEM RIPPLE (Reforestation): Restored forest canopies prevent mudslides and boost regional tourism (+4 Ecosystem).", effects: { eco: 4 } }
+                delayed: { delay: 3, msg: "UMWELT-FOLGEWIRKUNG (Aufforstung): Gestärkte Wälder schützen vor Erosion und fördern Naturtourismus (+4 Ökosystem).", effects: { eco: 4 } }
             },
             {
-                label: "Open Fire-Prone Forests to Commercial Logging",
-                effectText: "-3% App, -8 Eco, +3 Econ, +2% Cong",
-                rippleLabel: "Delayed: Soil Erosion & River Siltation (-5 Eco, -2 Health)",
+                label: "Brandgefährdete Wälder für Holzeinschlag öffnen",
+                effectText: "-3% Zustimmung, -8 Ökosystem, +3 Wirtschaft, +2% Kongress",
+                rippleLabel: "Folgewirkung: Bodenerosion & Flussbelastung (-5 Ökosystem, -2 Gesundheit)",
                 ripplePositive: false,
                 app: -3, eco: -8, econ: 3, cong: 2,
-                delayed: { delay: 3, msg: "ECOSYSTEM RIPPLE (Clear-Cutting): Heavy rains wash topsoil into salmon rivers (-5 Ecosystem, -2 Public Health).", effects: { eco: -5, health: -2 } }
+                delayed: { delay: 3, msg: "UMWELT-FOLGEWIRKUNG (Kahlschlag): Starkregen spült Sedimente in Flüsse (-5 Ökosystem, -2 Gesundheit).", effects: { eco: -5, health: -2 } }
             }
         ]
     },
     {
-        title: "Pollinator Collapse & Pesticide Regulation",
-        desc: "Entomologists warn that wild bee and monarch butterfly populations are plummeting across agricultural states.",
+        title: "Rückgang der Bestäuber & Pestizidregeln",
+        desc: "Forschende warnen vor starkem Rückgang wilder Bienen und Schmetterlinge in Agrarregionen.",
         options: [
             {
-                label: "Ban Neonicotinoid Pesticides & Subsidize Buffer Strips",
-                effectText: "+3% App, +9 Eco, -2 Econ, -2% Cong, +0.2% Infl",
-                rippleLabel: "Delayed: Pollinator Rebound Boosts Crop Yields (+3 Econ, +3 Eco)",
+                label: "Schädliche Pestizide begrenzen & Blühstreifen fördern",
+                effectText: "+3% Zustimmung, +9 Ökosystem, -2 Wirtschaft, -2% Kongress, +0,2% Inflation",
+                rippleLabel: "Folgewirkung: Mehr Bestäuber stützen Ernten (+3 Wirtschaft, +3 Ökosystem)",
                 ripplePositive: true,
                 app: 3, eco: 9, econ: -2, cong: -2, infl: 0.2,
-                delayed: { delay: 4, msg: "ECOSYSTEM RIPPLE (Pollinator Recovery): Rebounding bee colonies lift orchard and farm harvests (+3 Economy, +3 Ecosystem).", effects: { econ: 3, eco: 3 } }
+                delayed: { delay: 4, msg: "UMWELT-FOLGEWIRKUNG (Bestäuber-Erholung): Mehr Wildbienen verbessern Obst- und Ackererträge (+3 Wirtschaft, +3 Ökosystem).", effects: { econ: 3, eco: 3 } }
             },
             {
-                label: "Keep Current Chemical Rules to Protect Farm Margins",
-                effectText: "-2% App, -9 Eco, +2 Econ, +2% Cong",
-                rippleLabel: "Delayed: Orchard Pollination Shortages (-3 Econ, -3 Eco)",
+                label: "Bestehende Regeln für schnelle Ertragssicherung halten",
+                effectText: "-2% Zustimmung, -9 Ökosystem, +2 Wirtschaft, +2% Kongress",
+                rippleLabel: "Folgewirkung: Teurere Bestäubung für Obstbauern (-3 Wirtschaft, -3 Ökosystem)",
                 ripplePositive: false,
                 app: -2, eco: -9, econ: 2, cong: 2,
-                delayed: { delay: 3, msg: "ECOSYSTEM RIPPLE (Pollinator Decline): Growers forced to rent commercial hives at high cost (-3 Economy, -3 Ecosystem).", effects: { econ: -3, eco: -3 } }
+                delayed: { delay: 3, msg: "UMWELT-FOLGEWIRKUNG (Bestäuber-Mangel): Betriebe zahlen höhere Kosten für Ersatzlösungen (-3 Wirtschaft, -3 Ökosystem).", effects: { econ: -3, eco: -3 } }
             }
         ]
     },
     {
-        title: "Mississippi River Fertilizer Runoff & Dead Zone",
-        desc: "Agricultural runoff has created a massive oxygen-depleted dead zone in the Gulf of Mexico, devastating fisheries.",
+        title: "Nährstoffeintrag & sauerstoffarme Küstenzonen",
+        desc: "Überdüngung aus Flüssen führt zu sauerstoffarmen Zonen an der Küste und belastet die Fischerei.",
         options: [
             {
-                label: "Enforce Runoff Caps & Restore Wetlands",
-                effectText: "+2% App, +8 Eco, +3 Health, -2 Econ, +$0.1T Debt",
-                rippleLabel: "Delayed: Gulf Shrimp & Fishing Rebound (+3 Econ, +3 Eco)",
+                label: "Düngegrenzwerte durchsetzen & Feuchtgebiete renaturieren",
+                effectText: "+2% Zustimmung, +8 Ökosystem, +3 Gesundheit, -2 Wirtschaft, +$0,1 Bio. Schulden",
+                rippleLabel: "Folgewirkung: Erholung der Fischbestände (+3 Wirtschaft, +3 Ökosystem)",
                 ripplePositive: true,
                 app: 2, eco: 8, health: 3, econ: -2, debt: 0.1,
-                delayed: { delay: 4, msg: "ECOSYSTEM RIPPLE (Wetland Buffers): Filtered river water shrinks the Gulf dead zone, reviving coastal fisheries (+3 Economy, +3 Ecosystem).", effects: { econ: 3, eco: 3 } }
+                delayed: { delay: 4, msg: "UMWELT-FOLGEWIRKUNG (Feuchtgebiete): Natürliche Filter verkleinern die Problemzone und stärken die Fischerei (+3 Wirtschaft, +3 Ökosystem).", effects: { econ: 3, eco: 3 } }
             },
             {
-                label: "Rely on Voluntary Industry Guidelines",
-                effectText: "-2% App, -7 Eco, +1 Econ, +2% Cong",
-                rippleLabel: "Delayed: Toxic Algae Blooms Close Beaches (-3% App, -3 Health)",
+                label: "Auf freiwillige Branchenleitlinien setzen",
+                effectText: "-2% Zustimmung, -7 Ökosystem, +1 Wirtschaft, +2% Kongress",
+                rippleLabel: "Folgewirkung: Algenblüten beeinträchtigen Küsten (-3% Zustimmung, -3 Gesundheit)",
                 ripplePositive: false,
                 app: -2, eco: -7, econ: 1, cong: 2,
-                delayed: { delay: 3, msg: "ECOSYSTEM RIPPLE (Algae Outbreak): Toxic coastal blooms force beach closures and seafood bans (-3% Approval, -3 Public Health).", effects: { app: -3, health: -3 } }
+                delayed: { delay: 3, msg: "UMWELT-FOLGEWIRKUNG (Algenblüte): Badeverbote und Fangbeschränkungen belasten Regionen (-3% Zustimmung, -3 Gesundheit).", effects: { app: -3, health: -3 } }
             }
         ]
     },
     {
-        title: "Coastal Wetland & Coral Reef Restoration",
-        desc: "Rising ocean temperatures and coastal development are eroding natural storm barriers along the Atlantic and Gulf coasts.",
+        title: "Küstenschutz durch Salzwiesen & Riffe",
+        desc: "Wärmeres Meerwasser und Küstenbebauung schwächen natürliche Schutzbarrieren bei Sturmfluten.",
         options: [
             {
-                label: "Invest in Living Shorelines & Marine Sanctuaries",
-                effectText: "+3% App, +9 Eco, +4 Infra, -1 Econ, +$0.2T Debt",
-                rippleLabel: "Delayed: Storm Surge Protection Saves Billions (+3 Infra, +2 Econ)",
+                label: "Natürlichen Küstenschutz & Meeresschutzgebiete ausbauen",
+                effectText: "+3% Zustimmung, +9 Ökosystem, +4 Infrastruktur, -1 Wirtschaft, +$0,2 Bio. Schulden",
+                rippleLabel: "Folgewirkung: Besserer Sturmflutschutz spart Schäden (+3 Infrastruktur, +2 Wirtschaft)",
                 ripplePositive: true,
                 app: 3, eco: 9, infra: 4, econ: -1, debt: 0.2,
-                delayed: { delay: 3, msg: "ECOSYSTEM RIPPLE (Living Shorelines): Restored salt marshes absorb tropical storm surges (+3 Infrastructure, +2 Economy).", effects: { infra: 3, econ: 2 } }
+                delayed: { delay: 3, msg: "UMWELT-FOLGEWIRKUNG (Salzwiesen): Intakte Küstenzonen dämpfen Sturmfluten (+3 Infrastruktur, +2 Wirtschaft).", effects: { infra: 3, econ: 2 } }
             },
             {
-                label: "Approve Luxury Coastal Resort & Port Dredging",
-                effectText: "-2% App, -8 Eco, +4 Econ, -2 Infra",
-                rippleLabel: "Delayed: Severe Beach Erosion & Flooding (-4 Infra, -3% App)",
+                label: "Weitere Küstenbebauung & Hafenbaggerungen genehmigen",
+                effectText: "-2% Zustimmung, -8 Ökosystem, +4 Wirtschaft, -2 Infrastruktur",
+                rippleLabel: "Folgewirkung: Stärkere Küstenerosion bei Hochwasser (-4 Infrastruktur, -3% Zustimmung)",
                 ripplePositive: false,
                 app: -2, eco: -8, econ: 4, infra: -2,
-                delayed: { delay: 3, msg: "ECOSYSTEM RIPPLE (Coastal Erosion): High tides flood beachfront highways after barrier reefs degrade (-4 Infrastructure, -3% Approval).", effects: { infra: -4, app: -3 } }
+                delayed: { delay: 3, msg: "UMWELT-FOLGEWIRKUNG (Küstenerosion): Sturmfluten beschädigen küstennahe Straßen (-4 Infrastruktur, -3% Zustimmung).", effects: { infra: -4, app: -3 } }
             }
         ]
     },
     {
-        title: "Colorado River & Western Aquifer Depletion",
-        desc: "Reservoirs and underground aquifers across the Southwest have dropped to historic lows.",
+        title: "Sinkende Stauseen & Grundwasserreserven",
+        desc: "Wichtige Stauseen und Grundwasserleiter im Südwesten sind stark gesunken.",
         options: [
             {
-                label: "Mandate Water-Saving Drip Irrigation & Recycling",
-                effectText: "+2% App, +8 Eco, +4 Infra, -2 Econ, -2% Cong",
-                rippleLabel: "Delayed: Stabilized Reservoir Levels (+4 Eco, +2 Health)",
+                label: "Wassersparende Bewässerung & Aufbereitung fördern",
+                effectText: "+2% Zustimmung, +8 Ökosystem, +4 Infrastruktur, -2 Wirtschaft, -2% Kongress",
+                rippleLabel: "Folgewirkung: Stabilere Wasserstände (+4 Ökosystem, +2 Gesundheit)",
                 ripplePositive: true,
                 app: 2, eco: 8, infra: 4, econ: -2, cong: -2,
-                delayed: { delay: 3, msg: "ECOSYSTEM RIPPLE (Water Conservation): Lake Mead and regional aquifers begin recovering (+4 Ecosystem, +2 Public Health).", effects: { eco: 4, health: 2 } }
+                delayed: { delay: 3, msg: "UMWELT-FOLGEWIRKUNG (Wassersparen): Stauseen und Grundwasser stabilisieren sich allmählich (+4 Ökosystem, +2 Gesundheit).", effects: { eco: 4, health: 2 } }
             },
             {
-                label: "Protect Senior Water Rights Without Cuts",
-                effectText: "-1% App, -8 Eco, +2 Econ, +2% Cong",
-                rippleLabel: "Delayed: Dust Storms & Hydroelectric Rationing (-4 Econ, -3 Health)",
+                label: "Historische Wasserrechte ohne Kürzungen belassen",
+                effectText: "-1% Zustimmung, -8 Ökosystem, +2 Wirtschaft, +2% Kongress",
+                rippleLabel: "Folgewirkung: Trockene Ufer & Stromengpässe (-4 Wirtschaft, -3 Gesundheit)",
                 ripplePositive: false,
                 app: -1, eco: -8, econ: 2, cong: 2,
-                delayed: { delay: 3, msg: "ECOSYSTEM RIPPLE (Dry Lakebeds): Exposed dry lakebeds trigger toxic dust storms and power cuts (-4 Economy, -3 Public Health).", effects: { econ: -4, health: -3 } }
+                delayed: { delay: 3, msg: "UMWELT-FOLGEWIRKUNG (Niedrigwasser): Trockene Uferzonen und geringere Wasserkraft bremsen die Region (-4 Wirtschaft, -3 Gesundheit).", effects: { econ: -4, health: -3 } }
             }
         ]
     }
 ];
 
 const YEARLY_GOVERNANCE_POOL = [
-    { title: "Pentagon Procurement Audit", desc: "Auditors flag cost overruns on next-generation defense contracts.", options: [
-        { label: "Enforce Strict Cost Caps", effectText: "+2% App, -1 Econ, -3 Sec, +2% Cong, -$0.1T Debt", app: 2, econ: -1, sec: -3, cong: 2, debt: -0.1 },
-        { label: "Approve Fast-Track Funding", effectText: "-1% App, +2 Econ, +5 Sec, -1% Cong, +$0.2T Debt", app: -1, econ: 2, sec: 5, cong: -1, debt: 0.2 }
+    { title: "Kostenprüfung bei Verteidigungsaufträgen", desc: "Rechnungsprüfer melden Budgetüberschreitungen bei Beschaffungsprojekten.", options: [
+        { label: "Strenge Kostendeckel durchsetzen", effectText: "+2% Zustimmung, -1 Wirtschaft, -3 Sicherheit, +2% Kongress, -$0,1 Bio. Schulden", app: 2, econ: -1, sec: -3, cong: 2, debt: -0.1 },
+        { label: "Beschleunigte Mittel freigeben", effectText: "-1% Zustimmung, +2 Wirtschaft, +5 Sicherheit, -1% Kongress, +$0,2 Bio. Schulden", app: -1, econ: 2, sec: 5, cong: -1, debt: 0.2 }
     ]},
-    { title: "Farm Belt Drought Relief", desc: "Midwestern growers face crop losses after weeks of dry weather.", options: [
-        { label: "Release Emergency Crop Aid", effectText: "+3% App, +1 Econ, -0.2% Infl, +$0.1T Debt", app: 3, econ: 1, infl: -0.2, debt: 0.1 },
-        { label: "Offer Low-Interest Loans Only", effectText: "-2% App, -1 Econ, +0.3% Infl, +1% Cong", app: -2, econ: -1, infl: 0.3, cong: 1 }
+    { title: "Dürrehilfe für den Agrargürtel", desc: "Landwirte im Mittleren Westen melden Ernteeinbußen nach anhaltender Trockenheit.", options: [
+        { label: "Soforthilfe für Betriebe beschließen", effectText: "+3% Zustimmung, +1 Wirtschaft, -0,2% Inflation, +$0,1 Bio. Schulden", app: 3, econ: 1, infl: -0.2, debt: 0.1 },
+        { label: "Nur zinsgünstige Kredite anbieten", effectText: "-2% Zustimmung, -1 Wirtschaft, +0,3% Inflation, +1% Kongress", app: -2, econ: -1, infl: 0.3, cong: 1 }
     ]},
-    { title: "Semiconductor Export Controls", desc: "Allies ask whether to tighten high-tech chip restrictions.", options: [
-        { label: "Tighten Export Rules", effectText: "+1% App, -2 Econ, +5 Sec, +2% Cong", app: 1, econ: -2, sec: 5, cong: 2 },
-        { label: "Keep Current Licensing", effectText: "0% App, +3 Econ, -4 Sec, -1% Cong", app: 0, econ: 3, sec: -4, cong: -1 }
+    { title: "Exportkontrollen für Halbleiter", desc: "Verbündete fragen an, ob Regeln für Hochtechnologie-Chips verschärft werden sollen.", options: [
+        { label: "Exportregeln verschärfen", effectText: "+1% Zustimmung, -2 Wirtschaft, +5 Sicherheit, +2% Kongress", app: 1, econ: -2, sec: 5, cong: 2 },
+        { label: "Aktuelle Genehmigungspraxis beibehalten", effectText: "0% Zustimmung, +3 Wirtschaft, -4 Sicherheit, -1% Kongress", app: 0, econ: 3, sec: -4, cong: -1 }
     ]},
-    { title: "National Parks & Public Lands", desc: "Conservation groups and energy developers clash over federal land leases.", options: [
-        { label: "Expand Protected Wilderness", effectText: "+3% App, -1 Econ, +3 Health, +6 Eco, -2% Cong", app: 3, econ: -1, health: 3, eco: 6, cong: -2 },
-        { label: "Open Selective Resource Leases", effectText: "-2% App, +3 Econ, -3 Health, -6 Eco, +2% Cong", app: -2, econ: 3, health: -3, eco: -6, cong: 2 }
+    { title: "Nationalparks & Flächennutzung", desc: "Naturschutzverbände und Rohstoffunternehmen streiten über Flächenvergaben.", options: [
+        { label: "Schutzgebiete ausweiten", effectText: "+3% Zustimmung, -1 Wirtschaft, +3 Gesundheit, +6 Ökosystem, -2% Kongress", app: 3, econ: -1, health: 3, eco: 6, cong: -2 },
+        { label: "Ausgewählte Flächen für Förderung freigeben", effectText: "-2% Zustimmung, +3 Wirtschaft, -3 Gesundheit, -6 Ökosystem, +2% Kongress", app: -2, econ: 3, health: -3, eco: -6, cong: 2 }
     ]},
-    { title: "Federal Workforce Pay Raise", desc: "Civil service unions push for an inflation adjustment.", options: [
-        { label: "Grant Full Cost-of-Living Raise", effectText: "+2% App, +1 Econ, +2 Sec, -1% Cong, +0.2% Infl, +$0.1T Debt", app: 2, econ: 1, sec: 2, cong: -1, infl: 0.2, debt: 0.1 },
-        { label: "Freeze Base Pay", effectText: "-3% App, 0 Econ, -3 Sec, +2% Cong, -0.1% Infl", app: -3, econ: 0, sec: -3, cong: 2, infl: -0.1 }
+    { title: "Gehaltsanpassung im öffentlichen Dienst", desc: "Gewerkschaften fordern einen Ausgleich für gestiegene Lebenshaltungskosten.", options: [
+        { label: "Vollen Teuerungsausgleich gewähren", effectText: "+2% Zustimmung, +1 Wirtschaft, +2 Sicherheit, -1% Kongress, +0,2% Inflation, +$0,1 Bio. Schulden", app: 2, econ: 1, sec: 2, cong: -1, infl: 0.2, debt: 0.1 },
+        { label: "Grundgehälter einfrieren", effectText: "-3% Zustimmung, 0 Wirtschaft, -3 Sicherheit, +2% Kongress, -0,1% Inflation", app: -3, econ: 0, sec: -3, cong: 2, infl: -0.1 }
     ]},
-    { title: "Port & Freight Rail Modernization", desc: "Supply chain bottlenecks slow shipping containers at major hubs.", options: [
-        { label: "Fund Automated Port Grants", effectText: "+1% App, +3 Econ, +5 Infra, -0.2% Infl, +$0.1T Debt", app: 1, econ: 3, infra: 5, infl: -0.2, debt: 0.1 },
-        { label: "Push Private Operator Deadline", effectText: "-1% App, +1 Econ, -2 Infra, +1% Cong", app: -1, econ: 1, infra: -2, cong: 1 }
+    { title: "Modernisierung von Häfen & Schienennetz", desc: "Engpässe in Häfen und Güterverkehr verzögern Lieferungen.", options: [
+        { label: "Förderprogramm für Häfen & Schiene starten", effectText: "+1% Zustimmung, +3 Wirtschaft, +5 Infrastruktur, -0,2% Inflation, +$0,1 Bio. Schulden", app: 1, econ: 3, infra: 5, infl: -0.2, debt: 0.1 },
+        { label: "Fristen für private Betreiber vorziehen", effectText: "-1% Zustimmung, +1 Wirtschaft, -2 Infrastruktur, +1% Kongress", app: -1, econ: 1, infra: -2, cong: 1 }
     ]},
-    { title: "Student Loan & Job Training", desc: "Colleges and trade schools request federal grant adjustments.", options: [
-        { label: "Boost Vocational & Pell Grants", effectText: "+3% App, +2 Econ, -1% Cong, +$0.1T Debt", app: 3, econ: 2, cong: -1, debt: 0.1 },
-        { label: "Tighten Lending Standards", effectText: "-2% App, -1 Econ, +2% Cong, -0.1% Infl", app: -2, econ: -1, cong: 2, infl: -0.1 }
+    { title: "Studien- & Berufsbildungsförderung", desc: "Hochschulen und Ausbildungsträger bitten um Anpassung von Fördermitteln.", options: [
+        { label: "Berufsausbildung & Stipendien stärken", effectText: "+3% Zustimmung, +2 Wirtschaft, -1% Kongress, +$0,1 Bio. Schulden", app: 3, econ: 2, cong: -1, debt: 0.1 },
+        { label: "Kreditvergabe strenger prüfen", effectText: "-2% Zustimmung, -1 Wirtschaft, +2% Kongress, -0,1% Inflation", app: -2, econ: -1, cong: 2, infl: -0.1 }
     ]},
-    { title: "Wildfire & Flood Preparedness", desc: "FEMA requests pre-season readiness funding ahead of peak weather.", options: [
-        { label: "Pre-Position Disaster Teams", effectText: "+2% App, +4 Infra, +2 Health, +3 Eco, +$0.1T Debt", app: 2, infra: 4, health: 2, eco: 3, debt: 0.1 },
-        { label: "Wait for Active Declarations", effectText: "-2% App, -3 Infra, -2 Health, -3 Eco", app: -2, infra: -3, health: -2, eco: -3 }
+    { title: "Katastrophen- & Unwetterschutz", desc: "Katastrophenschutzbehörden beantragen Vorbereitungen vor der Unwettersaison.", options: [
+        { label: "Einsatzteams vorab stationieren", effectText: "+2% Zustimmung, +4 Infrastruktur, +2 Gesundheit, +3 Ökosystem, +$0,1 Bio. Schulden", app: 2, infra: 4, health: 2, eco: 3, debt: 0.1 },
+        { label: "Auf akute Lagemeldungen warten", effectText: "-2% Zustimmung, -3 Infrastruktur, -2 Gesundheit, -3 Ökosystem", app: -2, infra: -3, health: -2, eco: -3 }
     ]},
-    { title: "Small Business Lending Rule", desc: "Regulators ask for guidance on community bank capital rules.", options: [
-        { label: "Ease Rules for Small Lenders", effectText: "+2% App, +3 Econ, +2% Cong, +0.2% Infl", app: 2, econ: 3, cong: 2, infl: 0.2 },
-        { label: "Maintain Strict Capital Buffers", effectText: "-1% App, -1 Econ, -1% Cong, -0.2% Infl", app: -1, econ: -1, cong: -1, infl: -0.2 }
+    { title: "Kreditregeln für kleine Unternehmen", desc: "Aufsichtsbehörden erbitten Leitlinien zu Eigenkapitalregeln für Regionalbanken.", options: [
+        { label: "Regeln für Regionalbanken lockern", effectText: "+2% Zustimmung, +3 Wirtschaft, +2% Kongress, +0,2% Inflation", app: 2, econ: 3, cong: 2, infl: 0.2 },
+        { label: "Strenge Kapitalpuffer beibehalten", effectText: "-1% Zustimmung, -1 Wirtschaft, -1% Kongress, -0,2% Inflation", app: -1, econ: -1, cong: -1, infl: -0.2 }
     ]},
-    { title: "Public Health & Vaccine Supply", desc: "Health agencies propose updating stockpile contracts.", options: [
-        { label: "Modernize National Stockpile", effectText: "+2% App, +5 Health, +2 Sec, +$0.1T Debt", app: 2, health: 5, sec: 2, debt: 0.1 },
-        { label: "Scale Back Stockpile Spending", effectText: "-2% App, +1 Econ, -5 Health, -1% Cong", app: -2, econ: 1, health: -5, cong: -1 }
+    { title: "Medizinische Notfallreserven", desc: "Gesundheitsbehörden schlagen vor, Lieferverträge für Schutz- und Arzneimittel zu erneuern.", options: [
+        { label: "Nationale Reserve modernisieren", effectText: "+2% Zustimmung, +5 Gesundheit, +2 Sicherheit, +$0,1 Bio. Schulden", app: 2, health: 5, sec: 2, debt: 0.1 },
+        { label: "Reserve-Ausgaben reduzieren", effectText: "-2% Zustimmung, +1 Wirtschaft, -5 Gesundheit, -1% Kongress", app: -2, econ: 1, health: -5, cong: -1 }
     ]},
-    { title: "Space & Satellite Spectrum", desc: "Telecom firms and weather agencies dispute wireless frequencies.", options: [
-        { label: "Auction Spectrum for 5G/6G", effectText: "+1% App, +3 Econ, +3 Infra, -$0.1T Debt", app: 1, econ: 3, infra: 3, debt: -0.1 },
-        { label: "Reserve Band for Climate & Defense", effectText: "+1% App, +4 Sec, +3 Eco", app: 1, sec: 4, eco: 3 }
+    { title: "Funkfrequenzen & Satelliten", desc: "Telekommunikationsanbieter und Wetterdienste streiten über Frequenzbänder.", options: [
+        { label: "Frequenzen für Mobilfunk versteigern", effectText: "+1% Zustimmung, +3 Wirtschaft, +3 Infrastruktur, -$0,1 Bio. Schulden", app: 1, econ: 3, infra: 3, debt: -0.1 },
+        { label: "Frequenzen für Klima & Sicherheit reservieren", effectText: "+1% Zustimmung, +4 Sicherheit, +3 Ökosystem", app: 1, sec: 4, eco: 3 }
     ]},
-    { title: "Cabinet Ethics & Transparency", desc: "Watchdogs urge tighter financial disclosure rules for appointees.", options: [
-        { label: "Mandate Strict Disclosures", effectText: "+3% App, -2% Cong", app: 3, cong: -2 },
-        { label: "Keep Existing Ethics Rules", effectText: "-3% App, +2% Cong", app: -3, cong: 2 }
+    { title: "Transparenz & Ethikregeln im Kabinett", desc: "Beobachter fordern strengere Offenlegungspflichten für Regierungsmitglieder.", options: [
+        { label: "Strengere Offenlegungspflichten erlassen", effectText: "+3% Zustimmung, -2% Kongress", app: 3, cong: -2 },
+        { label: "Bestehende Regeln beibehalten", effectText: "-3% Zustimmung, +2% Kongress", app: -3, cong: 2 }
     ]},
-    { title: "Clean Water Pipe Replacement", desc: "Municipalities seek matching funds to replace aging water mains.", options: [
-        { label: "Approve Water Grant Round", effectText: "+3% App, +5 Health, +4 Infra, +4 Eco, +$0.1T Debt", app: 3, health: 5, infra: 4, eco: 4, debt: 0.1 },
-        { label: "Prioritize Highest-Risk Cities Only", effectText: "-1% App, -2 Health, -2 Infra, +1% Cong", app: -1, health: -2, infra: -2, cong: 1 }
+    { title: "Erneuerung alter Wasserleitungen", desc: "Kommunen beantragen Zuschüsse für den Austausch veralteter Trinkwasserleitungen.", options: [
+        { label: "Förderrunde für Trinkwasser starten", effectText: "+3% Zustimmung, +5 Gesundheit, +4 Infrastruktur, +4 Ökosystem, +$0,1 Bio. Schulden", app: 3, health: 5, infra: 4, eco: 4, debt: 0.1 },
+        { label: "Nur Städte mit höchstem Risiko fördern", effectText: "-1% Zustimmung, -2 Gesundheit, -2 Infrastruktur, +1% Kongress", app: -1, health: -2, infra: -2, cong: 1 }
     ]},
-    { title: "Aviation & Highway Safety", desc: "Transportation leaders request air traffic control upgrades.", options: [
-        { label: "Fund Modernization Plan", effectText: "+2% App, +2 Econ, +5 Infra, +$0.1T Debt", app: 2, econ: 2, infra: 5, debt: 0.1 },
-        { label: "Delay Until Next Budget Cycle", effectText: "-2% App, -1 Econ, -4 Infra", app: -2, econ: -1, infra: -4 }
+    { title: "Flug- & Fernstraßensicherheit", desc: "Verkehrsbehörden bitten um Mittel zur Modernisierung der Flugsicherung.", options: [
+        { label: "Modernisierungsplan finanzieren", effectText: "+2% Zustimmung, +2 Wirtschaft, +5 Infrastruktur, +$0,1 Bio. Schulden", app: 2, econ: 2, infra: 5, debt: 0.1 },
+        { label: "Auf den nächsten Haushalt verschieben", effectText: "-2% Zustimmung, -1 Wirtschaft, -4 Infrastruktur", app: -2, econ: -1, infra: -4 }
     ]},
-    { title: "Diplomatic & Embassy Security", desc: "State Department requests funding for overseas mission upgrades.", options: [
-        { label: "Fund Full Security Upgrades", effectText: "+1% App, +5 Sec, +2% Cong, +$0.1T Debt", app: 1, sec: 5, cong: 2, debt: 0.1 },
-        { label: "Reallocate Existing Funds", effectText: "-1% App, -4 Sec, -1% Cong", app: -1, sec: -4, cong: -1 }
+    { title: "Sicherheit von Auslandsvertretungen", desc: "Das Außenministerium beantragt Mittel für Sicherheitsupgrades im Ausland.", options: [
+        { label: "Volle Sicherheitsupgrades genehmigen", effectText: "+1% Zustimmung, +5 Sicherheit, +2% Kongress, +$0,1 Bio. Schulden", app: 1, sec: 5, cong: 2, debt: 0.1 },
+        { label: "Bestehende Mittel umschichten", effectText: "-1% Zustimmung, -4 Sicherheit, -1% Kongress", app: -1, sec: -4, cong: -1 }
     ]}
 ];
 
 const CRISIS_EVENTS = [
-    { title: "Category 5 Hurricane Hits Gulf Coast", desc: "Millions are without power and major ports are closed.", options: [
-        { label: "Authorize Massive FEMA Relief Package", effectText: "+7% App, +2 Econ, +4 Infra, +3 Health, +3 Eco, +$0.9T Debt", app: 7, econ: 2, infra: 4, health: 3, eco: 3, cong: 2, debt: 0.9, popGrowth: 0 },
-        { label: "Provide Limited Matching State Aid", effectText: "-6% App, -2 Econ, -6 Infra, -4 Health, -4 Eco, -2% Cong, +$0.2T Debt", app: -6, econ: -2, infra: -6, health: -4, eco: -4, cong: -2, debt: 0.2, popGrowth: -0.2 }
+    { title: "Schwerer Hurrikan trifft die Golfküste", desc: "Millionen Menschen sind ohne Strom und wichtige Häfen sind geschlossen.", options: [
+        { label: "Umfassendes Katastrophenhilfspaket starten", effectText: "+7% Zustimmung, +2 Wirtschaft, +4 Infrastruktur, +3 Gesundheit, +3 Ökosystem, +$0,9 Bio. Schulden", app: 7, econ: 2, infra: 4, health: 3, eco: 3, cong: 2, debt: 0.9, popGrowth: 0 },
+        { label: "Nur begrenzte Landesmittel freigeben", effectText: "-6% Zustimmung, -2 Wirtschaft, -6 Infrastruktur, -4 Gesundheit, -4 Ökosystem, -2% Kongress, +$0,2 Bio. Schulden", app: -6, econ: -2, infra: -6, health: -4, eco: -4, cong: -2, debt: 0.2, popGrowth: -0.2 }
     ]},
-    { title: "Offshore Oil Rig Blowout & Spill", desc: "A deepwater drilling rig has ruptured, spewing crude oil toward fragile coastal wetlands.", options: [
-        { label: "Mobilize Coast Guard & Mandate Full Cleanup", effectText: "+5% App, -2 Econ, +8 Eco, +3 Health, -2% Cong, +$0.4T Debt", app: 5, econ: -2, eco: 8, health: 3, cong: -2, debt: 0.4, popGrowth: 0 },
-        { label: "Limit Liability & Keep Offshore Drilling Open", effectText: "-6% App, +3 Econ, -11 Eco, -4 Health, +3% Cong", app: -6, econ: 3, eco: -11, health: -4, cong: 3, debt: 0, popGrowth: 0 }
+    { title: "Ölplattform-Havarie & Küstenverschmutzung", desc: "Auf See ist eine Förderplattform beschädigt worden und Rohöl droht Küstenfeuchtgebiete zu erreichen.", options: [
+        { label: "Küstenwache mobilisieren & volle Aufräumpflicht anordnen", effectText: "+5% Zustimmung, -2 Wirtschaft, +8 Ökosystem, +3 Gesundheit, -2% Kongress, +$0,4 Bio. Schulden", app: 5, econ: -2, eco: 8, health: 3, cong: -2, debt: 0.4, popGrowth: 0 },
+        { label: "Haftung begrenzen & Förderung unverändert lassen", effectText: "-6% Zustimmung, +3 Wirtschaft, -11 Ökosystem, -4 Gesundheit, +3% Kongress", app: -6, econ: 3, eco: -11, health: -4, cong: 3, debt: 0, popGrowth: 0 }
     ]},
-    { title: "Great Lakes Toxic Algae & Water Crisis", desc: "Industrial and agricultural pollution has contaminated drinking water intakes for millions.", options: [
-        { label: "Declare Water Emergency & Enforce Polluter Fines", effectText: "+6% App, -1 Econ, +9 Eco, +6 Health, +$0.3T Debt", app: 6, econ: -1, eco: 9, health: 6, debt: 0.3, popGrowth: 0 },
-        { label: "Distribute Bottled Water & Delay New Rules", effectText: "-5% App, +1 Econ, -8 Eco, -6 Health", app: -5, econ: 1, eco: -8, health: -6, debt: 0.1, popGrowth: 0 }
+    { title: "Trinkwasserwarnung an den Großen Seen", desc: "Schadstoffe und Algenblüten beeinträchtigen die Wasserversorgung für Millionen Menschen.", options: [
+        { label: "Wassernotstand ausrufen & Verursacher belangen", effectText: "+6% Zustimmung, -1 Wirtschaft, +9 Ökosystem, +6 Gesundheit, +$0,3 Bio. Schulden", app: 6, econ: -1, eco: 9, health: 6, debt: 0.3, popGrowth: 0 },
+        { label: "Trinkwasser liefern & neue Regeln aufschieben", effectText: "-5% Zustimmung, +1 Wirtschaft, -8 Ökosystem, -6 Gesundheit", app: -5, econ: 1, eco: -8, health: -6, debt: 0.1, popGrowth: 0 }
     ]},
-    { title: "Major Regional Bank Failure", desc: "Financial markets are panicking over contagion across regional banks.", options: [
-        { label: "Guarantee All Depositor Accounts", effectText: "-3% App, +8 Econ, -3% Cong, +0.6% Infl, +$0.7T Debt", app: -3, econ: 8, cong: -3, infl: 0.6, debt: 0.7, popGrowth: 0 },
-        { label: "Let Markets Absorb the Losses", effectText: "+3% App, -11 Econ, +2% Cong, -0.4% Infl, $0T Debt", app: 3, econ: -11, cong: 2, infl: -0.4, debt: 0, popGrowth: 0 }
+    { title: "Schieflage einer großen Regionalbank", desc: "An den Finanzmärkten wächst die Sorge vor Kettenreaktionen im Bankensektor.", options: [
+        { label: "Alle Kundeneinlagen garantieren", effectText: "-3% Zustimmung, +8 Wirtschaft, -3% Kongress, +0,6% Inflation, +$0,7 Bio. Schulden", app: -3, econ: 8, cong: -3, infl: 0.6, debt: 0.7, popGrowth: 0 },
+        { label: "Märkte die Verluste selbst verarbeiten lassen", effectText: "+3% Zustimmung, -11 Wirtschaft, +2% Kongress, -0,4% Inflation, $0 Bio. Schulden", app: 3, econ: -11, cong: 2, infl: -0.4, debt: 0, popGrowth: 0 }
     ]},
-    { title: "Nationwide Tech & Power Grid Cyberattack", desc: "Foreign hackers have disrupted telecommunications and power grids.", options: [
-        { label: "Deploy Cyber Command & Emergency Subsidies", effectText: "+6% App, +3 Econ, +7 Sec, +4 Infra, +3% Cong, +$0.6T Debt", app: 6, econ: 3, sec: 7, infra: 4, cong: 3, debt: 0.6, popGrowth: 0 },
-        { label: "Impose Strict Sanctions & Travel Bans", effectText: "+2% App, -4 Econ, -4 Sec, -4 Infra, +1% Cong, +$0.1T Debt", app: 2, econ: -4, sec: -4, infra: -4, cong: 1, debt: 0.1, popGrowth: 0 }
+    { title: "Cyberangriff auf Kommunikations- & Stromnetze", desc: "Digitale Störungen treffen Teile der Energie- und Telekommunikationsinfrastruktur.", options: [
+        { label: "Cyber-Abwehr einsetzen & Notfallhilfen zahlen", effectText: "+6% Zustimmung, +3 Wirtschaft, +7 Sicherheit, +4 Infrastruktur, +3% Kongress, +$0,6 Bio. Schulden", app: 6, econ: 3, sec: 7, infra: 4, cong: 3, debt: 0.6, popGrowth: 0 },
+        { label: "Strenge Sanktionen & Reisebeschränkungen verhängen", effectText: "+2% Zustimmung, -4 Wirtschaft, -4 Sicherheit, -4 Infrastruktur, +1% Kongress, +$0,1 Bio. Schulden", app: 2, econ: -4, sec: -4, infra: -4, cong: 1, debt: 0.1, popGrowth: 0 }
     ]},
-    { title: "Allied Air Defense Emergency", desc: "Your ally's air defense interceptors are running dangerously low during a winter offensive.", options: [
-        { label: "Air-Lift Emergency Patriot Batteries", effectText: "+12% Ally Front, +4 Sec, +2% App, -2% Cong, +$0.5T Debt", allyWar: 12, sec: 4, app: 2, cong: -2, debt: 0.5 },
-        { label: "Urge Diplomatic Ceasefire Talks Instead", effectText: "-10% Ally Front, -3 Sec, -2% App, +3% Cong", allyWar: -10, sec: -3, app: -2, cong: 3 }
+    { title: "Luftabwehr-Engpass eines Verbündeten", desc: "Ein verbündetes Land meldet knappe Luftabwehrreserven während einer Offensive.", options: [
+        { label: "Dringende Luftabwehr-Lieferung veranlassen", effectText: "+12% Alliierte Front, +4 Sicherheit, +2% Zustimmung, -2% Kongress, +$0,5 Bio. Schulden", allyWar: 12, sec: 4, app: 2, cong: -2, debt: 0.5 },
+        { label: "Auf diplomatische Waffenstillstandsgespräche drängen", effectText: "-10% Alliierte Front, -3 Sicherheit, -2% Zustimmung, +3% Kongress", allyWar: -10, sec: -3, app: -2, cong: 3 }
     ]},
-    { title: "Supreme Court Justice Retires", desc: "A seat opens on the highest court. Who will you nominate?", options: [
-        { label: "Nominate a Bold Ideological Judge", effectText: "+6% App, -8% Cong", app: 6, econ: 0, cong: -8, debt: 0, popGrowth: 0 },
-        { label: "Nominate a Consensus Moderate Judge", effectText: "-2% App, +7% Cong", app: -2, econ: 0, cong: 7, debt: 0, popGrowth: 0 }
+    { title: "Richteramt am Obersten Gerichtshof wird frei", desc: "Ein Sitz am höchsten Gericht ist neu zu besetzen. Wen nominierst du?", options: [
+        { label: "Profilierte Persönlichkeit mit klarer Linie nominieren", effectText: "+6% Zustimmung, -8% Kongress", app: 6, econ: 0, cong: -8, debt: 0, popGrowth: 0 },
+        { label: "Kompromisskandidaten für breite Mehrheit vorschlagen", effectText: "-2% Zustimmung, +7% Kongress", app: -2, econ: 0, cong: 7, debt: 0, popGrowth: 0 }
     ]},
-    { title: "Federal Government Shutdown Looms", desc: "Congress is deadlocked on the federal spending bill at midnight.", options: [
-        { label: "Concede to Opposition Spending Cuts", effectText: "-4% App, -1 Econ, -3 Infra, -3 Eco, +6% Cong, -$0.4T Debt", app: -4, econ: -1, infra: -3, eco: -3, cong: 6, debt: -0.4, popGrowth: 0 },
-        { label: "Hold Firm & Veto Stopgap Bills", effectText: "+3% App, -5 Econ, -3 Sec, -6% Cong", app: 3, econ: -5, sec: -3, cong: -6, debt: 0, popGrowth: 0 }
+    { title: "Haushaltssperre (Shutdown) droht um Mitternacht", desc: "Im Kongress gibt es keine Einigung über den Übergangshaushalt.", options: [
+        { label: "Ausgabenkürzungen der Opposition akzeptieren", effectText: "-4% Zustimmung, -1 Wirtschaft, -3 Infrastruktur, -3 Ökosystem, +6% Kongress, -$0,4 Bio. Schulden", app: -4, econ: -1, infra: -3, eco: -3, cong: 6, debt: -0.4, popGrowth: 0 },
+        { label: "Hart bleiben & Zwischenlösungen per Veto ablehnen", effectText: "+3% Zustimmung, -5 Wirtschaft, -3 Sicherheit, -6% Kongress", app: 3, econ: -5, sec: -3, cong: -6, debt: 0, popGrowth: 0 }
     ]}
 ];
 
-let states = [], week = 1, budget = 150, debateUsed = false;
-const maxWeeks = 6, costPerCampaign = 25;
+let states = [], selectedStateIdx = 0, week = 1, budget = 150, debateUsed = false;
+const maxWeeks = 6, costPerCampaign = 25, costPerBlitz = 40;
 let presYear = 1, termNumber = 1, usPop = 335.0, approval = 52, economy = 60, congress = 55, debt = 34.0;
 let security = 65, health = 65, infra = 60, ecosystem = 60, inflation = 3.0;
 let allyWar = 50;
@@ -1182,819 +1382,12 @@ function el(tag, text, className) {
 }
 
 function getPeopleHappiness() {
-    // Weighted blend of Approval, Economy, Health, Ecosystem, Infrastructure, minus high inflation penalty
     const inflationPenalty = Math.max(0, (inflation - 3.0) * 3.5);
     const raw = (approval * 0.30) + (economy * 0.25) + (health * 0.18) + (ecosystem * 0.14) + (infra * 0.13) - inflationPenalty;
     return Math.max(0, Math.min(100, Math.round(raw)));
 }
 
 function getHappinessMood(score) {
-    if (score >= 78) return { emoji: "🥳", label: "Begeistert & Optimistisch", desc: "Die Bürger feiern den wirtschaftlichen Aufschwung, saubere Umwelt und hohe Lebensqualität." };
+    if (score >= 78) return { emoji: "🥳", label: "Begeistert & Optimistisch", desc: "Die Bevölkerung feiert wirtschaftlichen Aufschwung, saubere Umwelt und hohe Lebensqualität." };
     if (score >= 62) return { emoji: "😊", label: "Glücklich & Zufrieden", desc: "Die Mehrheit der Bevölkerung blickt zuversichtlich in die Zukunft." };
-    if (score >= 46) return { emoji: "😐", label: "Gemischt / Abwartend", desc: "Teile der Bevölkerung spüren wirtschaftlichen oder gesellschaftlichen Druck." };
-    if (score >= 30) return { emoji: "😟", label: "Unzufrieden & Besorgt", desc: "Steigende Lebenshaltungskosten oder vernachlässigte Infrastruktur drücken die Stimmung." };
-    return { emoji: "😡", label: "Wütend & Verzweifelt", desc: "Massiver Unmut im ganzen Land – Proteste und Vertrauensverlust drohen!" };
-}
-
-function getBarColor(val) {
-    if (val >= 65) return "#16a34a";
-    if (val >= 40) return "#eab308";
-    return "#dc2626";
-}
-
-function openModal(id) {
-    document.getElementById(id).classList.add("open");
-}
-
-function closeModal(id) {
-    if (id === "phone-modal" && activeCrisisIdx !== null) {
-        return;
-    }
-    document.getElementById(id).classList.remove("open");
-}
-
-function closeModalOnBackdrop(event, id) {
-    if (event.target.id === id) {
-        closeModal(id);
-    }
-}
-
-function resetGame() {
-    document.body.classList.remove("oval-office-mode");
-    states = JSON.parse(JSON.stringify(INITIAL_STATES));
-    week = 1; budget = 150; debateUsed = false; termNumber = 1; presYear = 1;
-    usPop = 335.0; approval = 52; economy = 60; congress = 55; debt = 34.0;
-    security = 65; health = 65; infra = 60; ecosystem = 60; inflation = 3.0;
-    allyWar = 50;
-    activeWarPrograms = { financial: false, weapons: false, intel: false, humanitarian: false };
-    execActionUsedThisYear = false;
-    yearDecisionCount = 0;
-    currentYearDecisions = [];
-    activeCrisisIdx = null;
-    pendingCrisisAfterDecision = false;
-    rippleQueue = [];
-    setupCampaignUI("Phase 1: US Presidential Campaign", "Win 203+ Electoral Votes across 16 key states. Larger populations cost more ad spend to shift!");
-    document.getElementById("log-list").innerHTML = "";
-    document.getElementById("log-list-oval").innerHTML = "";
-    renderCampaign();
-}
-
-function setupCampaignUI(title, subtitle) {
-    document.body.classList.remove("oval-office-mode");
-    document.getElementById("game-title").textContent = title;
-    document.getElementById("game-subtitle").textContent = subtitle;
-    document.getElementById("camp-term").textContent = termNumber === 1 ? "1st" : "2nd";
-    document.getElementById("campaign-stats").style.display = "flex";
-    document.getElementById("presidency-stats").style.display = "none";
-    document.getElementById("mini-chart-strip").style.display = "none";
-    document.getElementById("state-grid").style.display = "grid";
-    document.getElementById("oval-office-scene").style.display = "none";
-    document.getElementById("campaign-log").style.display = "block";
-    document.getElementById("results").style.display = "none";
-    document.getElementById("systemic-warning").style.display = "none";
-    document.getElementById("fundraise-btn").style.display = "inline-block";
-    document.getElementById("debate-btn").style.display = "inline-block";
-    document.getElementById("debate-btn").disabled = false;
-    document.getElementById("enter-office-btn").style.display = "none";
-    document.getElementById("reelection-btn").style.display = "none";
-    document.getElementById("reset-btn").style.display = "none";
-}
-
-function addLog(text) {
-    document.getElementById("log-list").prepend(el("li", text));
-    document.getElementById("log-list-oval").prepend(el("li", text));
-}
-
-function renderCampaign() {
-    document.getElementById("week").textContent = Math.min(week, maxWeeks);
-    document.getElementById("budget").textContent = budget;
-    let projEv = 0;
-    const grid = document.getElementById("state-grid");
-    grid.innerHTML = "";
-    states.forEach((s, index) => {
-        if (s.lean >= 0) projEv += s.ev;
-        let status = "Toss-up", cardClass = "card";
-        if (s.lean > 0.04) { status = "Leans You"; cardClass += " blue"; }
-        else if (s.lean < -0.04) { status = "Leans Opponent"; cardClass += " red"; }
-        const card = el("div", undefined, cardClass);
-        card.appendChild(el("h3", s.name));
-        card.appendChild(el("p", "Population: " + s.pop + "M | EVs: " + s.ev));
-        card.appendChild(el("p", "Status: " + status + " (" + (s.lean * 100).toFixed(1) + "%)"));
-        const btn = el("button", "Campaign ($" + costPerCampaign + "M)");
-        btn.disabled = (budget < costPerCampaign || week > maxWeeks);
-        btn.onclick = () => campaignState(index);
-        card.appendChild(btn);
-        grid.appendChild(card);
-    });
-    document.getElementById("proj-ev").textContent = projEv;
-}
-
-function campaignState(stateIndex) {
-    if (week > maxWeeks || budget < costPerCampaign) return;
-    budget -= costPerCampaign;
-    const s = states[stateIndex];
-    const boost = (Math.random() * 0.06 + 0.04) * (14.0 / s.pop);
-    s.lean += boost;
-    addLog("Week " + week + ": Spent $" + costPerCampaign + "M in " + s.name + ". Polling shifted +" + (boost * 100).toFixed(1) + "%.");
-    advanceCampaignWeek();
-}
-
-function fundraise() {
-    if (week > maxWeeks) return;
-    budget += 35;
-    addLog("Week " + week + ": Hosted national fundraising gala (+$35M).");
-    advanceCampaignWeek();
-}
-
-function holdDebate() {
-    if (week > maxWeeks || debateUsed) return;
-    debateUsed = true;
-    document.getElementById("debate-btn").disabled = true;
-    const swing = (Math.random() * 0.10) - 0.04;
-    states.forEach(s => s.lean += swing);
-    addLog("Week " + week + ": National debate swing: " + (swing >= 0 ? "+" : "") + (swing * 100).toFixed(1) + "% across all states.");
-    advanceCampaignWeek();
-}
-
-function advanceCampaignWeek() {
-    week++;
-    renderCampaign();
-    if (week > maxWeeks) endElection();
-}
-
-function endElection() {
-    document.getElementById("fundraise-btn").style.display = "none";
-    document.getElementById("debate-btn").style.display = "none";
-    let playerEV = 0, oppEV = 0, playerPop = 0, oppPop = 0;
-    const ul = el("ul");
-    states.forEach(s => {
-        const finalMargin = s.lean + (Math.random() * 0.06 - 0.03);
-        const turnout = s.pop * 0.62;
-        const playerShare = Math.max(0, Math.min(1, 0.5 + (finalMargin / 2)));
-        const pVotes = turnout * playerShare, oVotes = turnout * (1 - playerShare);
-        playerPop += pVotes; oppPop += oVotes;
-        if (pVotes > oVotes) {
-            playerEV += s.ev;
-            ul.appendChild(el("li", s.name + ": You won (" + pVotes.toFixed(2) + "M vs " + oVotes.toFixed(2) + "M) -> +" + s.ev + " EVs"));
-        } else {
-            oppEV += s.ev;
-            ul.appendChild(el("li", s.name + ": Opponent won (" + oVotes.toFixed(2) + "M vs " + pVotes.toFixed(2) + "M) -> +" + s.ev + " EVs"));
-        }
-    });
-    const won = playerEV >= 203;
-    const resultsDiv = document.getElementById("results");
-    resultsDiv.innerHTML = "";
-    resultsDiv.style.display = "block";
-    resultsDiv.appendChild(el("h2", termNumber === 1 ? "Election Night Results" : "Re-Election Night Results"));
-    resultsDiv.appendChild(el("p", won ? "YOU WIN THE PRESIDENCY!" : "OPPONENT WINS THE PRESIDENCY!", won ? "win" : "loss"));
-    resultsDiv.appendChild(el("p", "Electoral Votes: You " + playerEV + " - " + oppEV + " Opponent (203 needed)"));
-    resultsDiv.appendChild(el("p", "Popular Vote: You " + playerPop.toFixed(2) + "M - " + oppPop.toFixed(2) + "M Opponent"));
-    resultsDiv.appendChild(ul);
-    if (won) {
-        const popShare = Math.round((playerPop / (playerPop + oppPop)) * 100);
-        approval = Math.max(46, Math.min(68, popShare));
-        congress = Math.max(45, Math.min(65, popShare + 2));
-        document.getElementById("enter-office-btn").style.display = "inline-block";
-    } else {
-        document.getElementById("reset-btn").style.display = "inline-block";
-    }
-}
-
-function buildYearDecisions(year) {
-    const majorEvent = PRESIDENTIAL_EVENTS[year - 1];
-    const shuffledGov = [...YEARLY_GOVERNANCE_POOL].sort(() => Math.random() - 0.5);
-    const shuffledEco = [...ECOSYSTEM_EVENTS].sort(() => Math.random() - 0.5);
-    const list = [];
-    let govIdx = 0;
-    let ecoIdx = 0;
-
-    for (let i = 0; i < DECISIONS_PER_YEAR; i++) {
-        if (i === 0) {
-            list.push({
-                category: "major",
-                title: majorEvent.title,
-                desc: majorEvent.desc,
-                options: majorEvent.options
-            });
-        } else if (i % 4 === 0) {
-            const extraMajor = PRESIDENTIAL_EVENTS[(year - 1 + Math.floor(i / 4)) % PRESIDENTIAL_EVENTS.length];
-            list.push({
-                category: "major",
-                title: "Year " + year + " Major Agenda (#" + (i + 1) + "): " + extraMajor.title.replace(/^Year \d+( \(Term 2\))?:\s*/, ""),
-                desc: extraMajor.desc,
-                options: extraMajor.options
-            });
-        } else if (i % 3 === 0) {
-            const ecoEvent = shuffledEco[ecoIdx % shuffledEco.length];
-            ecoIdx++;
-            list.push({
-                category: "ecosystem",
-                title: "Year " + year + " Ecosystem (#" + (i + 1) + "): " + ecoEvent.title,
-                desc: ecoEvent.desc,
-                options: ecoEvent.options
-            });
-        } else {
-            const gov = shuffledGov[govIdx % shuffledGov.length];
-            govIdx++;
-            list.push({
-                category: "governance",
-                title: "Year " + year + " Governance (#" + (i + 1) + "): " + gov.title,
-                desc: gov.desc,
-                options: gov.options
-            });
-        }
-    }
-    return list;
-}
-
-function startPresidency() {
-    document.body.classList.add("oval-office-mode");
-    presYear = termNumber === 1 ? 1 : 5;
-    prepareYear(presYear);
-    document.getElementById("game-title").textContent = "The Oval Office (Term " + termNumber + ")";
-    document.getElementById("game-subtitle").textContent = "Klicke auf die Gegenstände auf dem Resolute Desk, um dein Land zu regieren.";
-    document.getElementById("campaign-stats").style.display = "none";
-    document.getElementById("presidency-stats").style.display = "flex";
-    document.getElementById("mini-chart-strip").style.display = "flex";
-    document.getElementById("state-grid").style.display = "none";
-    document.getElementById("campaign-log").style.display = "none";
-    document.getElementById("results").style.display = "none";
-    document.getElementById("enter-office-btn").style.display = "none";
-    document.getElementById("oval-office-scene").style.display = "block";
-    addLog("Inauguration Day (Term " + termNumber + "): Entered the Oval Office with " + approval + "% approval, " + getPeopleHappiness() + "% Volksglück & " + ecosystem + "/100 Ecosystem.");
-    updateDeskVisualState();
-    renderPresidency();
-}
-
-function prepareYear(year) {
-    execActionUsedThisYear = false;
-    yearDecisionCount = 0;
-    activeCrisisIdx = null;
-    pendingCrisisAfterDecision = false;
-    currentYearDecisions = buildYearDecisions(year);
-}
-
-function renderBarCharts() {
-    const happiness = getPeopleHappiness();
-    const mood = getHappinessMood(happiness);
-
-    // 1. Update Mini Strip below stats bar
-    document.getElementById("mini-happy-emoji").textContent = mood.emoji;
-    document.getElementById("mini-happy-title").textContent = "Volksglück: " + happiness + "% (" + mood.label.split(" ")[0] + ")";
-
-    const miniMetrics = [
-        { label: "😊 Volksglück", val: happiness },
-        { label: "👍 Zustimmung", val: approval },
-        { label: "💼 Wirtschaft", val: economy },
-        { label: "🏥 Gesundheit", val: health },
-        { label: "🌿 Ökosystem", val: ecosystem },
-        { label: "🛡️ Sicherheit", val: security }
-    ];
-
-    const miniWrap = document.getElementById("mini-bars-container");
-    miniWrap.innerHTML = "";
-    miniMetrics.forEach(m => {
-        const item = el("div", undefined, "mini-bar-item");
-        const top = el("div", undefined, "mini-bar-top");
-        top.appendChild(el("span", m.label));
-        top.appendChild(el("span", m.val + "%"));
-        const track = el("div", undefined, "mini-bar-track");
-        const fill = el("div", undefined, "mini-bar-fill");
-        fill.style.width = m.val + "%";
-        fill.style.backgroundColor = getBarColor(m.val);
-        track.appendChild(fill);
-        item.appendChild(top);
-        item.appendChild(track);
-        miniWrap.appendChild(item);
-    });
-
-    // 2. Update Full Bar Chart Modal
-    document.getElementById("modal-happy-emoji").textContent = mood.emoji;
-    document.getElementById("modal-happy-headline").textContent = "Stimmung im Land: " + mood.label;
-    document.getElementById("modal-happy-desc").textContent = mood.desc;
-    document.getElementById("modal-happy-score").textContent = happiness + "%";
-
-    const fullMetrics = [
-        { label: "😊 Volksglück (Gesamt)", val: happiness },
-        { label: "👍 Öffentliche Zustimmung", val: approval },
-        { label: "💼 Wirtschaftskraft (GDP)", val: economy },
-        { label: "🏥 Öffentliche Gesundheit", val: health },
-        { label: "🌿 Ökosystem & Umwelt", val: ecosystem },
-        { label: "🏗️ Infrastruktur", val: infra },
-        { label: "🛡️ Nationale Sicherheit", val: security },
-        { label: "🏛️ Kongress-Rückhalt", val: congress },
-        { label: "⚔️ Alliierte Kriegsfront", val: allyWar }
-    ];
-
-    const chartDiv = document.getElementById("full-bar-chart");
-    chartDiv.innerHTML = "";
-    fullMetrics.forEach(m => {
-        const row = el("div", undefined, "bar-row");
-        row.appendChild(el("div", m.label, "bar-label"));
-        const track = el("div", undefined, "bar-track");
-        const fill = el("div", undefined, "bar-fill");
-        fill.style.width = m.val + "%";
-        fill.style.backgroundColor = getBarColor(m.val);
-        track.appendChild(fill);
-        row.appendChild(track);
-        row.appendChild(el("div", m.val + "%", "bar-value"));
-        chartDiv.appendChild(row);
-    });
-
-    const macroDiv = document.getElementById("macro-summary-grid");
-    macroDiv.innerHTML = "";
-    const macros = [
-        { title: "Inflation", value: inflation.toFixed(1) + "%" },
-        { title: "Staatsverschuldung", value: "$" + debt.toFixed(1) + " Billionen" },
-        { title: "US-Bevölkerung", value: usPop.toFixed(1) + " Millionen" },
-        { title: "Amtsjahr & Fortschritt", value: "Jahr " + presYear + " (" + Math.min(yearDecisionCount + 1, DECISIONS_PER_YEAR) + "/20)" }
-    ];
-    macros.forEach(item => {
-        const box = el("div", undefined, "macro-box");
-        box.appendChild(el("span", item.title));
-        box.appendChild(el("strong", item.value));
-        macroDiv.appendChild(box);
-    });
-}
-
-function updateDeskVisualState() {
-    const papersHotspot = document.getElementById("hotspot-papers");
-    const phoneHotspot = document.getElementById("hotspot-phone");
-    const papersBadge = document.getElementById("papers-badge");
-    const phoneBadge = document.getElementById("phone-badge");
-    const statsBadge = document.getElementById("stats-badge");
-    const hintText = document.getElementById("desk-hint-text");
-
-    const happiness = getPeopleHappiness();
-    statsBadge.textContent = happiness + "%";
-    statsBadge.style.background = getBarColor(happiness);
-
-    papersBadge.textContent = Math.min(yearDecisionCount + 1, DECISIONS_PER_YEAR) + "/" + DECISIONS_PER_YEAR;
-    document.getElementById("modal-ally-war").textContent = allyWar + "%";
-
-    if (activeCrisisIdx !== null) {
-        phoneHotspot.classList.add("phone-ringing");
-        papersHotspot.classList.remove("papers-ready");
-        phoneBadge.style.background = "#dc2626";
-        phoneBadge.textContent = "🚨 KLINGELT!";
-        hintText.textContent = "🚨 DAS ROTE TELEFON KLINGELT! Klicke auf das Telefon, um die Krise zu lösen!";
-    } else {
-        phoneHotspot.classList.remove("phone-ringing");
-        papersHotspot.classList.add("papers-ready");
-        const activeCount = Object.values(activeWarPrograms).filter(Boolean).length;
-        phoneBadge.style.background = activeCount > 0 ? "#16a34a" : "#2563eb";
-        phoneBadge.textContent = activeCount > 0 ? activeCount + " AKTIV" : "HOTLINE";
-        hintText.textContent = "Klicke auf 📊 Volksglück (Balkendiagramm), 📄 Papierstapel (" + (yearDecisionCount + 1) + "/20) oder ☎️ Telefon";
-    }
-}
-
-function openStatsModal() {
-    renderBarCharts();
-    openModal("stats-modal");
-}
-
-function openDecisionsModal() {
-    if (activeCrisisIdx !== null) {
-        openPhoneModal();
-        return;
-    }
-    renderPresidency();
-    openModal("decisions-modal");
-}
-
-function openPhoneModal() {
-    renderWarSupportPanel();
-    const crisisSection = document.getElementById("crisis-section");
-    const closeBtn = document.getElementById("close-phone-btn");
-    const box = document.getElementById("phone-modal-box");
-
-    if (activeCrisisIdx !== null) {
-        crisisSection.style.display = "block";
-        closeBtn.style.display = "none";
-        box.classList.remove("phone-border");
-        box.classList.add("crisis-border");
-    } else {
-        crisisSection.style.display = "none";
-        closeBtn.style.display = "inline-block";
-        box.classList.remove("crisis-border");
-        box.classList.add("phone-border");
-    }
-    openModal("phone-modal");
-}
-
-function openExecModal() {
-    setExecButtonsDisabled(execActionUsedThisYear);
-    openModal("exec-modal");
-}
-
-function openLogModal() {
-    openModal("log-modal");
-}
-
-function toggleWarProgram(id) {
-    activeWarPrograms[id] = !activeWarPrograms[id];
-    const prog = WAR_SUPPORT_PROGRAMS.find(p => p.id === id);
-    addLog("WAR POLICY UPDATE: " + (activeWarPrograms[id] ? "Activated" : "Paused") + " '" + prog.name + "'.");
-    renderWarSupportPanel();
-    updateDeskVisualState();
-}
-
-function renderWarSupportPanel() {
-    document.getElementById("modal-ally-war").textContent = allyWar + "%";
-    const grid = document.getElementById("war-support-grid");
-    grid.innerHTML = "";
-    WAR_SUPPORT_PROGRAMS.forEach(prog => {
-        const isOn = activeWarPrograms[prog.id];
-        const card = el("div", undefined, "war-toggle-card" + (isOn ? " active" : ""));
-        card.appendChild(el("strong", prog.name + (isOn ? " [AKTIV]" : "")));
-        card.appendChild(el("span", prog.desc));
-        const btn = el("button", isOn ? "Hilfe pausieren" : "Passive Hilfe aktivieren");
-        btn.style.background = isOn ? "#dc2626" : "#2563eb";
-        btn.onclick = () => toggleWarProgram(prog.id);
-        card.appendChild(btn);
-        grid.appendChild(card);
-    });
-}
-
-function applyPassiveWarEffects() {
-    let frontDelta = -2;
-    let activeNames = [];
-
-    WAR_SUPPORT_PROGRAMS.forEach(prog => {
-        if (activeWarPrograms[prog.id]) {
-            activeNames.push(prog.name);
-            applyEffects(prog.effects);
-            frontDelta = 0;
-        }
-    });
-
-    if (frontDelta !== 0) {
-        allyWar = Math.max(0, Math.min(100, allyWar + frontDelta));
-    }
-
-    if (allyWar <= 15 && (yearDecisionCount + 1) % 3 === 0) {
-        applyEffects({ app: -2, sec: -3 });
-        addLog("ALLY FRONT COLLAPSING (" + allyWar + "%): Deteriorating warfront weakens global security (-2% Approval, -3 Security).");
-    } else if (allyWar >= 85 && activeNames.length > 0 && (yearDecisionCount + 1) % 4 === 0) {
-        applyEffects({ app: 2, sec: 2 });
-        addLog("ALLY COUNTEROFFENSIVE (" + allyWar + "%): Passive support programs help our ally push back (+2% Approval, +2 Security).");
-    }
-}
-
-function updatePresStatsBar() {
-    const happiness = getPeopleHappiness();
-    document.getElementById("pres-year").textContent = presYear;
-    document.getElementById("decision-num").textContent = Math.min(yearDecisionCount + 1, DECISIONS_PER_YEAR);
-    document.getElementById("happiness-top").textContent = happiness;
-    document.getElementById("us-pop").textContent = usPop.toFixed(1);
-    document.getElementById("approval").textContent = approval;
-    document.getElementById("economy").textContent = economy;
-    document.getElementById("inflation").textContent = inflation.toFixed(1);
-    document.getElementById("congress").textContent = congress;
-    document.getElementById("security").textContent = security;
-    document.getElementById("health").textContent = health;
-    document.getElementById("infra").textContent = infra;
-    document.getElementById("ecosystem").textContent = ecosystem;
-    document.getElementById("ally-war").textContent = allyWar;
-    document.getElementById("debt").textContent = debt.toFixed(1);
-    updateSystemicWarnings();
-    updateDeskVisualState();
-    renderBarCharts();
-}
-
-function updateSystemicWarnings() {
-    const warnings = [];
-    if (getPeopleHappiness() < 38) warnings.push("Geringes Volksglück (" + getPeopleHappiness() + "%) — die Bevölkerung ist unzufrieden!");
-    if (inflation > 6.0) warnings.push("High Inflation (" + inflation.toFixed(1) + "%) is eroding Approval & Economy!");
-    if (ecosystem < 35) warnings.push("Ecosystem Collapse (" + ecosystem + "/100) is harming Public Health & Agriculture!");
-    if (allyWar < 30) warnings.push("Allied Warfront Critical (" + allyWar + "%) — klicke auf das Telefon!");
-    if (security < 35) warnings.push("Low National Security (" + security + "/100) risks intelligence leaks!");
-    if (health < 35) warnings.push("Low Public Health (" + health + "/100) is hurting workforce growth!");
-    if (infra < 35) warnings.push("Crumbling Infrastructure (" + infra + "/100) is dragging down GDP!");
-    if (congress < 35) warnings.push("Hostile Congress (" + congress + "%) may block major bills!");
-
-    const banner = document.getElementById("systemic-warning");
-    if (warnings.length > 0) {
-        banner.style.display = "block";
-        banner.textContent = "ACTIVE CONSEQUENCES: " + warnings.join(" | ");
-    } else {
-        banner.style.display = "none";
-    }
-}
-
-function setExecButtonsDisabled(disabled) {
-    document.getElementById("exec-eo-btn").disabled = disabled;
-    document.getElementById("exec-speech-btn").disabled = disabled;
-    document.getElementById("exec-summit-btn").disabled = disabled;
-    document.getElementById("exec-eco-btn").disabled = disabled;
-}
-
-function useExecutiveAction(type) {
-    if (execActionUsedThisYear) return;
-    execActionUsedThisYear = true;
-    setExecButtonsDisabled(true);
-
-    if (type === "eo") {
-        applyEffects({ app: 4, econ: 2, cong: -4, infl: 0.4, debt: 0.4 });
-        addLog("Year " + presYear + " Executive Order: Signed unilateral directive (+4% App, +2 Econ, -4% Cong, +0.4% Infl, +$0.4T Debt).");
-    } else if (type === "speech") {
-        applyEffects({ app: 6, econ: -1, cong: 2 });
-        addLog("Year " + presYear + " Primetime Address: Rallied the nation (+6% App, -1 Econ, +2% Cong).");
-    } else if (type === "summit") {
-        applyEffects({ app: -2, econ: 5, sec: 4, allyWar: 4, debt: 0.2 });
-        addLog("Year " + presYear + " Foreign Summit: Signed global trade & defense pact (+5 Econ, +4 Sec, +4% Ally Front, -2% App, +$0.2T Debt).");
-    } else if (type === "eco") {
-        applyEffects({ eco: 6, health: 2, econ: -2 });
-        addLog("Year " + presYear + " Conservation Proclamation: Designated federal habitat corridors (+6 Ecosystem, +2 Health, -2 Economy).");
-    }
-
-    closeModal("exec-modal");
-
-    if (approval <= 20) {
-        endPresidency("IMPEACHED & REMOVED: Your public approval collapsed below 20%.", false);
-    }
-}
-
-function renderPresidency() {
-    updatePresStatsBar();
-    setExecButtonsDisabled(execActionUsedThisYear);
-    const currentEvent = currentYearDecisions[yearDecisionCount];
-    document.getElementById("decision-badge").textContent = "Jahr " + presYear + " — Entscheidung " + (yearDecisionCount + 1) + " von " + DECISIONS_PER_YEAR;
-
-    const catBadge = document.getElementById("category-badge");
-    if (currentEvent.category === "ecosystem") {
-        catBadge.style.display = "inline-block";
-        catBadge.textContent = "Ecosystem & Environment";
-    } else {
-        catBadge.style.display = "none";
-    }
-
-    document.getElementById("event-title").textContent = currentEvent.title;
-    document.getElementById("event-desc").textContent = currentEvent.desc;
-    const choicesDiv = document.getElementById("policy-choices");
-    choicesDiv.innerHTML = "";
-    currentEvent.options.forEach((opt, idx) => {
-        let cardClass = "card gov";
-        let btnText = "Entscheidung unterzeichnen";
-        let btnColor = "#0284c7";
-
-        if (currentEvent.category === "major") {
-            cardClass = "card gold";
-            btnText = "Gesetz unterzeichnen";
-            btnColor = "#0f172a";
-        } else if (currentEvent.category === "ecosystem") {
-            cardClass = "card eco";
-            btnText = "Umweltpolitik erlassen";
-            btnColor = "#16a34a";
-        }
-
-        const card = el("div", undefined, cardClass);
-        card.appendChild(el("h3", opt.label));
-        card.appendChild(el("p", opt.effectText));
-        if (opt.rippleLabel) {
-            card.appendChild(el("div", opt.rippleLabel, opt.ripplePositive ? "ripple-tag positive" : "ripple-tag"));
-        }
-        const btn = el("button", btnText);
-        btn.style.background = btnColor;
-        btn.onclick = () => makeDecision(idx);
-        card.appendChild(btn);
-        choicesDiv.appendChild(card);
-    });
-}
-
-function processDelayedAndSystemicConsequences() {
-    const dueRipples = rippleQueue.filter(r => r.turnsLeft <= 1);
-    rippleQueue = rippleQueue
-        .map(r => ({ ...r, turnsLeft: r.turnsLeft - 1 }))
-        .filter(r => r.turnsLeft > 0);
-
-    dueRipples.forEach(r => {
-        applyEffects(r.effects);
-        addLog(r.msg);
-    });
-
-    if ((yearDecisionCount + 1) % 3 === 0) {
-        if (inflation > 6.0) {
-            applyEffects({ app: -2, econ: -2 });
-            addLog("INFLATION DRAG: High prices (" + inflation.toFixed(1) + "%) hurt households (-2% Approval, -2 Economy).");
-        }
-        if (ecosystem < 35) {
-            applyEffects({ health: -2, econ: -2, app: -1 });
-            addLog("ECOSYSTEM DEGRADATION: Polluted watersheds & soil loss hurt farming and health (-2 Health, -2 Economy, -1% Approval).");
-        }
-        if (security < 35) {
-            applyEffects({ app: -2, cong: -2 });
-            addLog("SECURITY BREACH: Weakened defense/intel posture sparks scandal (-2% Approval, -2% Congress).");
-        }
-        if (health < 35) {
-            applyEffects({ econ: -2, popGrowth: -0.2 });
-            addLog("HEALTH STRAIN: Rising illness rates reduce workforce productivity (-2 Economy, -0.2M Pop).");
-        }
-        if (infra < 35) {
-            applyEffects({ econ: -2, infl: 0.2 });
-            addLog("INFRASTRUCTURE BOTTLENECK: Aging roads & grid slow freight (-2 Economy, +0.2% Inflation).");
-        }
-    }
-}
-
-function makeDecision(optionIndex) {
-    const currentEvent = currentYearDecisions[yearDecisionCount];
-    const choice = currentEvent.options[optionIndex];
-
-    if (congress < 35 && currentEvent.category === "major" && Math.random() < 0.45) {
-        applyEffects({ app: -4, econ: -1, cong: 2, popGrowth: 0.2 });
-        addLog("Year " + presYear + " (Dec " + (yearDecisionCount + 1) + "/20) GRIDLOCK: Congress blocked '" + choice.label + "'! (-4% Approval, -1 Economy).");
-    } else {
-        applyEffects(choice);
-        addLog("Year " + presYear + " (Dec " + (yearDecisionCount + 1) + "/20): Enacted '" + choice.label + "'. Volksglück: " + getPeopleHappiness() + "% | App: " + approval + "% | Econ: " + economy + ".");
-        if (choice.delayed) {
-            rippleQueue.push({
-                turnsLeft: choice.delayed.delay,
-                msg: choice.delayed.msg,
-                effects: choice.delayed.effects
-            });
-        }
-    }
-
-    applyPassiveWarEffects();
-    processDelayedAndSystemicConsequences();
-
-    closeModal("decisions-modal");
-
-    if (approval <= 20) {
-        endPresidency("IMPEACHED & REMOVED: Your public approval collapsed below 20%.", false);
-        return;
-    }
-    if (economy <= 15) {
-        endPresidency("ECONOMIC DEPRESSION: National GDP collapsed below 15/100, ending your presidency in disgrace.", false);
-        return;
-    }
-
-    yearDecisionCount++;
-
-    if (yearDecisionCount < DECISIONS_PER_YEAR) {
-        if (Math.random() < 0.18) {
-            pendingCrisisAfterDecision = false;
-            triggerCrisis();
-        } else {
-            updatePresStatsBar();
-        }
-    } else {
-        if (presYear === 2 || presYear === 6) {
-            const midtermShift = Math.round((approval - 50) * 0.4);
-            congress = Math.max(15, Math.min(85, congress + midtermShift));
-            updatePresStatsBar();
-            addLog("Year " + presYear + " MIDTERM ELECTIONS: Your party " + (midtermShift >= 0 ? "gained +" : "lost ") + midtermShift + "% Congressional support (Now " + congress + "%).");
-        }
-
-        if (Math.random() < 0.45) {
-            pendingCrisisAfterDecision = true;
-            triggerCrisis();
-        } else {
-            advancePresidentialYear();
-        }
-    }
-}
-
-function triggerCrisis() {
-    const crisisIdx = Math.floor(Math.random() * CRISIS_EVENTS.length);
-    activeCrisisIdx = crisisIdx;
-    const crisis = CRISIS_EVENTS[crisisIdx];
-    document.getElementById("crisis-title").textContent = crisis.title;
-    document.getElementById("crisis-desc").textContent = crisis.desc;
-    const cDiv = document.getElementById("crisis-choices");
-    cDiv.innerHTML = "";
-    crisis.options.forEach((opt, optIdx) => {
-        const card = el("div", undefined, "card crisis");
-        card.appendChild(el("h3", opt.label));
-        card.appendChild(el("p", opt.effectText));
-        const btn = el("button", "Befehl ausführen");
-        btn.style.background = "#dc2626";
-        btn.onclick = () => resolveCrisis(crisisIdx, optIdx);
-        card.appendChild(btn);
-        cDiv.appendChild(card);
-    });
-    updateDeskVisualState();
-}
-
-function resolveCrisis(crisisIdx, optIdx) {
-    const choice = CRISIS_EVENTS[crisisIdx].options[optIdx];
-    activeCrisisIdx = null;
-    applyEffects(choice);
-    addLog("Crisis Response: '" + choice.label + "'. Volksglück: " + getPeopleHappiness() + "% | App: " + approval + "% | Econ: " + economy + "/100.");
-    closeModal("phone-modal");
-    updateDeskVisualState();
-
-    if (approval <= 20) {
-        endPresidency("IMPEACHED & REMOVED: Your crisis handling dropped approval below 20%.", false);
-        return;
-    }
-    if (economy <= 15) {
-        endPresidency("ECONOMIC DEPRESSION: Financial panic collapsed the economy below 15/100.", false);
-        return;
-    }
-    if (pendingCrisisAfterDecision) {
-        pendingCrisisAfterDecision = false;
-        advancePresidentialYear();
-    } else {
-        updatePresStatsBar();
-    }
-}
-
-function applyEffects(choice) {
-    approval = Math.max(0, Math.min(100, approval + (choice.app || 0)));
-    economy = Math.max(0, Math.min(100, economy + (choice.econ || 0)));
-    congress = Math.max(0, Math.min(100, congress + (choice.cong || 0)));
-    security = Math.max(0, Math.min(100, security + (choice.sec || 0)));
-    health = Math.max(0, Math.min(100, health + (choice.health || 0)));
-    infra = Math.max(0, Math.min(100, infra + (choice.infra || 0)));
-    ecosystem = Math.max(0, Math.min(100, ecosystem + (choice.eco || 0)));
-    allyWar = Math.max(0, Math.min(100, allyWar + (choice.allyWar || 0)));
-    inflation = Math.max(0.5, Math.min(20.0, +(inflation + (choice.infl || 0)).toFixed(1)));
-    debt = Math.max(0, +(debt + (choice.debt || 0)).toFixed(2));
-    usPop += (choice.popGrowth || 0);
-    updatePresStatsBar();
-}
-
-function advancePresidentialYear() {
-    presYear++;
-    if (termNumber === 1 && presYear > 4) {
-        promptReelection();
-    } else if (termNumber === 2 && presYear > 8) {
-        const happiness = getPeopleHappiness();
-        const success = approval >= 52 && economy >= 58 && inflation <= 5.5 && ecosystem >= 45 && happiness >= 55;
-        const summary = success
-            ? "MOUNT RUSHMORE LEGACY: You completed two full terms with happy citizens (" + happiness + "% Volksglück), thriving ecosystems, and a booming economy!"
-            : "TWO-TERM PRESIDENT: You completed 8 years in office (Volksglück: " + happiness + "%), leaving behind a complex national legacy.";
-        endPresidency(summary, success);
-    } else {
-        prepareYear(presYear);
-        updatePresStatsBar();
-    }
-}
-
-function promptReelection() {
-    document.getElementById("oval-office-scene").style.display = "none";
-    document.getElementById("mini-chart-strip").style.display = "none";
-    document.getElementById("campaign-log").style.display = "block";
-    document.getElementById("pres-year").textContent = "4 (Term 1 Complete)";
-    document.getElementById("decision-num").textContent = "20 / 20";
-    const resultsDiv = document.getElementById("results");
-    resultsDiv.innerHTML = "";
-    resultsDiv.style.display = "block";
-    resultsDiv.appendChild(el("h2", "End of First Term"));
-    resultsDiv.appendChild(el("p", "You have completed your first 4 years (80 decisions) in the Oval Office!"));
-    const ul = el("ul");
-    ul.appendChild(el("li", "Volksglück (People's Happiness): " + getPeopleHappiness() + "%"));
-    ul.appendChild(el("li", "Current US Population: " + usPop.toFixed(1) + " Million"));
-    ul.appendChild(el("li", "Current Approval Rating: " + approval + "% (Affects starting polls!)"));
-    ul.appendChild(el("li", "Economic Health Score: " + economy + " / 100 | Inflation: " + inflation.toFixed(1) + "%"));
-    ul.appendChild(el("li", "Security: " + security + "/100 | Health: " + health + "/100 | Infrastructure: " + infra + "/100 | Ecosystem: " + ecosystem + "/100"));
-    ul.appendChild(el("li", "Allied Warfront: " + allyWar + "% | Congressional Support: " + congress + "% | Debt: $" + debt.toFixed(1) + " Trillion"));
-    resultsDiv.appendChild(ul);
-    document.getElementById("reelection-btn").style.display = "inline-block";
-    document.getElementById("reset-btn").style.display = "inline-block";
-}
-
-function startReelection() {
-    termNumber = 2;
-    states = JSON.parse(JSON.stringify(INITIAL_STATES));
-    const incumbentShift = ((approval - 50) * 0.004) + ((economy - 60) * 0.002) - ((inflation - 3.0) * 0.006);
-    states.forEach(s => s.lean += incumbentShift);
-    week = 1; budget = 150; debateUsed = false;
-    setupCampaignUI("Re-Election Campaign (Term 2)", "Your approval, economy, and inflation record have shifted starting state polls!");
-    addLog("Launched Re-Election Campaign! Starting poll shift from Term 1 record: " + (incumbentShift * 100).toFixed(1) + "%.");
-    renderCampaign();
-}
-
-function endPresidency(headline, isSuccess) {
-    closeModal("stats-modal");
-    closeModal("decisions-modal");
-    closeModal("phone-modal");
-    closeModal("exec-modal");
-    closeModal("log-modal");
-    document.getElementById("oval-office-scene").style.display = "none";
-    document.getElementById("mini-chart-strip").style.display = "none";
-    document.getElementById("campaign-log").style.display = "block";
-    document.getElementById("pres-year").textContent = "Complete";
-    updatePresStatsBar();
-    const resultsDiv = document.getElementById("results");
-    resultsDiv.innerHTML = "";
-    resultsDiv.style.display = "block";
-    resultsDiv.appendChild(el("h2", "Final Presidential Legacy"));
-    resultsDiv.appendChild(el("p", headline, isSuccess ? "win" : "loss"));
-    const ul = el("ul");
-    ul.appendChild(el("li", "Finales Volksglück: " + getPeopleHappiness() + "%"));
-    ul.appendChild(el("li", "Final US Population: " + usPop.toFixed(1) + " Million"));
-    ul.appendChild(el("li", "Final Approval Rating: " + approval + "%"));
-    ul.appendChild(el("li", "Final Economic Health: " + economy + " / 100 | Final Inflation: " + inflation.toFixed(1) + "%"));
-    ul.appendChild(el("li", "Security: " + security + "/100 | Health: " + health + "/100 | Infrastructure: " + infra + "/100 | Ecosystem: " + ecosystem + "/100"));
-    ul.appendChild(el("li", "Allied Warfront: " + allyWar + "% | Congressional Support: " + congress + "% | Final Debt: $" + debt.toFixed(1) + " Trillion"));
-    resultsDiv.appendChild(ul);
-    document.getElementById("reset-btn").style.display = "inline-block";
-}
-
-resetGame();
-</script>
-</body>
-</html>
+    if (score
