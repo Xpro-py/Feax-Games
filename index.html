@@ -42,10 +42,54 @@
             color: white;
             padding: 11px 14px;
             border-radius: 8px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             font-weight: bold;
-            font-size: 0.86rem;
+            font-size: 0.85rem;
             box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+        /* Compact Live Happiness & Mini Bar Chart Strip in Presidency */
+        .mini-chart-strip {
+            display: none;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(250, 204, 21, 0.35);
+            border-radius: 10px;
+            padding: 10px 16px;
+            margin-bottom: 12px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .happiness-highlight {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 220px;
+        }
+        .happiness-emoji { font-size: 1.9rem; }
+        .happiness-info strong { display: block; font-size: 0.95rem; color: #fef08a; }
+        .happiness-info span { font-size: 0.8rem; color: #cbd5e1; }
+        .mini-bars-wrap {
+            flex: 1;
+            min-width: 280px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 8px;
+        }
+        .mini-bar-item { font-size: 0.74rem; color: #e2e8f0; }
+        .mini-bar-top { display: flex; justify-content: space-between; margin-bottom: 2px; font-weight: 600; }
+        .mini-bar-track {
+            width: 100%;
+            height: 8px;
+            background: #334155;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .mini-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.4s ease, background-color 0.4s ease;
         }
 
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-bottom: 20px; }
@@ -75,7 +119,7 @@
             display: none;
             position: relative;
             width: 100%;
-            height: 560px;
+            height: 540px;
             border-radius: 14px;
             overflow: hidden;
             border: 3px solid #78350f;
@@ -111,7 +155,7 @@
             border: 1px solid #facc15;
             padding: 4px 10px;
             border-radius: 999px;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: bold;
             white-space: nowrap;
             box-shadow: 0 3px 8px rgba(0,0,0,0.45);
@@ -123,7 +167,7 @@
             right: -6px;
             background: #dc2626;
             color: white;
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             font-weight: bold;
             padding: 2px 7px;
             border-radius: 999px;
@@ -151,11 +195,12 @@
             animation: pulseGlow 1.8s infinite;
         }
 
-        /* Desk Object Positions */
-        #hotspot-papers { left: 26%; bottom: 13%; width: 150px; }
-        #hotspot-exec   { left: 44%; bottom: 11%; width: 130px; }
+        /* Desk Object Positions (5 items nicely spread on Resolute Desk) */
+        #hotspot-stats  { left: 14%; bottom: 11%; width: 120px; }
+        #hotspot-papers { left: 28%; bottom: 13%; width: 145px; }
+        #hotspot-exec   { left: 45%; bottom: 11%; width: 125px; }
         #hotspot-phone  { left: 60%; bottom: 14%; width: 130px; }
-        #hotspot-log    { left: 74%; bottom: 10%; width: 115px; }
+        #hotspot-log    { left: 75%; bottom: 10%; width: 115px; }
 
         .desk-hint-bar {
             position: absolute;
@@ -191,7 +236,7 @@
             background: #ffffff;
             color: #1f2937;
             width: 100%;
-            max-width: 860px;
+            max-width: 880px;
             max-height: 88vh;
             overflow-y: auto;
             border-radius: 12px;
@@ -220,6 +265,83 @@
             font-size: 0.82rem;
         }
         .close-modal-btn:hover { background: #334155; }
+
+        /* FULL BAR CHART STYLES IN STATS MODAL */
+        .happiness-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: white;
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+        }
+        .happiness-banner-left { display: flex; align-items: center; gap: 14px; }
+        .happiness-big-emoji { font-size: 2.8rem; }
+        .happiness-banner h3 { margin: 0 0 4px 0; font-size: 1.2rem; color: #fde047; }
+        .happiness-banner p { margin: 0; font-size: 0.86rem; color: #e2e8f0; }
+        .happiness-score-pill {
+            background: rgba(255,255,255,0.14);
+            border: 2px solid #facc15;
+            padding: 10px 18px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .happiness-score-pill strong { display: block; font-size: 1.6rem; color: #fef08a; }
+        .happiness-score-pill span { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+
+        .bar-chart-container {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .bar-row {
+            display: grid;
+            grid-template-columns: 185px 1fr 68px;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .bar-row:last-child { margin-bottom: 0; }
+        .bar-label { font-weight: 700; font-size: 0.88rem; color: #1e293b; }
+        .bar-track {
+            width: 100%;
+            height: 20px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.12);
+        }
+        .bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.45s ease, background-color 0.45s ease;
+        }
+        .bar-value {
+            text-align: right;
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: #0f172a;
+        }
+
+        .macro-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 10px;
+        }
+        .macro-box {
+            background: #f1f5f9;
+            border-radius: 8px;
+            padding: 10px 12px;
+            border-left: 4px solid #334155;
+        }
+        .macro-box span { display: block; font-size: 0.78rem; color: #475569; }
+        .macro-box strong { font-size: 1.05rem; color: #0f172a; }
 
         .progress-note { display: inline-block; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: bold; margin-bottom: 8px; }
         .eco-badge { display: inline-block; background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: bold; margin-bottom: 8px; margin-left: 6px; }
@@ -255,6 +377,7 @@
 <div class="stats-bar" id="presidency-stats" style="display:none; background: #0f172a;">
     <div>Year: <span id="pres-year">1</span> / 8</div>
     <div>Decision: <span id="decision-num">1</span> / 20</div>
+    <div>😊 Volksglück: <span id="happiness-top">60</span>%</div>
     <div>Approval: <span id="approval">52</span>%</div>
     <div>Economy: <span id="economy">60</span>/100</div>
     <div>Inflation: <span id="inflation">3.0</span>%</div>
@@ -266,6 +389,18 @@
     <div>Ally Front: <span id="ally-war">50</span>%</div>
     <div>Debt: $<span id="debt">34.0</span>T</div>
     <div>Pop: <span id="us-pop">335.0</span>M</div>
+</div>
+
+<!-- LIVE MINI HAPPINESS & BAR CHART STRIP -->
+<div class="mini-chart-strip" id="mini-chart-strip">
+    <div class="happiness-highlight" style="cursor:pointer;" onclick="openStatsModal()" title="Klicken für großes Balkendiagramm">
+        <div class="happiness-emoji" id="mini-happy-emoji">🙂</div>
+        <div class="happiness-info">
+            <strong id="mini-happy-title">Volksglück: 60% (Zufrieden)</strong>
+            <span id="mini-happy-sub">Klicke hier oder auf die Statistik-Tafel für Details</span>
+        </div>
+    </div>
+    <div class="mini-bars-wrap" id="mini-bars-container"></div>
 </div>
 
 <div class="warning-banner" id="systemic-warning"></div>
@@ -282,7 +417,7 @@
 
 <!-- INTERACTIVE OVAL OFFICE VIEW -->
 <div id="oval-office-scene">
-    <div class="desk-hint-bar" id="desk-hint-text">Klicke auf den Papierstapel für Entscheidungen oder auf das Telefon für Krisen & Kriegshilfe</div>
+    <div class="desk-hint-bar" id="desk-hint-text">Klicke auf den Papierstapel für Entscheidungen, das Telefon für Krisen oder die Statistik-Tafel für das Balkendiagramm</div>
 
     <!-- Oval Office Room & Resolute Desk SVG -->
     <svg class="room-art" viewBox="0 0 1600 820" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
@@ -365,42 +500,47 @@
         <ellipse cx="1360" cy="410" rx="28" ry="22" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
 
         <!-- RESOLUTE DESK (Foreground Interactive Surface) -->
-        <!-- Desk Top Perspective Surface -->
-        <polygon points="340,565 1260,565 1340,655 260,655" fill="url(#deskTopGrad)" stroke="#290f02" stroke-width="4"/>
-        <!-- Desk Front Carved Panels -->
-        <rect x="260" y="655" width="1080" height="165" rx="8" fill="url(#deskFrontGrad)" stroke="#290f02" stroke-width="4"/>
-        <rect x="310" y="675" width="260" height="125" fill="none" stroke="#b45309" stroke-width="4"/>
+        <polygon points="300,565 1300,565 1380,655 220,655" fill="url(#deskTopGrad)" stroke="#290f02" stroke-width="4"/>
+        <rect x="220" y="655" width="1160" height="165" rx="8" fill="url(#deskFrontGrad)" stroke="#290f02" stroke-width="4"/>
+        <rect x="275" y="675" width="280" height="125" fill="none" stroke="#b45309" stroke-width="4"/>
         <rect x="650" y="675" width="300" height="125" fill="none" stroke="#b45309" stroke-width="4"/>
-        <rect x="1030" y="675" width="260" height="125" fill="none" stroke="#b45309" stroke-width="4"/>
-        <!-- Presidential Seal Carving on Center Panel -->
+        <rect x="1045" y="675" width="280" height="125" fill="none" stroke="#b45309" stroke-width="4"/>
         <circle cx="800" cy="738" r="44" fill="#92400e" stroke="#facc15" stroke-width="4"/>
         <circle cx="800" cy="738" r="28" fill="none" stroke="#fef08a" stroke-width="2" stroke-dasharray="5,4"/>
     </svg>
 
+    <!-- CLICKABLE DESK ITEM 0: HAPPINESS & BAR CHART TABLET/BOARD -->
+    <div class="desk-hotspot" id="hotspot-stats" onclick="openStatsModal()" title="Balkendiagramm & Volksglück öffnen">
+        <span class="hotspot-badge" id="stats-badge" style="background:#16a34a;">60%</span>
+        <svg width="96" height="74" viewBox="0 0 100 75">
+            <rect x="14" y="14" width="72" height="52" rx="6" fill="#0f172a" stroke="#facc15" stroke-width="2.5"/>
+            <rect x="24" y="42" width="10" height="16" rx="2" fill="#38bdf8"/>
+            <rect x="39" y="30" width="10" height="28" rx="2" fill="#22c55e"/>
+            <rect x="54" y="35" width="10" height="23" rx="2" fill="#facc15"/>
+            <rect x="69" y="24" width="10" height="34" rx="2" fill="#a855f7"/>
+        </svg>
+        <div class="hotspot-label">📊 Volksglück & Diagramm</div>
+    </div>
+
     <!-- CLICKABLE DESK ITEM 1: STACK OF PAPERS (Decisions) -->
     <div class="desk-hotspot papers-ready" id="hotspot-papers" onclick="openDecisionsModal()" title="Papierstapel anklicken für Entscheidungen">
         <span class="hotspot-badge" id="papers-badge">1/20</span>
-        <svg width="118" height="78" viewBox="0 0 120 80">
-            <!-- Bottom Sheets -->
+        <svg width="114" height="76" viewBox="0 0 120 80">
             <polygon points="15,58 95,48 112,66 28,76" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
             <polygon points="12,50 92,40 109,58 25,68" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
-            <!-- Top Presidential Document -->
             <polygon points="10,42 90,32 107,50 23,60" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
-            <!-- Lines & Gold Seal -->
             <line x1="28" y1="45" x2="78" y2="39" stroke="#64748b" stroke-width="2.5"/>
             <line x1="32" y1="51" x2="82" y2="45" stroke="#64748b" stroke-width="2.5"/>
             <circle cx="85" cy="49" r="6" fill="#eab308" stroke="#92400e" stroke-width="1.5"/>
         </svg>
-        <div class="hotspot-label">📄 Papierstapel (Entscheidungen)</div>
+        <div class="hotspot-label">📄 Papierstapel</div>
     </div>
 
     <!-- CLICKABLE DESK ITEM 2: EXECUTIVE FOLDER & PEN -->
     <div class="desk-hotspot" id="hotspot-exec" onclick="openExecModal()" title="Exekutivbefehle & Ansprachen">
-        <svg width="96" height="74" viewBox="0 0 100 75">
-            <!-- Leather Presidential Folder -->
+        <svg width="94" height="72" viewBox="0 0 100 75">
             <polygon points="14,38 78,34 88,62 20,66" fill="#1e3a8a" stroke="#facc15" stroke-width="2.5"/>
             <circle cx="51" cy="50" r="10" fill="#facc15"/>
-            <!-- Gold Pen -->
             <line x1="74" y1="24" x2="90" y2="56" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
             <line x1="74" y1="24" x2="71" y2="18" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
         </svg>
@@ -410,26 +550,51 @@
     <!-- CLICKABLE DESK ITEM 3: RED TELEPHONE (Crises & War Support) -->
     <div class="desk-hotspot" id="hotspot-phone" onclick="openPhoneModal()" title="Telefon anklicken für Krisen & Kriegshilfe">
         <span class="hotspot-badge" id="phone-badge" style="background:#2563eb;">HOTLINE</span>
-        <svg width="106" height="78" viewBox="0 0 110 80">
-            <!-- Phone Base -->
+        <svg width="104" height="76" viewBox="0 0 110 80">
             <path d="M22,42 L88,42 L96,68 L14,68 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5"/>
-            <!-- Dial / Buttons -->
             <circle cx="55" cy="55" r="10" fill="#fef2f2" stroke="#991b1b" stroke-width="2"/>
-            <!-- Handset -->
             <path d="M16,32 C25,18 85,18 94,32 L88,42 C78,34 32,34 22,42 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5"/>
         </svg>
-        <div class="hotspot-label" id="phone-label">☎️ Rotes Telefon (Krieg/Krise)</div>
+        <div class="hotspot-label" id="phone-label">☎️ Rotes Telefon</div>
     </div>
 
     <!-- CLICKABLE DESK ITEM 4: LOGBOOK / DOSSIER -->
     <div class="desk-hotspot" id="hotspot-log" onclick="openLogModal()" title="Regierungsprotokoll öffnen">
-        <svg width="86" height="72" viewBox="0 0 90 75">
+        <svg width="84" height="70" viewBox="0 0 90 75">
             <polygon points="16,34 72,38 66,68 10,64" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/>
             <rect x="34" y="29" width="22" height="8" rx="2" fill="#475569"/>
             <line x1="22" y1="44" x2="58" y2="46" stroke="#78350f" stroke-width="2"/>
             <line x1="20" y1="52" x2="56" y2="54" stroke="#78350f" stroke-width="2"/>
         </svg>
         <div class="hotspot-label">📋 Protokoll</div>
+    </div>
+</div>
+
+<!-- MODAL 0: VOLKSGLÜCK & BALKENDIAGRAMM (STATISTICS) -->
+<div class="modal-backdrop" id="stats-modal" onclick="closeModalOnBackdrop(event, 'stats-modal')">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2>📊 Volkszufriedenheit & Nationale Statistiken (Balkendiagramm)</h2>
+            <button class="close-modal-btn" onclick="closeModal('stats-modal')">Zurück zum Schreibtisch ✕</button>
+        </div>
+
+        <div class="happiness-banner">
+            <div class="happiness-banner-left">
+                <div class="happiness-big-emoji" id="modal-happy-emoji">🙂</div>
+                <div>
+                    <h3 id="modal-happy-headline">Stimmung im Land: Zufrieden</h3>
+                    <p id="modal-happy-desc">Das Volksglück ergibt sich aus Zustimmung, Wirtschaft, Gesundheit, Umwelt, Infrastruktur und niedriger Inflation.</p>
+                </div>
+            </div>
+            <div class="happiness-score-pill">
+                <strong id="modal-happy-score">60%</strong>
+                <span>Volksglück</span>
+            </div>
+        </div>
+
+        <div class="bar-chart-container" id="full-bar-chart"></div>
+
+        <div class="macro-summary-grid" id="macro-summary-grid"></div>
     </div>
 </div>
 
@@ -457,7 +622,6 @@
             <button class="close-modal-btn" id="close-phone-btn" onclick="closeModal('phone-modal')">Hörer auflegen ✕</button>
         </div>
 
-        <!-- Active Crisis Section (shown when a crisis is ringing) -->
         <div id="crisis-section" style="display:none;">
             <div style="background:#fee2e2; border-left:5px solid #dc2626; padding:10px 14px; border-radius:6px; margin-bottom:12px;">
                 <strong style="color:#991b1b;">🚨 DRINGENDER NOTRUF IM OVAL OFFICE:</strong>
@@ -468,7 +632,6 @@
             <hr style="margin:16px 0; border:none; border-top:1px solid #cbd5e1;">
         </div>
 
-        <!-- Passive War Support Section -->
         <div>
             <h3 style="margin:0 0 4px 0; color:#1e3a8a;">🛡️ Passive Kriegsunterstützung (Laufend pro Entscheidung)</h3>
             <p style="margin:0 0 10px 0; font-size:0.86rem; color:#334155;">
@@ -1018,13 +1181,34 @@ function el(tag, text, className) {
     return node;
 }
 
+function getPeopleHappiness() {
+    // Weighted blend of Approval, Economy, Health, Ecosystem, Infrastructure, minus high inflation penalty
+    const inflationPenalty = Math.max(0, (inflation - 3.0) * 3.5);
+    const raw = (approval * 0.30) + (economy * 0.25) + (health * 0.18) + (ecosystem * 0.14) + (infra * 0.13) - inflationPenalty;
+    return Math.max(0, Math.min(100, Math.round(raw)));
+}
+
+function getHappinessMood(score) {
+    if (score >= 78) return { emoji: "🥳", label: "Begeistert & Optimistisch", desc: "Die Bürger feiern den wirtschaftlichen Aufschwung, saubere Umwelt und hohe Lebensqualität." };
+    if (score >= 62) return { emoji: "😊", label: "Glücklich & Zufrieden", desc: "Die Mehrheit der Bevölkerung blickt zuversichtlich in die Zukunft." };
+    if (score >= 46) return { emoji: "😐", label: "Gemischt / Abwartend", desc: "Teile der Bevölkerung spüren wirtschaftlichen oder gesellschaftlichen Druck." };
+    if (score >= 30) return { emoji: "😟", label: "Unzufrieden & Besorgt", desc: "Steigende Lebenshaltungskosten oder vernachlässigte Infrastruktur drücken die Stimmung." };
+    return { emoji: "😡", label: "Wütend & Verzweifelt", desc: "Massiver Unmut im ganzen Land – Proteste und Vertrauensverlust drohen!" };
+}
+
+function getBarColor(val) {
+    if (val >= 65) return "#16a34a";
+    if (val >= 40) return "#eab308";
+    return "#dc2626";
+}
+
 function openModal(id) {
     document.getElementById(id).classList.add("open");
 }
 
 function closeModal(id) {
     if (id === "phone-modal" && activeCrisisIdx !== null) {
-        return; // Must answer the ringing crisis phone call first
+        return;
     }
     document.getElementById(id).classList.remove("open");
 }
@@ -1062,6 +1246,7 @@ function setupCampaignUI(title, subtitle) {
     document.getElementById("camp-term").textContent = termNumber === 1 ? "1st" : "2nd";
     document.getElementById("campaign-stats").style.display = "flex";
     document.getElementById("presidency-stats").style.display = "none";
+    document.getElementById("mini-chart-strip").style.display = "none";
     document.getElementById("state-grid").style.display = "grid";
     document.getElementById("oval-office-scene").style.display = "none";
     document.getElementById("campaign-log").style.display = "block";
@@ -1230,12 +1415,13 @@ function startPresidency() {
     document.getElementById("game-subtitle").textContent = "Klicke auf die Gegenstände auf dem Resolute Desk, um dein Land zu regieren.";
     document.getElementById("campaign-stats").style.display = "none";
     document.getElementById("presidency-stats").style.display = "flex";
+    document.getElementById("mini-chart-strip").style.display = "flex";
     document.getElementById("state-grid").style.display = "none";
     document.getElementById("campaign-log").style.display = "none";
     document.getElementById("results").style.display = "none";
     document.getElementById("enter-office-btn").style.display = "none";
     document.getElementById("oval-office-scene").style.display = "block";
-    addLog("Inauguration Day (Term " + termNumber + "): Entered the Oval Office with " + approval + "% approval, " + congress + "% Congress, & " + ecosystem + "/100 Ecosystem health.");
+    addLog("Inauguration Day (Term " + termNumber + "): Entered the Oval Office with " + approval + "% approval, " + getPeopleHappiness() + "% Volksglück & " + ecosystem + "/100 Ecosystem.");
     updateDeskVisualState();
     renderPresidency();
 }
@@ -1248,12 +1434,100 @@ function prepareYear(year) {
     currentYearDecisions = buildYearDecisions(year);
 }
 
+function renderBarCharts() {
+    const happiness = getPeopleHappiness();
+    const mood = getHappinessMood(happiness);
+
+    // 1. Update Mini Strip below stats bar
+    document.getElementById("mini-happy-emoji").textContent = mood.emoji;
+    document.getElementById("mini-happy-title").textContent = "Volksglück: " + happiness + "% (" + mood.label.split(" ")[0] + ")";
+
+    const miniMetrics = [
+        { label: "😊 Volksglück", val: happiness },
+        { label: "👍 Zustimmung", val: approval },
+        { label: "💼 Wirtschaft", val: economy },
+        { label: "🏥 Gesundheit", val: health },
+        { label: "🌿 Ökosystem", val: ecosystem },
+        { label: "🛡️ Sicherheit", val: security }
+    ];
+
+    const miniWrap = document.getElementById("mini-bars-container");
+    miniWrap.innerHTML = "";
+    miniMetrics.forEach(m => {
+        const item = el("div", undefined, "mini-bar-item");
+        const top = el("div", undefined, "mini-bar-top");
+        top.appendChild(el("span", m.label));
+        top.appendChild(el("span", m.val + "%"));
+        const track = el("div", undefined, "mini-bar-track");
+        const fill = el("div", undefined, "mini-bar-fill");
+        fill.style.width = m.val + "%";
+        fill.style.backgroundColor = getBarColor(m.val);
+        track.appendChild(fill);
+        item.appendChild(top);
+        item.appendChild(track);
+        miniWrap.appendChild(item);
+    });
+
+    // 2. Update Full Bar Chart Modal
+    document.getElementById("modal-happy-emoji").textContent = mood.emoji;
+    document.getElementById("modal-happy-headline").textContent = "Stimmung im Land: " + mood.label;
+    document.getElementById("modal-happy-desc").textContent = mood.desc;
+    document.getElementById("modal-happy-score").textContent = happiness + "%";
+
+    const fullMetrics = [
+        { label: "😊 Volksglück (Gesamt)", val: happiness },
+        { label: "👍 Öffentliche Zustimmung", val: approval },
+        { label: "💼 Wirtschaftskraft (GDP)", val: economy },
+        { label: "🏥 Öffentliche Gesundheit", val: health },
+        { label: "🌿 Ökosystem & Umwelt", val: ecosystem },
+        { label: "🏗️ Infrastruktur", val: infra },
+        { label: "🛡️ Nationale Sicherheit", val: security },
+        { label: "🏛️ Kongress-Rückhalt", val: congress },
+        { label: "⚔️ Alliierte Kriegsfront", val: allyWar }
+    ];
+
+    const chartDiv = document.getElementById("full-bar-chart");
+    chartDiv.innerHTML = "";
+    fullMetrics.forEach(m => {
+        const row = el("div", undefined, "bar-row");
+        row.appendChild(el("div", m.label, "bar-label"));
+        const track = el("div", undefined, "bar-track");
+        const fill = el("div", undefined, "bar-fill");
+        fill.style.width = m.val + "%";
+        fill.style.backgroundColor = getBarColor(m.val);
+        track.appendChild(fill);
+        row.appendChild(track);
+        row.appendChild(el("div", m.val + "%", "bar-value"));
+        chartDiv.appendChild(row);
+    });
+
+    const macroDiv = document.getElementById("macro-summary-grid");
+    macroDiv.innerHTML = "";
+    const macros = [
+        { title: "Inflation", value: inflation.toFixed(1) + "%" },
+        { title: "Staatsverschuldung", value: "$" + debt.toFixed(1) + " Billionen" },
+        { title: "US-Bevölkerung", value: usPop.toFixed(1) + " Millionen" },
+        { title: "Amtsjahr & Fortschritt", value: "Jahr " + presYear + " (" + Math.min(yearDecisionCount + 1, DECISIONS_PER_YEAR) + "/20)" }
+    ];
+    macros.forEach(item => {
+        const box = el("div", undefined, "macro-box");
+        box.appendChild(el("span", item.title));
+        box.appendChild(el("strong", item.value));
+        macroDiv.appendChild(box);
+    });
+}
+
 function updateDeskVisualState() {
     const papersHotspot = document.getElementById("hotspot-papers");
     const phoneHotspot = document.getElementById("hotspot-phone");
     const papersBadge = document.getElementById("papers-badge");
     const phoneBadge = document.getElementById("phone-badge");
+    const statsBadge = document.getElementById("stats-badge");
     const hintText = document.getElementById("desk-hint-text");
+
+    const happiness = getPeopleHappiness();
+    statsBadge.textContent = happiness + "%";
+    statsBadge.style.background = getBarColor(happiness);
 
     papersBadge.textContent = Math.min(yearDecisionCount + 1, DECISIONS_PER_YEAR) + "/" + DECISIONS_PER_YEAR;
     document.getElementById("modal-ally-war").textContent = allyWar + "%";
@@ -1270,8 +1544,13 @@ function updateDeskVisualState() {
         const activeCount = Object.values(activeWarPrograms).filter(Boolean).length;
         phoneBadge.style.background = activeCount > 0 ? "#16a34a" : "#2563eb";
         phoneBadge.textContent = activeCount > 0 ? activeCount + " AKTIV" : "HOTLINE";
-        hintText.textContent = "Klicke auf den Papierstapel für Entscheidungen (" + (yearDecisionCount + 1) + "/20) oder auf das Telefon für Kriegshilfe";
+        hintText.textContent = "Klicke auf 📊 Volksglück (Balkendiagramm), 📄 Papierstapel (" + (yearDecisionCount + 1) + "/20) oder ☎️ Telefon";
     }
+}
+
+function openStatsModal() {
+    renderBarCharts();
+    openModal("stats-modal");
 }
 
 function openDecisionsModal() {
@@ -1363,8 +1642,10 @@ function applyPassiveWarEffects() {
 }
 
 function updatePresStatsBar() {
+    const happiness = getPeopleHappiness();
     document.getElementById("pres-year").textContent = presYear;
     document.getElementById("decision-num").textContent = Math.min(yearDecisionCount + 1, DECISIONS_PER_YEAR);
+    document.getElementById("happiness-top").textContent = happiness;
     document.getElementById("us-pop").textContent = usPop.toFixed(1);
     document.getElementById("approval").textContent = approval;
     document.getElementById("economy").textContent = economy;
@@ -1378,10 +1659,12 @@ function updatePresStatsBar() {
     document.getElementById("debt").textContent = debt.toFixed(1);
     updateSystemicWarnings();
     updateDeskVisualState();
+    renderBarCharts();
 }
 
 function updateSystemicWarnings() {
     const warnings = [];
+    if (getPeopleHappiness() < 38) warnings.push("Geringes Volksglück (" + getPeopleHappiness() + "%) — die Bevölkerung ist unzufrieden!");
     if (inflation > 6.0) warnings.push("High Inflation (" + inflation.toFixed(1) + "%) is eroding Approval & Economy!");
     if (ecosystem < 35) warnings.push("Ecosystem Collapse (" + ecosystem + "/100) is harming Public Health & Agriculture!");
     if (allyWar < 30) warnings.push("Allied Warfront Critical (" + allyWar + "%) — klicke auf das Telefon!");
@@ -1523,7 +1806,7 @@ function makeDecision(optionIndex) {
         addLog("Year " + presYear + " (Dec " + (yearDecisionCount + 1) + "/20) GRIDLOCK: Congress blocked '" + choice.label + "'! (-4% Approval, -1 Economy).");
     } else {
         applyEffects(choice);
-        addLog("Year " + presYear + " (Dec " + (yearDecisionCount + 1) + "/20): Enacted '" + choice.label + "'. App: " + approval + "% | Econ: " + economy + " | Eco: " + ecosystem + " | Ally: " + allyWar + "%.");
+        addLog("Year " + presYear + " (Dec " + (yearDecisionCount + 1) + "/20): Enacted '" + choice.label + "'. Volksglück: " + getPeopleHappiness() + "% | App: " + approval + "% | Econ: " + economy + ".");
         if (choice.delayed) {
             rippleQueue.push({
                 turnsLeft: choice.delayed.delay,
@@ -1598,7 +1881,7 @@ function resolveCrisis(crisisIdx, optIdx) {
     const choice = CRISIS_EVENTS[crisisIdx].options[optIdx];
     activeCrisisIdx = null;
     applyEffects(choice);
-    addLog("Crisis Response: '" + choice.label + "'. App: " + approval + "% | Econ: " + economy + "/100 | Eco: " + ecosystem + "/100.");
+    addLog("Crisis Response: '" + choice.label + "'. Volksglück: " + getPeopleHappiness() + "% | App: " + approval + "% | Econ: " + economy + "/100.");
     closeModal("phone-modal");
     updateDeskVisualState();
 
@@ -1638,10 +1921,11 @@ function advancePresidentialYear() {
     if (termNumber === 1 && presYear > 4) {
         promptReelection();
     } else if (termNumber === 2 && presYear > 8) {
-        const success = approval >= 52 && economy >= 58 && inflation <= 5.5 && ecosystem >= 45;
+        const happiness = getPeopleHappiness();
+        const success = approval >= 52 && economy >= 58 && inflation <= 5.5 && ecosystem >= 45 && happiness >= 55;
         const summary = success
-            ? "MOUNT RUSHMORE LEGACY: You completed two full terms with high approval, thriving ecosystems, and a booming economy!"
-            : "TWO-TERM PRESIDENT: You completed 8 years in office, leaving behind a complex national legacy.";
+            ? "MOUNT RUSHMORE LEGACY: You completed two full terms with happy citizens (" + happiness + "% Volksglück), thriving ecosystems, and a booming economy!"
+            : "TWO-TERM PRESIDENT: You completed 8 years in office (Volksglück: " + happiness + "%), leaving behind a complex national legacy.";
         endPresidency(summary, success);
     } else {
         prepareYear(presYear);
@@ -1651,6 +1935,7 @@ function advancePresidentialYear() {
 
 function promptReelection() {
     document.getElementById("oval-office-scene").style.display = "none";
+    document.getElementById("mini-chart-strip").style.display = "none";
     document.getElementById("campaign-log").style.display = "block";
     document.getElementById("pres-year").textContent = "4 (Term 1 Complete)";
     document.getElementById("decision-num").textContent = "20 / 20";
@@ -1660,6 +1945,7 @@ function promptReelection() {
     resultsDiv.appendChild(el("h2", "End of First Term"));
     resultsDiv.appendChild(el("p", "You have completed your first 4 years (80 decisions) in the Oval Office!"));
     const ul = el("ul");
+    ul.appendChild(el("li", "Volksglück (People's Happiness): " + getPeopleHappiness() + "%"));
     ul.appendChild(el("li", "Current US Population: " + usPop.toFixed(1) + " Million"));
     ul.appendChild(el("li", "Current Approval Rating: " + approval + "% (Affects starting polls!)"));
     ul.appendChild(el("li", "Economic Health Score: " + economy + " / 100 | Inflation: " + inflation.toFixed(1) + "%"));
@@ -1682,11 +1968,13 @@ function startReelection() {
 }
 
 function endPresidency(headline, isSuccess) {
+    closeModal("stats-modal");
     closeModal("decisions-modal");
     closeModal("phone-modal");
     closeModal("exec-modal");
     closeModal("log-modal");
     document.getElementById("oval-office-scene").style.display = "none";
+    document.getElementById("mini-chart-strip").style.display = "none";
     document.getElementById("campaign-log").style.display = "block";
     document.getElementById("pres-year").textContent = "Complete";
     updatePresStatsBar();
@@ -1696,6 +1984,7 @@ function endPresidency(headline, isSuccess) {
     resultsDiv.appendChild(el("h2", "Final Presidential Legacy"));
     resultsDiv.appendChild(el("p", headline, isSuccess ? "win" : "loss"));
     const ul = el("ul");
+    ul.appendChild(el("li", "Finales Volksglück: " + getPeopleHappiness() + "%"));
     ul.appendChild(el("li", "Final US Population: " + usPop.toFixed(1) + " Million"));
     ul.appendChild(el("li", "Final Approval Rating: " + approval + "%"));
     ul.appendChild(el("li", "Final Economic Health: " + economy + " / 100 | Final Inflation: " + inflation.toFixed(1) + "%"));
